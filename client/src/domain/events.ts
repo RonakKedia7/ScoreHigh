@@ -19,8 +19,9 @@ export type MatchEvent =
   | PenaltyAwarded
   | StrikeCorrected
   | InningsClosed
+  | OversReduced
   | TieDecided
-  | MatchAbandoned;
+  | MatchEndedEarly;
 
 /** Which side bats is worked out from the toss and innings order. */
 export type InningsStarted = {
@@ -156,11 +157,18 @@ export type PenaltyAwarded = {
 /** For umpire decisions about who faces, and for scorer corrections. */
 export type StrikeCorrected = { type: "strikeCorrected" };
 
+/** All out, overs bowled and target reached are detected without this. */
+export type InningsClosed = {
+  type: "inningsClosed";
+  /** A side can declare only in the first innings (15.1). */
+  reason: "noBatterAvailable" | "declared";
+};
+
 /**
- * Closes an innings because nobody is left to bat, for example after an injury
- * (13.3.2). All out, overs bowled and target reached are detected without it.
+ * Time lost to rain or anything else. `overs` is the new number per side. If
+ * the side batting first has already faced that many, its innings ends.
  */
-export type InningsClosed = { type: "inningsClosed" };
+export type OversReduced = { type: "oversReduced"; overs: number };
 
 // ---------- Ending the match ----------
 
@@ -169,7 +177,14 @@ export type TieDecided = {
   decision: "superOver" | "acceptTie";
 };
 
-export type MatchAbandoned = { type: "matchAbandoned"; note: string };
+export type MatchEndedEarly = { type: "matchEndedEarly" } & (
+  /** Play can't resume: compare the score with the DLS par score. */
+  | { how: "dls" }
+  | { how: "noResult"; note: string }
+  /** A side gives up or refuses to play (16.3.1). */
+  | { how: "conceded"; by: TeamId }
+  | { how: "awarded"; to: TeamId }
+);
 
 // ---------- Storage ----------
 
