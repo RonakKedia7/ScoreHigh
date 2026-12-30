@@ -2,7 +2,7 @@ import { Colors } from "@/constants/colors";
 import { useScoringStore } from "@/stores/useScoringStore";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   View,
   Text,
@@ -55,11 +55,6 @@ const RetireBatsmanScreen = () => {
 
   const [newBatsmanName, setNewBatsmanName] = useState("");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    setNewBatsmanName("");
-    setError("");
-  }, [availableBatsmen.length]);
 
   const handleSelectExisting = (playerId: string) => {
     Keyboard.dismiss();
@@ -127,7 +122,7 @@ const RetireBatsmanScreen = () => {
                   Select New Batsman
                 </Text>
               </View>
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => (
             <Pressable

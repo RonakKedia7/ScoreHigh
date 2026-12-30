@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Let runs on main finish so every merged commit has a result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: client
+
+env:
+  EXPO_NO_TELEMETRY: "1"
+
+# Actions are pinned to commits because tags can be moved.
+jobs:
+  checks:
+    name: Type-check, lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: client/package.json
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Type-check
+        run: bun run typecheck
+      # Still report lint and test results when an earlier check fails.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: bun run lint
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: bun run test --ci
+      # Advisory: this compares against Expo's live version list, so it can
+      # start failing without any change in this repository.
+      - name: Expo Doctor (advisory)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: bunx expo-doctor
+
+  bundle:
+    name: Bundle (${{ matrix.platform }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, ios]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: client/package.json
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build the production JavaScript bundle
+        run: bunx expo export --platform ${{ matrix.platform }}
+
+  # Slower, so it runs after merging to main or on demand from the Actions tab.
+  android-apk:
+    name: Android test APK
+    if: github.event_name != 'pull_request'
+    needs: [checks, bundle]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: client/package.json
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Generate the native Android project
+        run: bunx expo prebuild --platform android --no-install
+      - name: Build
+        working-directory: client/android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --console=plain
+      # Signed with the template's debug key: for testing, not for the Play Store.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorehigh-android-test-apk
+          path: client/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14

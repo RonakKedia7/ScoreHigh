@@ -2,7 +2,7 @@ import { Colors } from "@/constants/colors";
 import { useScoringStore } from "@/stores/useScoringStore";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   View,
   Text,
@@ -44,11 +44,6 @@ const NewBowlerScreen = () => {
 
   const [newBowlerName, setNewBowlerName] = useState("");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    setNewBowlerName("");
-    setError("");
-  }, [previousBowlers.length, bowlingTeam.playersIds.length]);
 
   const handleSelectPrevious = (playerId: string) => {
     Keyboard.dismiss();
@@ -108,7 +103,7 @@ const NewBowlerScreen = () => {
                   Previous Bowlers
                 </Text>
               </View>
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => {
             const player = players[item];
