@@ -1,5 +1,4 @@
 import { LIGHT } from "@/constants/colors";
-import { LINE_SCALE } from "@/constants/textScale";
 import NumberPlates from "@/components/ui/NumberPlates";
 import Text from "@/components/ui/Text";
 import type { InningsLine } from "@/utils/matchListText";
@@ -9,7 +8,7 @@ type LineProps = { line: InningsLine; large: boolean };
 
 const Line = ({ line: { team, score, note }, large }: LineProps) => {
   const figures = (
-    <View className="flex-row items-center gap-2">
+    <View className="flex-row items-center gap-1.5">
       {score ? (
         <NumberPlates
           size={large ? "medium" : "small"}
@@ -19,8 +18,7 @@ const Line = ({ line: { team, score, note }, large }: LineProps) => {
         />
       ) : null}
       <Text
-        maxFontSizeMultiplier={LINE_SCALE}
-        className={`text-sm text-brassLight ${large ? "" : "min-w-[46px] text-right"}`}
+        className={`text-sm text-brassLight ${large ? "" : "min-w-[36px] text-right"}`}
       >
         {note}
       </Text>
@@ -29,12 +27,7 @@ const Line = ({ line: { team, score, note }, large }: LineProps) => {
   if (large) {
     return (
       <View className="gap-1.5">
-        <Text
-          heading
-          numberOfLines={1}
-          maxFontSizeMultiplier={LINE_SCALE}
-          className="text-xl text-ivory"
-        >
+        <Text heading numberOfLines={1} className="text-xl text-ivory">
           {team}
         </Text>
         <View className="flex-row">{figures}</View>
@@ -42,11 +35,10 @@ const Line = ({ line: { team, score, note }, large }: LineProps) => {
     );
   }
   return (
-    <View className="min-h-[30px] flex-row items-center gap-3">
+    <View className="min-h-[30px] flex-row items-center gap-1.5">
       <Text
         numberOfLines={2}
-        maxFontSizeMultiplier={LINE_SCALE}
-        className="flex-1 text-base font-semibold text-ivory"
+        className="min-w-0 flex-1 text-base font-semibold text-ivory"
       >
         {team}
       </Text>

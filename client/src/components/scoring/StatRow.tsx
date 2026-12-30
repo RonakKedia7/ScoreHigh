@@ -1,6 +1,6 @@
 import { count } from "@/domain";
 import Text from "@/components/ui/Text";
-import { LINE_SCALE, TIGHT_SCALE } from "@/constants/textScale";
+import { TIGHT_SCALE } from "@/constants/textScale";
 import { View } from "react-native";
 
 type StatHeaderProps = {
@@ -30,18 +30,12 @@ export const StatHeader = ({
       <Text
         heading
         accessibilityRole="header"
-        maxFontSizeMultiplier={LINE_SCALE}
         className="shrink pb-1.5 text-lg text-ink"
       >
         {title}
       </Text>
     ) : (
-      <Text
-        maxFontSizeMultiplier={LINE_SCALE}
-        className="text-xs font-semibold text-muted"
-      >
-        {title}
-      </Text>
+      <Text className="text-xs font-semibold text-muted">{title}</Text>
     )}
     <View className="shrink-0 flex-row items-stretch">
       {columns.map((column, index) => (

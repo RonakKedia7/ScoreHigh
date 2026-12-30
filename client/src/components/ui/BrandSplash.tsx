@@ -1,5 +1,12 @@
+import { LIGHT } from "@/constants/colors";
+import { HEADING } from "@/constants/fonts";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import {
+  StyleSheet,
+  Text as NativeText,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import Animated, {
   Easing,
   interpolate,
@@ -7,6 +14,7 @@ import Animated, {
   useSharedValue,
   withDelay,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
 import LogoMark from "./LogoMark";
 import Text from "./Text";
@@ -14,13 +22,60 @@ import Turf from "./Turf";
 
 /** The same size as `imageWidth` in app.json, so the ball doesn't jump. */
 const MARK = 160;
-const SHOWN_FOR = 1100;
+const SHOWN_FOR = 1300;
+const HANGING = 950;
+const NAME = [..."ScoreHigh"];
+const GAP = 3;
 const FADE = 220;
 
 // Only when the app starts, not if the layout is ever drawn again.
 let hasPlayed = false;
 
-/** Takes over from the phone's own splash: the ball spins and the name appears. */
+type LetterProps = {
+  letter: string;
+  index: number;
+  entrance: SharedValue<number>;
+};
+
+/** One plate of the name, hung just after the one before it. */
+const Letter = ({ letter, index, entrance }: LetterProps) => {
+  const { width: screen } = useWindowDimensions();
+  const width = Math.min(34, (screen - 40) / NAME.length - GAP);
+  const from = 0.15 + index * 0.07;
+  const style = useAnimatedStyle(() => {
+    const hung = interpolate(
+      entrance.value,
+      [from, from + 0.2],
+      [0, 1],
+      "clamp",
+    );
+    return { opacity: hung, transform: [{ translateY: -22 * (1 - hung) }] };
+  });
+  return (
+    <Animated.View style={style}>
+      <View
+        className="items-center justify-center rounded-[5px] border border-ivory/20 bg-board"
+        style={{ width, height: width * 1.4 }}
+      >
+        <View className="absolute left-1 top-1 size-1 rounded-full bg-brass" />
+        <View className="absolute right-1 top-1 size-1 rounded-full bg-brass" />
+        <NativeText
+          allowFontScaling={false}
+          style={{
+            color: LIGHT.ivory,
+            fontFamily: HEADING,
+            fontSize: width * 0.92,
+            fontWeight: "600",
+          }}
+        >
+          {letter}
+        </NativeText>
+      </View>
+    </Animated.View>
+  );
+};
+
+/** Takes over from the phone's own splash: the ball spins while the name is hung. */
 const BrandSplash = () => {
   const [visible, setVisible] = useState(!hasPlayed);
   const entrance = useSharedValue(0);
@@ -29,8 +84,8 @@ const BrandSplash = () => {
   useEffect(() => {
     if (hasPlayed) return;
     entrance.value = withTiming(1, {
-      duration: 750,
-      easing: Easing.out(Easing.cubic),
+      duration: HANGING,
+      easing: Easing.linear,
     });
     cover.value = withDelay(SHOWN_FOR, withTiming(0, { duration: FADE }));
     // A plain timer, so that no animation problem can ever block the app.
@@ -44,11 +99,11 @@ const BrandSplash = () => {
   const coverStyle = useAnimatedStyle(() => ({ opacity: cover.value }));
   const turfStyle = useAnimatedStyle(() => ({ opacity: entrance.value }));
   const ballStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${entrance.value * 360}deg` }],
+    // Slows down as it comes to rest.
+    transform: [{ rotate: `${(1 - (1 - entrance.value) ** 3) * 360}deg` }],
   }));
-  const nameStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(entrance.value, [0.4, 1], [0, 1], "clamp"),
-    transform: [{ translateY: interpolate(entrance.value, [0, 1], [18, 0]) }],
+  const lineStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(entrance.value, [0.75, 1], [0, 1], "clamp"),
   }));
 
   if (!visible) return null;
@@ -70,16 +125,21 @@ const BrandSplash = () => {
           className="absolute inset-x-0 top-1/2"
           style={{ marginTop: MARK / 2 }}
         >
-          <Animated.View style={[{ alignItems: "center" }, nameStyle]}>
+          <View className="mt-6 flex-row justify-center" style={{ gap: GAP }}>
+            {NAME.map((letter, index) => (
+              <Letter
+                key={index}
+                letter={letter}
+                index={index}
+                entrance={entrance}
+              />
+            ))}
+          </View>
+          <Animated.View style={[{ alignItems: "center" }, lineStyle]}>
             <Text
-              heading
               maxFontSizeMultiplier={1}
-              className="mt-5 text-2xl text-ivory"
+              className="mt-4 text-sm text-brassLight"
             >
-              ScoreHigh
-            </Text>
-            <View className="my-3 h-px w-12 bg-brass" />
-            <Text maxFontSizeMultiplier={1} className="text-sm text-brassLight">
               The cricket scorebook
             </Text>
           </Animated.View>

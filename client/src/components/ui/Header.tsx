@@ -1,4 +1,3 @@
-import { LINE_SCALE } from "@/constants/textScale";
 import type { ReactElement, ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -31,7 +30,6 @@ const Header = ({ title, back, actions = [], children }: HeaderProps) => {
               heading
               accessibilityRole="header"
               numberOfLines={1}
-              maxFontSizeMultiplier={LINE_SCALE}
               adjustsFontSizeToFit
               minimumFontScale={0.75}
               className="shrink text-xl text-ivory"

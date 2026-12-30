@@ -1,4 +1,5 @@
 import { HEADING, SANS } from "@/constants/fonts";
+import { MAX_SCALE } from "@/constants/textScale";
 import { Children, createContext, useContext, type ReactNode } from "react";
 import { Text as NativeText, type TextProps } from "react-native";
 
@@ -33,7 +34,7 @@ const withPlainNumbers = (children: ReactNode, limit: number) =>
   );
 
 /** Text inside other text grows no further than the text around it. */
-const ScaleLimit = createContext(2);
+const ScaleLimit = createContext(MAX_SCALE);
 
 /** Every piece of text. Digits share one width, so figures line up. */
 const Text = ({

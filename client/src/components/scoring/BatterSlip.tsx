@@ -1,3 +1,4 @@
+import { Stamp } from "@/components/ui/Moments";
 import Text from "@/components/ui/Text";
 import { View } from "react-native";
 
@@ -23,11 +24,13 @@ const BatterSlip = ({
     className="mb-6 flex-row items-center gap-3 border-y border-rule py-2.5"
   >
     {out ? (
-      <View className="size-10 items-center justify-center bg-ball">
-        <Text maxFontSizeMultiplier={1.1} className="font-bold text-ivory">
-          W
-        </Text>
-      </View>
+      <Stamp>
+        <View className="size-10 items-center justify-center bg-ball">
+          <Text maxFontSizeMultiplier={1.1} className="font-bold text-ivory">
+            W
+          </Text>
+        </View>
+      </Stamp>
     ) : null}
     <View className="flex-1">
       <Text className="text-base font-semibold text-ink">{name}</Text>

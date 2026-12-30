@@ -1,4 +1,3 @@
-import { LINE_SCALE } from "@/constants/textScale";
 import NumberPlates from "@/components/ui/NumberPlates";
 import Text from "@/components/ui/Text";
 import { inningsScorecard, type Innings, type MatchState } from "@/domain";
@@ -25,12 +24,7 @@ const InningsSummary = ({ state, innings }: InningsSummaryProps) => {
   return (
     <View className="border-b border-rule py-3">
       <View className="mb-1 flex-row items-center justify-between gap-3">
-        <Text
-          heading
-          numberOfLines={1}
-          maxFontSizeMultiplier={LINE_SCALE}
-          className="shrink text-lg text-ink"
-        >
+        <Text heading numberOfLines={1} className="shrink text-lg text-ink">
           {card.battingTeamName}
           {card.round > 0 ? " (Super Over)" : ""}
         </Text>
@@ -41,12 +35,7 @@ const InningsSummary = ({ state, innings }: InningsSummaryProps) => {
             label={`${card.runs} for ${card.wickets} in ${card.overs} overs`}
             slashColor={colors.ink}
           />
-          <Text
-            maxFontSizeMultiplier={LINE_SCALE}
-            className="text-sm text-muted"
-          >
-            ({card.overs})
-          </Text>
+          <Text className="text-sm text-muted">({card.overs})</Text>
         </View>
       </View>
       {best.map(({ name, figures }, index) => (

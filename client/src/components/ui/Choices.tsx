@@ -1,4 +1,3 @@
-import { LINE_SCALE } from "@/constants/textScale";
 import { View } from "react-native";
 import Plate from "./Plate";
 import Rack from "./Rack";
@@ -43,7 +42,6 @@ const Choices = <T extends string | number | boolean>({
       >
         <Text
           numberOfLines={1}
-          maxFontSizeMultiplier={columns ? LINE_SCALE : undefined}
           adjustsFontSizeToFit={columns !== undefined}
           minimumFontScale={0.75}
           className={`text-base font-semibold ${

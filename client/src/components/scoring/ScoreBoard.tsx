@@ -1,7 +1,7 @@
 import Text from "@/components/ui/Text";
 import NumberPlates from "@/components/ui/NumberPlates";
 import { LIGHT } from "@/constants/colors";
-import { LINE_SCALE } from "@/constants/textScale";
+import { MAX_SCALE } from "@/constants/textScale";
 import {
   count,
   formatOvers,
@@ -18,18 +18,8 @@ const rate = (runs: number, balls: number) =>
 
 const Figure = ({ label, value }: { label: string; value: string }) => (
   <View accessible className="flex-row items-baseline justify-end gap-2">
-    <Text
-      maxFontSizeMultiplier={LINE_SCALE}
-      className="text-sm text-brassLight"
-    >
-      {label}
-    </Text>
-    <Text
-      maxFontSizeMultiplier={LINE_SCALE}
-      className="text-base font-semibold text-ivory"
-    >
-      {value}
-    </Text>
+    <Text className="text-sm text-brassLight">{label}</Text>
+    <Text className="text-base font-semibold text-ivory">{value}</Text>
   </View>
 );
 
@@ -47,7 +37,7 @@ type ScoreBoardProps = {
 const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
   const short = useShortScreen();
   const { width, fontScale } = useWindowDimensions();
-  const figures = FIGURES_WIDTH * Math.min(Math.max(fontScale, 1), LINE_SCALE);
+  const figures = FIGURES_WIDTH * Math.min(Math.max(fontScale, 1), MAX_SCALE);
   const team = state.match.teams[innings.battingTeam].name;
   const { runs, wickets, balls, maxOvers } = innings;
   const spoken = `${runs} for ${wickets} after ${formatOvers(balls)} overs`;
@@ -55,12 +45,7 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
   if (compact) {
     return (
       <View className="flex-row items-center justify-between gap-3 px-5 pb-3">
-        <Text
-          heading
-          numberOfLines={1}
-          maxFontSizeMultiplier={LINE_SCALE}
-          className="shrink text-lg text-ivory"
-        >
+        <Text heading numberOfLines={1} className="shrink text-lg text-ivory">
           {team}
         </Text>
         <View className="flex-row items-center gap-2">
@@ -70,10 +55,7 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
             label={spoken}
             slashColor={LIGHT.ivory}
           />
-          <Text
-            maxFontSizeMultiplier={LINE_SCALE}
-            className="text-base text-brassLight"
-          >
+          <Text className="text-base text-brassLight">
             ({formatOvers(balls)})
           </Text>
         </View>
@@ -89,12 +71,7 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
   return (
     <View className="px-5 pb-3">
       <View className="flex-row items-center justify-between gap-3">
-        <Text
-          heading
-          numberOfLines={1}
-          maxFontSizeMultiplier={LINE_SCALE}
-          className="shrink text-xl text-ivory"
-        >
+        <Text heading numberOfLines={1} className="shrink text-xl text-ivory">
           {team}
         </Text>
         {/* A chase has one more figure, so the overs move up a line. */}
@@ -118,16 +95,10 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
       </View>
       {chase ? (
         <View className="mt-2 flex-row justify-between gap-3 border-t border-brass pt-1.5">
-          <Text
-            maxFontSizeMultiplier={LINE_SCALE}
-            className="shrink text-base font-semibold text-ivory"
-          >
+          <Text className="shrink text-base font-semibold text-ivory">
             Need {chase.needed} from {count(chase.ballsLeft, "ball")}
           </Text>
-          <Text
-            maxFontSizeMultiplier={LINE_SCALE}
-            className="text-base text-brassLight"
-          >
+          <Text className="text-base text-brassLight">
             Target {chase.target}
           </Text>
         </View>

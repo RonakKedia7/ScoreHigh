@@ -1,10 +1,10 @@
-import { LINE_SCALE } from "@/constants/textScale";
 import Badge from "@/components/ui/Badge";
 import BallMarker from "@/components/ui/BallMarker";
 import Text from "@/components/ui/Text";
 import type { Innings } from "@/domain";
 import { useShortScreen } from "@/hooks/useShortScreen";
 import { overRuns, overText } from "@/utils/inningsText";
+import { latestMilestone } from "@/utils/milestones";
 import { useRef } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
 import Animated, {
@@ -20,12 +20,15 @@ const OverStrip = ({ innings }: { innings: Innings }) => {
   const short = useShortScreen();
   const scroller = useRef<ScrollViewInstance>(null);
   const over = innings.overs.at(-1)!;
-  // A short phone has no room for these beside the free hit badge.
-  const toCome =
-    short && innings.freeHit ? 0 : Math.max(0, BALLS_IN_OVER - over.balls);
   const earlier = innings.overs.slice(0, -1).slice(-3).map(overRuns);
 
   const freeHit = innings.freeHit ? <Badge label="Free hit" /> : null;
+  const milestone = latestMilestone(innings);
+
+  const badge =
+    freeHit ?? (milestone ? <Badge label={milestone.title} /> : null);
+  // A short phone has no room for these beside a badge.
+  const toCome = short && badge ? 0 : Math.max(0, BALLS_IN_OVER - over.balls);
 
   return (
     <View
@@ -33,18 +36,22 @@ const OverStrip = ({ innings }: { innings: Innings }) => {
     >
       {short ? null : (
         <View className="mb-2 min-h-[24px] flex-row items-center justify-between px-5">
-          <Text
-            maxFontSizeMultiplier={LINE_SCALE}
-            className="text-sm font-semibold text-ink"
-          >
-            {overText(innings)}
-          </Text>
+          {milestone ? (
+            // Takes the place of the over's runs until the next ball.
+            <Animated.View
+              entering={ZoomIn.duration(180)}
+              style={{ flexShrink: 1, marginRight: 12 }}
+            >
+              <Badge label={`${milestone.title} for ${milestone.name}`} />
+            </Animated.View>
+          ) : (
+            <Text className="text-sm font-semibold text-ink">
+              {overText(innings)}
+            </Text>
+          )}
           {freeHit ??
             (earlier.length > 0 ? (
-              <Text
-                maxFontSizeMultiplier={LINE_SCALE}
-                className="text-sm text-muted"
-              >
+              <Text className="text-sm text-muted">
                 Before: {earlier.join(", ")}
               </Text>
             ) : null)}
@@ -83,7 +90,7 @@ const OverStrip = ({ innings }: { innings: Innings }) => {
             />
           ))}
         </ScrollView>
-        {short && freeHit ? <View className="px-3">{freeHit}</View> : null}
+        {short && badge ? <View className="px-3">{badge}</View> : null}
       </View>
     </View>
   );

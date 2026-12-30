@@ -1,4 +1,5 @@
 import { HEADING, SANS } from "@/constants/fonts";
+import { MAX_SCALE, TIGHT_SCALE } from "@/constants/textScale";
 import { render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import Text from "../Text";
@@ -15,14 +16,14 @@ test("numbers never use the heading font", async () => {
 
 test("text inside a line grows no further than the line", async () => {
   await render(
-    <Text maxFontSizeMultiplier={1.3}>
+    <Text maxFontSizeMultiplier={TIGHT_SCALE}>
       Target <Text>56</Text>
     </Text>,
   );
   const limitOf = (text: string) =>
     screen.getByText(text).props.maxFontSizeMultiplier;
-  expect(limitOf("Target 56")).toBe(1.3);
-  expect(limitOf("56")).toBe(1.3);
+  expect(limitOf("Target 56")).toBe(TIGHT_SCALE);
+  expect(limitOf("56")).toBe(TIGHT_SCALE);
   await render(<Text>Alone</Text>);
-  expect(limitOf("Alone")).toBe(2);
+  expect(limitOf("Alone")).toBe(MAX_SCALE);
 });

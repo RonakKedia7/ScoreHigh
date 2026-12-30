@@ -32,11 +32,15 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
   screens never ask which theme is on. For props that can't take a class, use
   `useColors()`. On a page, use `leaf` and `danger` for green and red text:
   `forest` and `ball` are fills that carry `ivory` text. The PDF is always light.
-- **Text size:** text follows the phone's text size setting, up to double. Where
-  space is tight, use a limit from `client/src/constants/textScale.ts`.
+- **Text size:** text follows the phone's text size setting up to 1.15
+  times, then stays the same, so the layout keeps its shape. The limits are in
+  `client/src/constants/textScale.ts`. A new `TextInput` needs one set by hand.
 - **Motion:** brief, and never in the way of the next tap. Reduced motion is
   respected. Screens slide and never fade: a fade shows the window through both
   screens, which looks like a blink.
+- **Moments:** `ui/Moments` has the red stamp for a wicket, the glow for a fifty or
+  hundred and the ball for a win. They play once, take no touches and end as a
+  still picture. `utils/milestones` works out landmarks from the last ball.
 - **Screen edges:** use `ui/Page`, not `SafeAreaView`, which adds its padding
   only after the screen has appeared and makes it jump.
 - **Opening a screen:** use `router.navigate`, not `push`, so a double tap opens
@@ -64,7 +68,8 @@ background use `logo-on-light.svg`, which has a green rim.
   A test keeps it equal to `client/assets/brand/mark.svg`.
 - The PNG icons are drawn from the same mark. If it changes, export them again.
 - The splash is two parts: the phone's own, with the ball on green, then
-  `ui/BrandSplash`, which starts with the same ball in the same place. Keep its
+  `ui/BrandSplash`, which starts with the same ball in the same place
+  and hangs the name plate by plate. Keep its
   size equal to `imageWidth` in `app.json`.
 
 ## Live scoring screen
@@ -117,4 +122,4 @@ background use `logo-on-light.svg`, which has a green rim.
 
 `Theme`, `Page`, `BookPage`, `Header`, `Screen`, `Section`, `Text`, `Plate`, `Rack`, `NumberPlates`, `Button`, `Key`, `ToolKey`, `IconButton`, `Choices`,
 `Field`, `PlayerField`, `SwitchRow`, `Stepper`, `NumberRow`, `DoubleRule`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
-`EmptyState`, `LogoMark`, `BrandSplash`, `Badge`, `BallMarker`, `Turf` (the mown stripes).
+`EmptyState`, `LogoMark`, `BrandSplash`, `Moments`, `Badge`, `BallMarker`, `Turf` (the mown stripes).

@@ -1,5 +1,5 @@
 import { SANS } from "@/constants/fonts";
-import { LINE_SCALE } from "@/constants/textScale";
+import { MAX_SCALE } from "@/constants/textScale";
 import { useColors } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
@@ -20,14 +20,12 @@ const Field = ({ label, ...props }: FieldProps) => {
       className={`flex-row items-center border-b-2 ${focused ? "border-leaf" : "border-edge"}`}
     >
       {label ? (
-        <Text
-          maxFontSizeMultiplier={LINE_SCALE}
-          className="w-[72px] text-sm text-muted"
-        >
+        <Text className="min-w-[72px] shrink-0 pr-3 text-sm text-muted">
           {label}
         </Text>
       ) : null}
       <TextInput
+        maxFontSizeMultiplier={MAX_SCALE}
         // Once something is typed, the placeholder no longer names the field.
         accessibilityLabel={label ?? props.placeholder}
         placeholderTextColor={colors.muted}

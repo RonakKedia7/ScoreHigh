@@ -10,9 +10,11 @@ import ScoreBoard from "@/components/scoring/ScoreBoard";
 import BookPage from "@/components/ui/BookPage";
 import Button from "@/components/ui/Button";
 import ErrorBanner from "@/components/ui/ErrorBanner";
+import { Laurels } from "@/components/ui/Moments";
 import Text from "@/components/ui/Text";
 import {
   currentInnings,
+  matchResult,
   nextStep,
   resultText,
   type MatchState,
@@ -111,12 +113,15 @@ export default function ScoringScreen() {
       {keepAwake && step.type !== "finished" ? <KeepAwake /> : null}
       <Header title={titleFor(state, step)}>
         {step.type === "finished" ? (
-          <Text
-            heading
-            className="px-6 pb-6 pt-2 text-center text-2xl text-ivory"
-          >
-            {resultText(state)}
-          </Text>
+          <View className="pt-1">
+            {matchResult(state)?.type === "won" ? <Laurels /> : null}
+            <Text
+              heading
+              className="px-6 pb-6 pt-1 text-center text-2xl text-ivory"
+            >
+              {resultText(state)}
+            </Text>
+          </View>
         ) : innings && (midInnings || step.type === "ball") ? (
           <ScoreBoard state={state} innings={innings} compact={midInnings} />
         ) : null}

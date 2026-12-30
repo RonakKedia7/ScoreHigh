@@ -1,6 +1,6 @@
 import { LIGHT } from "@/constants/colors";
 import { SANS } from "@/constants/fonts";
-import { LINE_SCALE, TIGHT_SCALE } from "@/constants/textScale";
+import { MAX_SCALE, TIGHT_SCALE } from "@/constants/textScale";
 import { Text, useWindowDimensions, View } from "react-native";
 import Animated, {
   FadeInUp,
@@ -34,7 +34,7 @@ const NumberPlates = ({
   slashColor,
 }: NumberPlatesProps) => {
   const { fontScale } = useWindowDimensions();
-  const limit = size === "small" ? LINE_SCALE : TIGHT_SCALE;
+  const limit = size === "small" ? MAX_SCALE : TIGHT_SCALE;
   const height = HEIGHTS[size] * Math.min(Math.max(fontScale, 1), limit);
 
   const groups = value.split("/");

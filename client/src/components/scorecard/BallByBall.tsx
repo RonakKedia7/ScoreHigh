@@ -2,7 +2,6 @@ import BallMarker from "@/components/ui/BallMarker";
 import Button from "@/components/ui/Button";
 import Section from "@/components/ui/Section";
 import Text from "@/components/ui/Text";
-import { LINE_SCALE } from "@/constants/textScale";
 import { count, type Innings } from "@/domain";
 import { overRuns } from "@/utils/inningsText";
 import { overBowlers } from "@/utils/scorecardText";
@@ -34,7 +33,6 @@ const BallByBall = ({ innings }: { innings: Innings }) => {
           >
             <Text
               accessibilityLabel={`Over ${number}`}
-              maxFontSizeMultiplier={LINE_SCALE}
               className="w-9 border-r border-rule py-2.5 text-base font-semibold text-ink"
             >
               {number}

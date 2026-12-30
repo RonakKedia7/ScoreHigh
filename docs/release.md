@@ -12,7 +12,7 @@
 CI can't check these.
 
 - [ ] The icon, splash screen and status bar look right.
-- [ ] Opening the app goes from the phone's splash to the spinning ball without a jump.
+- [ ] Opening the app goes from the phone's splash to the spinning ball without a jump, and the name is hung plate by plate.
 - [ ] Screens slide in without a blink.
 - [ ] Switch the phone to dark mode, then pick Light and Dark in Settings. The buttons of the navigation bar stay visible.
 - [ ] The screen stays on while scoring, and match rules survive a restart.
@@ -20,9 +20,10 @@ CI can't check these.
 - [ ] Turn on flight mode and score an over.
 - [ ] Force-close the app mid-over, mid-wicket (before choosing the next batter) and at the innings break. It continues exactly each time.
 - [ ] Scoring keys, plates and switches vibrate, and stop when that is switched off in Settings.
+- [ ] The score plates, the W stamp after a wicket, the glow for a fifty and the ball for a win play smoothly, and never delay the next tap.
 - [ ] Undo from the result back into the last over.
 - [ ] Nothing is hidden by the keyboard when entering names.
-- [ ] Set the phone's text size to its largest. The control pad still works.
+- [ ] Set the phone's text size to its largest. Text grows a little, then stops, and every screen keeps its shape.
 - [ ] With TalkBack or VoiceOver on, score an over.
 - [ ] Print or save the scorecard as a PDF.
 - [ ] Update from the previous version. Old matches are still there.

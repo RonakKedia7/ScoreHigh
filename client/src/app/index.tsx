@@ -1,4 +1,3 @@
-import { LINE_SCALE } from "@/constants/textScale";
 import FeaturedMatch from "@/components/home/FeaturedMatch";
 import Ground from "@/components/home/Ground";
 import MatchListRow from "@/components/home/MatchListRow";
@@ -54,7 +53,6 @@ export default function HomeScreen() {
               heading
               accessibilityRole="header"
               numberOfLines={1}
-              maxFontSizeMultiplier={LINE_SCALE}
               className="shrink text-2xl text-ivory"
             >
               ScoreHigh
