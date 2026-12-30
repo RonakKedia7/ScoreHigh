@@ -1,16 +1,22 @@
 {
   "expo": {
-    "name": "client",
-    "slug": "client",
+    "name": "ScoreHigh",
+    "slug": "scorehigh",
     "version": "1.0.0",
     "orientation": "portrait",
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "icon": "./assets/images/icon.png",
-    "scheme": "client",
+    "scheme": "scorehigh",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.ronakkedia.scorehigh",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.ronakkedia.scorehigh",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -18,11 +24,6 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "output": "static",
-      "favicon": "./assets/images/favicon.png",
-      "bundler": "metro"
     },
     "plugins": [
       "expo-router",
@@ -36,9 +37,9 @@
           }
         }
       ],
-      "expo-image",
-      "expo-sharing",
-      "expo-asset"
+      "expo-asset",
+      "expo-font",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

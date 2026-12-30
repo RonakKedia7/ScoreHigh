@@ -1,6 +1,6 @@
 import { FlashList } from "@shopify/flash-list";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 
 import ScorecardHeader from "@/components/scorecard/ScorecardHeader";
 import MatchSummary from "@/components/scorecard/MatchSummary";
@@ -28,22 +28,19 @@ const ScorecardScreen = () => {
 
   const currentInningsData = inningsList[selectedInnings];
 
-  const matchForSummary = useMemo(
-    () => ({
-      id: "current",
-      teamA: scoringState.teamA.name,
-      teamB: scoringState.teamB.name,
-      tossWonBy: "", // not used in summary
-      optedTo: "", // not used in summary
-      matchRules: scoringState.matchRules,
-      maxOvers: scoringState.maxOvers,
-      innings: inningsList,
-      startTime: new Date().toISOString(),
-      endTime: undefined,
-      result: matchResult,
-    }),
-    [scoringState, inningsList, matchResult],
-  );
+  const matchForSummary = {
+    id: "current",
+    teamA: scoringState.teamA.name,
+    teamB: scoringState.teamB.name,
+    tossWonBy: "", // not used in summary
+    optedTo: "", // not used in summary
+    matchRules: scoringState.matchRules,
+    maxOvers: scoringState.maxOvers,
+    innings: inningsList,
+    startTime: new Date().toISOString(),
+    endTime: undefined,
+    result: matchResult,
+  };
 
   const data = [
     { type: "header" },
