@@ -2,7 +2,7 @@ import { Pressable, Text } from "react-native";
 
 const STYLES = {
   primary: { box: "bg-primary", text: "text-text-inverse" },
-  danger: { box: "bg-danger", text: "text-white" },
+  danger: { box: "bg-danger", text: "text-text-inverse" },
   plain: {
     box: "border border-border-light bg-surface",
     text: "text-text-primary",

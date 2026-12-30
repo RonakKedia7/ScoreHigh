@@ -47,7 +47,7 @@ module.exports = {
         text: {
           primary: "#FAFAFA", // Off-white, easier on the eyes than pure white
           secondary: "#A1A1AA", // Muted zinc
-          tertiary: "#71717A", // Deeper gray for placeholders
+          tertiary: "#92929C", // Placeholders. 4.5:1 or better on every surface
           disabled: "#52525B",
           inverse: "#09090B", // Dark text for gold buttons
         },

@@ -153,7 +153,8 @@ export const inningsScorecard = (
   };
 };
 
-const count = (value: number, noun: string) =>
+/** "1 run", "2 runs" */
+export const count = (value: number, noun: string) =>
   `${value} ${noun}${value === 1 ? "" : "s"}`;
 
 /** Null while the match is still being played. */

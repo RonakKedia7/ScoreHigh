@@ -1,0 +1,452 @@
+{
+ "match": {
+  "id": "m1",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "teams": {
+   "teamA": {
+    "name": "A"
+   },
+   "teamB": {
+    "name": "B"
+   }
+  },
+  "toss": {
+   "wonBy": "teamA",
+   "decision": "bat"
+  },
+  "rules": {
+   "playersPerSide": 5,
+   "wide": {
+    "enabled": true,
+    "penaltyRuns": 1,
+    "countsAsBall": false
+   },
+   "noBall": {
+    "enabled": true,
+    "penaltyRuns": 1,
+    "countsAsBall": false
+   },
+   "freeHitAfterNoBall": true,
+   "lastManStands": false,
+   "maxOversPerBowler": 2,
+   "oversPerInnings": 3
+  }
+ },
+ "events": [
+  {
+   "type": "inningsStarted",
+   "striker": {
+    "id": "S",
+    "name": "S"
+   },
+   "nonStriker": {
+    "id": "N",
+    "name": "N"
+   },
+   "bowler": {
+    "id": "B",
+    "name": "B"
+   }
+  },
+  {
+   "type": "oversReduced",
+   "overs": 2
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 0,
+    "short": 0,
+    "boundary": 4
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "wide",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "noBall",
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 0,
+    "short": 0,
+    "boundary": 6
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bye",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runs": null,
+   "wicket": {
+    "how": "caught",
+    "fielder": {
+     "id": "F",
+     "name": "F",
+     "substitute": false
+    }
+   }
+  },
+  {
+   "type": "batterIn",
+   "batter": {
+    "id": "X",
+    "name": "X"
+   }
+  },
+  {
+   "type": "strikeCorrected"
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 0,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "bowlerReplaced",
+   "bowler": {
+    "id": "C",
+    "name": "C"
+   },
+   "reason": "injured"
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 0,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 0,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "overStarted",
+   "bowler": {
+    "id": "F",
+    "name": "F"
+   }
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 0,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": {
+    "how": "runOut",
+    "out": "striker",
+    "crossed": true,
+    "fielders": [
+     {
+      "id": "F",
+      "name": "F",
+      "substitute": false
+     }
+    ]
+   }
+  },
+  {
+   "type": "dismissedBetweenBalls",
+   "how": "timedOut",
+   "batter": {
+    "id": "T",
+    "name": "T"
+   }
+  },
+  {
+   "type": "batterIn",
+   "batter": {
+    "id": "Y",
+    "name": "Y"
+   }
+  },
+  {
+   "type": "penaltyAwarded",
+   "to": "teamB"
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 4
+   },
+   "wicket": null
+  },
+  {
+   "type": "batterRetired",
+   "batter": "striker",
+   "reason": "hurt"
+  },
+  {
+   "type": "inningsClosed",
+   "reason": "noBatterAvailable"
+  },
+  {
+   "type": "inningsStarted",
+   "striker": {
+    "id": "B",
+    "name": "B"
+   },
+   "nonStriker": {
+    "id": "C",
+    "name": "C"
+   },
+   "bowler": {
+    "id": "X",
+    "name": "X"
+   }
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "overStarted",
+   "bowler": {
+    "id": "Y",
+    "name": "Y"
+   }
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "dismissedBetweenBalls",
+   "how": "runOutNonStriker"
+  },
+  {
+   "type": "batterIn",
+   "batter": {
+    "id": "F",
+    "name": "F"
+   }
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 4,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 0,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 1,
+    "short": 0,
+    "boundary": 0
+   },
+   "wicket": null
+  },
+  {
+   "type": "tieDecided",
+   "decision": "superOver"
+  },
+  {
+   "type": "inningsStarted",
+   "striker": {
+    "id": "B",
+    "name": "B"
+   },
+   "nonStriker": {
+    "id": "C",
+    "name": "C"
+   },
+   "bowler": {
+    "id": "X",
+    "name": "X"
+   }
+  },
+  {
+   "type": "delivery",
+   "kind": "fair",
+   "mustRebowl": false,
+   "runsFrom": "bat",
+   "runs": {
+    "ran": 0,
+    "short": 0,
+    "boundary": 6
+   },
+   "wicket": null
+  },
+  {
+   "type": "matchEndedEarly",
+   "how": "conceded",
+   "by": "teamA"
+  }
+ ]
+}

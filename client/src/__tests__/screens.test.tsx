@@ -322,7 +322,7 @@ test("settings are checked and used", async () => {
 
 test.each([
   "/scoring", "/wicket", "/retire-batsman", "/match-options",
-  "/detailed-ball", "/replace-bowler", "/scorecard",
+  "/detailed-ball", "/replace-bowler", "/scorecard", "/no-such-page",
 ])("%s goes home when no match is open", async (initialUrl) => {
   await act(async () => useMatchStore.getState().closeMatch());
   await renderRouter("./src/app", { initialUrl });
@@ -340,4 +340,28 @@ test("the printed scorecard escapes names", async () => {
   expect(html).not.toContain("<b>Al");
   expect(html).toContain("b Bo");
   expect(html).not.toMatch(/undefined|null|NaN/);
+});
+
+test("a crash offers a way back, and the match is still there", async () => {
+  await startScoring();
+  await press("2 runs");
+  jest.spyOn(console, "error").mockImplementation(() => {});
+  const { state, events } = current();
+  const broken = { ...state, innings: [{ ...state.innings[0], overs: [] }] };
+  await act(async () =>
+    useMatchStore.setState({ current: { events, state: broken } }),
+  );
+  see("Something went wrong");
+  await press("Back to Matches");
+  see("Matches");
+  await fireEvent.press(screen.getAllByRole("button", { name: /^A vs B/ })[0]);
+  expect(score()).toBe("2/0");
+});
+
+test("screen readers get sentences, not bare numbers", async () => {
+  await startScoring();
+  await press("4 runs");
+  screen.getByLabelText("4 for 0 after 0.1 overs");
+  screen.getByLabelText("Sam, on strike, 4 runs from 1 ball");
+  screen.getByLabelText("Bo, 0 wickets for 4 runs in 0.1 overs");
 });

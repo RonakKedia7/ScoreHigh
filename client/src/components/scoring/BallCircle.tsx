@@ -23,6 +23,7 @@ const BallCircle = ({ ball }: { ball: ScoredDelivery }) => {
       }`}
     >
       <Text
+        maxFontSizeMultiplier={1.1}
         className={`font-black ${label.length > 3 ? "text-xs" : "text-base"} ${
           style ? "text-text-inverse" : "text-text-primary"
         }`}

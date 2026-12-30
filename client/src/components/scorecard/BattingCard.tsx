@@ -1,4 +1,5 @@
 import {
+  batterLabel,
   BATTING_COLUMNS,
   rateText,
   StatHeader,
@@ -16,6 +17,8 @@ const BattingCard = ({ card }: { card: InningsScorecard }) => (
       return (
         <View
           key={batter.player.id}
+          accessible
+          accessibilityLabel={batterLabel(batter, batter.statusText)}
           className={`flex-row items-center border-b border-border-light px-5 py-4 ${
             isOut ? "bg-surfaceSecondary/40" : ""
           }`}

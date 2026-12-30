@@ -8,7 +8,7 @@ export const Colors = {
   text: {
     primary: "#FAFAFA",
     secondary: "#A1A1AA",
-    tertiary: "#71717A",
+    tertiary: "#92929C",
     inverse: "#09090B", // Use for text inside primary (gold) buttons
   },
 
@@ -48,5 +48,5 @@ export const Colors = {
   highlight: "rgba(212, 175, 55, 0.1)", // Gold highlight
 
   // Placeholder text (maps to text.tertiary)
-  placeholder: "#71717A",
+  placeholder: "#92929C",
 };

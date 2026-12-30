@@ -49,6 +49,7 @@ const ExtrasSheet = ({ kind, penalty, onPick, onClose }: ExtrasSheetProps) => {
       >
         <Pressable
           accessible={false}
+          accessibilityViewIsModal
           onPress={() => {}}
           className="w-full max-w-[360px] rounded-3xl border border-border-light bg-surface p-6 shadow-card-lg"
         >

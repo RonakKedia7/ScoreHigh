@@ -1,0 +1,51 @@
+# Releasing ScoreHigh
+
+## Before a release
+
+1. Run `bun run check` and `bunx expo-doctor` in `client/`.
+2. Push to `main` and wait for CI. It builds an installable Android test APK, which you can download from the run in the Actions tab.
+3. Install the APK on a phone and go through the list below.
+4. Raise `version` in `client/app.json`. The first release is 1.0.0.
+
+### Phone checklist
+
+CI can't check these.
+
+- [ ] The icon, splash screen and status bar look right.
+- [ ] Score a full match next to a paper scorebook. Every total and figure agrees.
+- [ ] Turn on flight mode and score an over.
+- [ ] Force-close the app mid-over, mid-wicket (before choosing the next batter) and at the innings break. It continues exactly each time.
+- [ ] Undo from the result back into the last over.
+- [ ] Nothing is hidden by the keyboard when entering names.
+- [ ] Set the phone's text size to its largest. The control pad still works.
+- [ ] With TalkBack or VoiceOver on, score an over.
+- [ ] Print or save the scorecard as a PDF.
+- [ ] Update from the previous version. Old matches are still there.
+
+## Publishing
+
+The CI APK is signed with a test key, so stores won't accept it. [EAS Build](https://docs.expo.dev/build/introduction/) makes and keeps the real signing keys, and builds for iOS without needing a Mac:
+
+```
+cd client
+bunx eas-cli@latest login
+bunx eas-cli@latest build:configure
+bunx eas-cli@latest build --platform all --profile production
+bunx eas-cli@latest submit --platform all
+```
+
+You need:
+
+- A [Google Play developer account](https://play.google.com/console/signup) and an [Apple Developer Program](https://developer.apple.com/programs/) membership.
+- A privacy policy page. The app collects nothing and sends nothing: matches stay on the phone. A phone's own cloud backup may include them.
+- Screenshots and a description.
+
+The app ID `com.ronakkedia.scorehigh` can't be changed once the app is in a store.
+
+## Changing saved data
+
+Old matches must open in every new version:
+
+- To change the tables, add a migration in `client/src/storage/database.ts`. Never edit an old one.
+- Never change the meaning of an existing event in `client/src/domain/events.ts`. Add a new event or an optional field.
+- If a scoring rule changes, matches already saved are recalculated with the new rule.

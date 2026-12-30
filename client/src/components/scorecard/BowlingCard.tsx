@@ -1,4 +1,5 @@
 import {
+  bowlerLabel,
   BOWLING_COLUMNS,
   rateText,
   StatHeader,
@@ -14,6 +15,8 @@ const BowlingCard = ({ card }: { card: InningsScorecard }) => (
     {card.bowling.map((bowler) => (
       <View
         key={bowler.player.id}
+        accessible
+        accessibilityLabel={bowlerLabel(bowler, bowler.overs)}
         className="flex-row items-center border-b border-border-light px-5 py-4"
       >
         <Text

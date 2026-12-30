@@ -40,7 +40,10 @@ const Screen = ({ title, children, footer }: ScreenProps) => {
           >
             <Ionicons name="arrow-back" size={24} color={Colors.text.primary} />
           </Pressable>
-          <Text className="text-2xl font-extrabold tracking-tight text-text-primary">
+          <Text
+            accessibilityRole="header"
+            className="text-2xl font-extrabold tracking-tight text-text-primary"
+          >
             {title}
           </Text>
           <View className="w-11" />

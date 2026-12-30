@@ -1,0 +1,340 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`a match saved by version 1.0 opens with the same figures 1`] = `
+{
+  "cards": [
+    {
+      "batting": [
+        {
+          "balls": 2,
+          "fours": 1,
+          "player": {
+            "id": "S",
+            "name": "S",
+          },
+          "runs": 4,
+          "sixes": 0,
+          "status": "out",
+          "statusText": "c F b B",
+          "strikeRate": 200,
+        },
+        {
+          "balls": 6,
+          "fours": 0,
+          "player": {
+            "id": "N",
+            "name": "N",
+          },
+          "runs": 11,
+          "sixes": 1,
+          "status": "batting",
+          "statusText": "not out",
+          "strikeRate": 183.33333333333334,
+        },
+        {
+          "balls": 1,
+          "fours": 0,
+          "player": {
+            "id": "X",
+            "name": "X",
+          },
+          "runs": 0,
+          "sixes": 0,
+          "status": "out",
+          "statusText": "run out (F)",
+          "strikeRate": 0,
+        },
+        {
+          "balls": 0,
+          "fours": 0,
+          "player": {
+            "id": "T",
+            "name": "T",
+          },
+          "runs": 0,
+          "sixes": 0,
+          "status": "out",
+          "statusText": "timed out",
+          "strikeRate": null,
+        },
+        {
+          "balls": 0,
+          "fours": 0,
+          "player": {
+            "id": "Y",
+            "name": "Y",
+          },
+          "runs": 0,
+          "sixes": 0,
+          "status": "retiredHurt",
+          "statusText": "retired not out",
+          "strikeRate": null,
+        },
+      ],
+      "battingTeamName": "A",
+      "bowling": [
+        {
+          "economy": 19.5,
+          "maidens": 0,
+          "overs": "0.4",
+          "player": {
+            "id": "B",
+            "name": "B",
+          },
+          "runs": 13,
+          "wickets": 1,
+        },
+        {
+          "economy": 0,
+          "maidens": 0,
+          "overs": "0.2",
+          "player": {
+            "id": "C",
+            "name": "C",
+          },
+          "runs": 0,
+          "wickets": 0,
+        },
+        {
+          "economy": 15,
+          "maidens": 0,
+          "overs": "0.2",
+          "player": {
+            "id": "F",
+            "name": "F",
+          },
+          "runs": 5,
+          "wickets": 0,
+        },
+      ],
+      "bowlingTeamName": "B",
+      "didNotBat": [],
+      "extras": {
+        "byes": 1,
+        "legByes": 0,
+        "noBalls": 1,
+        "penalties": 0,
+        "total": 4,
+        "wides": 2,
+      },
+      "fallOfWickets": [
+        {
+          "balls": 3,
+          "batter": {
+            "id": "S",
+            "name": "S",
+          },
+          "overs": "0.3",
+          "partnership": {
+            "balls": 3,
+            "runs": 14,
+          },
+          "runs": 14,
+          "wicket": 1,
+        },
+        {
+          "balls": 7,
+          "batter": {
+            "id": "X",
+            "name": "X",
+          },
+          "overs": "1.1",
+          "partnership": {
+            "balls": 4,
+            "runs": 0,
+          },
+          "runs": 14,
+          "wicket": 2,
+        },
+        {
+          "balls": 7,
+          "batter": {
+            "id": "T",
+            "name": "T",
+          },
+          "overs": "1.1",
+          "partnership": {
+            "balls": 0,
+            "runs": 0,
+          },
+          "runs": 14,
+          "wicket": 3,
+        },
+      ],
+      "overs": "1.2",
+      "round": 0,
+      "runRate": 14.25,
+      "runs": 19,
+      "target": null,
+      "wickets": 3,
+    },
+    {
+      "batting": [
+        {
+          "balls": 7,
+          "fours": 0,
+          "player": {
+            "id": "B",
+            "name": "B",
+          },
+          "runs": 9,
+          "sixes": 0,
+          "status": "batting",
+          "statusText": "not out",
+          "strikeRate": 128.57142857142858,
+        },
+        {
+          "balls": 5,
+          "fours": 0,
+          "player": {
+            "id": "C",
+            "name": "C",
+          },
+          "runs": 5,
+          "sixes": 0,
+          "status": "out",
+          "statusText": "run out (Y)",
+          "strikeRate": 100,
+        },
+        {
+          "balls": 0,
+          "fours": 0,
+          "player": {
+            "id": "F",
+            "name": "F",
+          },
+          "runs": 0,
+          "sixes": 0,
+          "status": "batting",
+          "statusText": "not out",
+          "strikeRate": null,
+        },
+      ],
+      "battingTeamName": "B",
+      "bowling": [
+        {
+          "economy": 6,
+          "maidens": 0,
+          "overs": "1.0",
+          "player": {
+            "id": "X",
+            "name": "X",
+          },
+          "runs": 6,
+          "wickets": 0,
+        },
+        {
+          "economy": 8,
+          "maidens": 0,
+          "overs": "1.0",
+          "player": {
+            "id": "Y",
+            "name": "Y",
+          },
+          "runs": 8,
+          "wickets": 0,
+        },
+      ],
+      "bowlingTeamName": "A",
+      "didNotBat": [],
+      "extras": {
+        "byes": 0,
+        "legByes": 0,
+        "noBalls": 0,
+        "penalties": 5,
+        "total": 5,
+        "wides": 0,
+      },
+      "fallOfWickets": [
+        {
+          "balls": 9,
+          "batter": {
+            "id": "C",
+            "name": "C",
+          },
+          "overs": "1.3",
+          "partnership": {
+            "balls": 9,
+            "runs": 9,
+          },
+          "runs": 14,
+          "wicket": 1,
+        },
+      ],
+      "overs": "2.0",
+      "round": 0,
+      "runRate": 9.5,
+      "runs": 19,
+      "target": 20,
+      "wickets": 1,
+    },
+    {
+      "batting": [
+        {
+          "balls": 1,
+          "fours": 0,
+          "player": {
+            "id": "B",
+            "name": "B",
+          },
+          "runs": 6,
+          "sixes": 1,
+          "status": "batting",
+          "statusText": "not out",
+          "strikeRate": 600,
+        },
+        {
+          "balls": 0,
+          "fours": 0,
+          "player": {
+            "id": "C",
+            "name": "C",
+          },
+          "runs": 0,
+          "sixes": 0,
+          "status": "batting",
+          "statusText": "not out",
+          "strikeRate": null,
+        },
+      ],
+      "battingTeamName": "B",
+      "bowling": [
+        {
+          "economy": 36,
+          "maidens": 0,
+          "overs": "0.1",
+          "player": {
+            "id": "X",
+            "name": "X",
+          },
+          "runs": 6,
+          "wickets": 0,
+        },
+      ],
+      "bowlingTeamName": "A",
+      "didNotBat": [
+        {
+          "id": "F",
+          "name": "F",
+        },
+      ],
+      "extras": {
+        "byes": 0,
+        "legByes": 0,
+        "noBalls": 0,
+        "penalties": 0,
+        "total": 0,
+        "wides": 0,
+      },
+      "fallOfWickets": [],
+      "overs": "0.1",
+      "round": 1,
+      "runRate": 36,
+      "runs": 6,
+      "target": null,
+      "wickets": 0,
+    },
+  ],
+  "result": "B won, match conceded",
+}
+`;

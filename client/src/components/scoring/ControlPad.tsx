@@ -26,7 +26,9 @@ const PadButton = ({ label, name, onPress, box, text }: PadButtonProps) => (
     })}
     className={`items-center justify-center border shadow-card-sm ${box}`}
   >
-    <Text className={`font-black ${text}`}>{label}</Text>
+    <Text maxFontSizeMultiplier={1.1} className={`font-black ${text}`}>
+      {label}
+    </Text>
   </Pressable>
 );
 
@@ -39,7 +41,7 @@ const EXTRAS = {
 
 const NUMBER_BOX = "mb-3 h-[44px] w-[31%] rounded-card";
 const NUMBER_TEXT = "text-[28px] leading-[34px] text-text-inverse";
-const SMALL_BOX = "h-10 flex-1 rounded-card border-border-light bg-surface";
+const SMALL_BOX = "h-11 flex-1 rounded-card border-border-light bg-surface";
 const SMALL_TEXT = "text-[10px] uppercase tracking-wide text-text-secondary";
 
 type ControlPadProps = { state: MatchState; scorer: Scorer };

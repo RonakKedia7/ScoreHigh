@@ -8,6 +8,7 @@ import {
 } from "@/domain";
 import { ScrollView, Text, View } from "react-native";
 import BallCircle from "./BallCircle";
+import { MAX_FONT_SCALE } from "./StatRow";
 
 const chaseText = (state: MatchState, innings: Innings): string | null => {
   const target = targetFor(state, innings);
@@ -53,14 +54,28 @@ const ScoreCard = ({ state, innings }: ScoreCardProps) => {
         </View>
 
         {/* SCORE */}
-        <View className="mt-2 flex-row items-end">
-          <Text className="text-[58px] font-black leading-[62px] text-text-primary">
+        <View
+          accessible
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={`${innings.runs} for ${innings.wickets} after ${formatOvers(innings.balls)} overs`}
+          className="mt-2 flex-row items-end"
+        >
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            className="text-[58px] font-black leading-[62px] text-text-primary"
+          >
             {innings.runs}
           </Text>
-          <Text className="ml-1 text-[38px] font-black leading-[44px] text-danger">
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            className="ml-1 text-[38px] font-black leading-[44px] text-danger"
+          >
             /{innings.wickets}
           </Text>
-          <Text className="mb-2 ml-4 text-xl font-bold text-text-secondary">
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            className="mb-2 ml-4 text-xl font-bold text-text-secondary"
+          >
             ({formatOvers(innings.balls)}/{innings.maxOvers})
           </Text>
         </View>

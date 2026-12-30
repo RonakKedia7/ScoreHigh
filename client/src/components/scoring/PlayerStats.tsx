@@ -1,7 +1,9 @@
 import { formatOvers, runRate, strikeRate, type Innings } from "@/domain";
 import { Text, View } from "react-native";
 import {
+  batterLabel,
   BATTING_COLUMNS,
+  bowlerLabel,
   BOWLING_COLUMNS,
   rateText,
   StatHeader,
@@ -20,12 +22,18 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
   return (
     <View className="mx-4 mt-4 overflow-hidden rounded-card border border-border-light bg-surface shadow-card-md">
       <StatHeader title="Batters" columns={BATTING_COLUMNS} />
-      {atCrease.map(({ player, runs, balls, fours, sixes }) => {
+      {atCrease.map((batter) => {
+        const { player, runs, balls, fours, sixes } = batter;
         const onStrike = player.id === strikerId;
         return (
           <View
             key={player.id}
-            className="h-[52px] flex-row items-center border-b border-border-light px-5"
+            accessible
+            accessibilityLabel={batterLabel(
+              batter,
+              onStrike ? "on strike" : "not on strike",
+            )}
+            className="min-h-[52px] flex-row items-center border-b border-border-light px-5"
           >
             <Text className="mr-2 w-4 shrink-0 text-base font-black text-text-secondary">
               {onStrike ? "*" : ""}
@@ -52,7 +60,11 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
       })}
 
       <StatHeader title="Bowler" columns={BOWLING_COLUMNS} />
-      <View className="h-[52px] flex-row items-center px-5">
+      <View
+        accessible
+        accessibilityLabel={bowlerLabel(bowler, formatOvers(bowler.balls))}
+        className="min-h-[52px] flex-row items-center px-5"
+      >
         <Text
           numberOfLines={1}
           className="min-w-0 flex-1 pr-2 text-sm font-bold text-text-primary"

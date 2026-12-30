@@ -52,7 +52,10 @@ export default function HomeScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <View className="px-4 pb-4 pt-3">
-        <Text className="text-4xl font-black tracking-tight text-text-primary">
+        <Text
+          accessibilityRole="header"
+          className="text-4xl font-black tracking-tight text-text-primary"
+        >
           Matches
         </Text>
         <View className="mt-3 flex-row items-center gap-2">
