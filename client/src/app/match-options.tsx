@@ -54,7 +54,7 @@ export default function MatchOptionsScreen() {
             <ListRow
               label="Change Bowler Mid-over"
               hint="For an injury or a suspension"
-              onPress={() => router.push("/replace-bowler")}
+              onPress={() => router.navigate("/replace-bowler")}
             />
             {innings.nonStrikerId ? (
               <ListRow

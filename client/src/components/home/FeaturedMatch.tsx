@@ -1,3 +1,4 @@
+import { LINE_SCALE, TIGHT_SCALE } from "@/constants/textScale";
 import Button from "@/components/ui/Button";
 import IconButton from "@/components/ui/IconButton";
 import Text from "@/components/ui/Text";
@@ -21,7 +22,7 @@ const FeaturedMatch = ({ featured, onOpen, onDelete }: FeaturedMatchProps) => {
   return (
     <View>
       <View className="-mr-2 -mt-2 flex-row items-center justify-between">
-        <Text className="text-sm text-muted">
+        <Text maxFontSizeMultiplier={LINE_SCALE} className="text-sm text-muted">
           <Text className="font-semibold text-ball">In progress</Text> ·{" "}
           {count(item.match.rules.oversPerInnings, "over")}
         </Text>
@@ -39,11 +40,13 @@ const FeaturedMatch = ({ featured, onOpen, onDelete }: FeaturedMatchProps) => {
             <Text
               serif={isBatting}
               numberOfLines={1}
+              maxFontSizeMultiplier={LINE_SCALE}
               className={`flex-1 ${isBatting ? "text-xl text-ink" : "text-base text-muted"}`}
             >
               {team}
             </Text>
             <Text
+              maxFontSizeMultiplier={isBatting ? TIGHT_SCALE : LINE_SCALE}
               className={
                 isBatting
                   ? "text-2xl font-semibold text-ink"

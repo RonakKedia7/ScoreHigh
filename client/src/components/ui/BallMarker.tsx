@@ -1,5 +1,7 @@
 import { ballLabel, type ScoredDelivery } from "@/domain";
+import { spokenBall } from "@/utils/ballText";
 import { View } from "react-native";
+import { TIGHT_SCALE } from "@/constants/textScale";
 import Text from "./Text";
 
 const styleFor = ({ delivery, wicket }: ScoredDelivery) => {
@@ -21,10 +23,12 @@ const BallMarker = ({ ball }: { ball: ScoredDelivery }) => {
   const { box, text } = styleFor(ball);
   return (
     <View
+      accessible
+      accessibilityLabel={spokenBall(ball)}
       className={`h-9 min-w-9 items-center justify-center rounded-full border px-1.5 ${box}`}
     >
       <Text
-        maxFontSizeMultiplier={1.1}
+        maxFontSizeMultiplier={TIGHT_SCALE}
         className={`text-sm font-semibold ${text}`}
       >
         {ballLabel(ball)}

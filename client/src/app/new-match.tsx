@@ -127,7 +127,7 @@ export default function NewMatchScreen() {
         <ListRow
           label="Match Rules"
           hint={rulesText(form)}
-          onPress={() => router.push("/advanced-settings")}
+          onPress={() => router.navigate("/advanced-settings")}
         />
       </Section>
     </Screen>

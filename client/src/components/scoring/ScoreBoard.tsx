@@ -1,4 +1,5 @@
 import Text from "@/components/ui/Text";
+import { LINE_SCALE, TIGHT_SCALE } from "@/constants/textScale";
 import {
   count,
   formatOvers,
@@ -9,7 +10,6 @@ import {
 import { chaseOf } from "@/utils/inningsText";
 import { View } from "react-native";
 import { useShortScreen } from "@/hooks/useShortScreen";
-import { MAX_FONT_SCALE } from "./StatRow";
 
 const rate = (runs: number, balls: number) =>
   (runRate(runs, balls) ?? 0).toFixed(2);
@@ -17,13 +17,13 @@ const rate = (runs: number, balls: number) =>
 const Figure = ({ label, value }: { label: string; value: string }) => (
   <View accessible className="flex-row items-baseline justify-end gap-2">
     <Text
-      maxFontSizeMultiplier={MAX_FONT_SCALE}
+      maxFontSizeMultiplier={LINE_SCALE}
       className="text-sm text-brassLight"
     >
       {label}
     </Text>
     <Text
-      maxFontSizeMultiplier={MAX_FONT_SCALE}
+      maxFontSizeMultiplier={LINE_SCALE}
       className="text-base font-semibold text-ivory"
     >
       {value}
@@ -48,11 +48,17 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
   if (compact) {
     return (
       <View className="flex-row items-baseline justify-between gap-3 px-5 pb-3">
-        <Text serif numberOfLines={1} className="shrink text-lg text-ivory">
+        <Text
+          serif
+          numberOfLines={1}
+          maxFontSizeMultiplier={LINE_SCALE}
+          className="shrink text-lg text-ivory"
+        >
           {team}
         </Text>
         <Text
           accessibilityLabel={spoken}
+          maxFontSizeMultiplier={LINE_SCALE}
           className="text-xl font-semibold text-ivory"
         >
           {runs}/{wickets}
@@ -69,7 +75,12 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
 
   return (
     <View className="px-5 pb-3">
-      <Text serif numberOfLines={1} className="text-xl text-ivory">
+      <Text
+        serif
+        numberOfLines={1}
+        maxFontSizeMultiplier={LINE_SCALE}
+        className="text-xl text-ivory"
+      >
         {team}
       </Text>
       <View className="flex-row items-center justify-between">
@@ -79,7 +90,7 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
           accessibilityLabel={spoken}
         >
           <Text
-            maxFontSizeMultiplier={1.1}
+            maxFontSizeMultiplier={TIGHT_SCALE}
             className={`font-semibold text-ivory ${
               short ? "text-score-sm" : "text-score"
             }`}
@@ -96,11 +107,17 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
         </View>
       </View>
       {chase ? (
-        <View className="mt-1.5 flex-row justify-between border-t border-brass pt-2">
-          <Text className="text-base font-semibold text-ivory">
+        <View className="mt-1.5 flex-row justify-between gap-3 border-t border-brass pt-2">
+          <Text
+            maxFontSizeMultiplier={LINE_SCALE}
+            className="shrink text-base font-semibold text-ivory"
+          >
             Need {chase.needed} from {count(chase.ballsLeft, "ball")}
           </Text>
-          <Text className="text-base text-brassLight">
+          <Text
+            maxFontSizeMultiplier={LINE_SCALE}
+            className="text-base text-brassLight"
+          >
             Target {chase.target}
           </Text>
         </View>

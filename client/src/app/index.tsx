@@ -1,3 +1,4 @@
+import { LINE_SCALE } from "@/constants/textScale";
 import FeaturedMatch from "@/components/home/FeaturedMatch";
 import Ground from "@/components/home/Ground";
 import MatchListRow from "@/components/home/MatchListRow";
@@ -22,7 +23,7 @@ export default function HomeScreen() {
 
   const handleOpen = ({ match }: MatchListItem) => {
     const opened = openMatch(match.id);
-    if (opened.ok) router.push("/scoring");
+    if (opened.ok) router.navigate("/scoring");
     else setError(opened.reason);
   };
 
@@ -51,6 +52,7 @@ export default function HomeScreen() {
           <Text
             serif
             accessibilityRole="header"
+            maxFontSizeMultiplier={LINE_SCALE}
             className="text-2xl text-ivory"
           >
             ScoreHigh
@@ -58,7 +60,7 @@ export default function HomeScreen() {
           <IconButton
             icon="settings-outline"
             label="Settings"
-            onPress={() => router.push("/advanced-settings")}
+            onPress={() => router.navigate("/advanced-settings")}
           />
         </View>
       </Header>
@@ -122,7 +124,7 @@ export default function HomeScreen() {
           label="New Match"
           // Only one main action: carrying on comes first if there is a match.
           variant={featured ? "plain" : "primary"}
-          onPress={() => router.push("/new-match")}
+          onPress={() => router.navigate("/new-match")}
         />
       </View>
     </SafeAreaView>

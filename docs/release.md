@@ -15,6 +15,7 @@ CI can't check these.
 - [ ] Score a full match next to a paper scorebook. Every total and figure agrees.
 - [ ] Turn on flight mode and score an over.
 - [ ] Force-close the app mid-over, mid-wicket (before choosing the next batter) and at the innings break. It continues exactly each time.
+- [ ] Scoring keys vibrate, and stop when that is switched off in Settings.
 - [ ] Undo from the result back into the last over.
 - [ ] Nothing is hidden by the keyboard when entering names.
 - [ ] Set the phone's text size to its largest. The control pad still works.

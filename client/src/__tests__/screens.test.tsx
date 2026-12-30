@@ -41,6 +41,8 @@ jest.mock("expo-sqlite/kv-store", () => ({
   },
 }));
 const mockTap = jest.fn(async () => {});
+const mockPrint = jest.fn(async () => {});
+jest.mock("expo-print", () => ({ printAsync: () => mockPrint() }));
 jest.mock("expo-haptics", () => ({
   impactAsync: () => mockTap(),
   performAndroidHapticsAsync: () => mockTap(),
@@ -512,4 +514,42 @@ test("a wicket shows who is out, and rare dismissals are one tap away", async ()
   await press("Retire Batter");
   see("Next Batter");
   expect(screen.queryByText("hit the ball twice")).toBeNull();
+});
+
+test("a double tap opens a screen once", async () => {
+  await startScoring();
+  const wicket = screen.getByRole("button", { name: "Wicket" });
+  await act(async () => {
+    wicket.props.onClick();
+    wicket.props.onClick();
+  });
+  expect(screen).toHavePathname("/wicket");
+  await press("Back");
+  expect(screen).toHavePathname("/scoring");
+});
+
+test("screen readers hear what each ball was", async () => {
+  await startScoring();
+  await press("4 runs");
+  await press("Wide");
+  await press("Wide 4");
+  await press("Bye");
+  await press("Bye 2");
+  // The scoring key and the ball.
+  expect(screen.getAllByLabelText("4 runs")).toHaveLength(2);
+  screen.getByLabelText("wide, 5 runs");
+  screen.getByLabelText("bye, 2 runs");
+});
+
+test("closing the print window isn't an error, but a failure is", async () => {
+  jest.spyOn(console, "error").mockImplementation(() => {});
+  await startScoring();
+  await press("Scorecard");
+  mockPrint.mockRejectedValueOnce({ code: "ERR_PRINT_INCOMPLETE" });
+  await press("Print or save as PDF");
+  expect(useDialog.getState().dialog).toBeNull();
+  mockPrint.mockRejectedValueOnce(new Error("no printer"));
+  await press("Print or save as PDF");
+  see("Couldn't open printing");
+  await press("Close");
 });

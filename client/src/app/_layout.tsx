@@ -13,7 +13,7 @@ import { Colors } from "@/constants/colors";
 import { FONTS } from "@/constants/fonts";
 import { useFonts } from "expo-font";
 import { useEffect } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
@@ -43,7 +43,8 @@ export default function RootLayout() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: Colors.ivory },
-          animation: "none",
+          // iOS keeps its own slide, which follows the swipe back.
+          animation: Platform.OS === "ios" ? "default" : "fade",
         }}
       />
       <DialogHost />

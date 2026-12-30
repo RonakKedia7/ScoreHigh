@@ -1,4 +1,5 @@
 import Text from "@/components/ui/Text";
+import { LINE_SCALE } from "@/constants/textScale";
 import { Colors } from "@/constants/colors";
 import {
   count,
@@ -14,7 +15,6 @@ import {
   BATTING_COLUMNS,
   bowlerLabel,
   economyText,
-  MAX_FONT_SCALE,
   rateText,
   StatHeader,
   StatValues,
@@ -54,7 +54,7 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
             </View>
             <Text
               numberOfLines={1}
-              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              maxFontSizeMultiplier={LINE_SCALE}
               className={`flex-1 pr-1 text-base text-ink ${
                 onStrike ? "font-semibold" : ""
               }`}
@@ -74,7 +74,7 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
         );
       })}
       <Text
-        maxFontSizeMultiplier={MAX_FONT_SCALE}
+        maxFontSizeMultiplier={LINE_SCALE}
         className="pb-2 pl-5 text-sm text-muted"
       >
         Partnership{" "}
@@ -89,19 +89,16 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
       >
         <Text
           numberOfLines={1}
-          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          maxFontSizeMultiplier={LINE_SCALE}
           className="flex-1 pr-2 text-base font-semibold text-ink"
         >
           {bowler.player.name}
         </Text>
-        <Text
-          maxFontSizeMultiplier={MAX_FONT_SCALE}
-          className="text-base text-ink"
-        >
+        <Text maxFontSizeMultiplier={LINE_SCALE} className="text-base text-ink">
           {figures}
         </Text>
         <Text
-          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          maxFontSizeMultiplier={LINE_SCALE}
           className="ml-3 text-sm text-muted"
         >
           Econ {economyText(runRate(bowler.runs, bowler.balls))}

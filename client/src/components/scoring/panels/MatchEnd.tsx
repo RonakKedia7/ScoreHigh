@@ -55,7 +55,7 @@ export const MatchResult = ({ state }: { state: MatchState }) => {
       <View className="gap-3">
         <Button
           label="View Scorecard"
-          onPress={() => router.push("/scorecard")}
+          onPress={() => router.navigate("/scorecard")}
         />
         <Button
           label="Back to Matches"

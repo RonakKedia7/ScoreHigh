@@ -1,3 +1,4 @@
+import { LINE_SCALE } from "@/constants/textScale";
 import { Pressable, View } from "react-native";
 import Text from "./Text";
 
@@ -37,6 +38,9 @@ const Choices = <T extends string | number | boolean>({
       >
         <Text
           numberOfLines={1}
+          maxFontSizeMultiplier={columns ? LINE_SCALE : undefined}
+          adjustsFontSizeToFit={columns !== undefined}
+          minimumFontScale={0.75}
           className={`text-base font-semibold ${
             selected ? "text-ivory" : "text-ink"
           }`}

@@ -9,6 +9,8 @@ const Field = (props: FieldProps) => {
   const [focused, setFocused] = useState(false);
   return (
     <TextInput
+      // Once something is typed, the placeholder no longer names the field.
+      accessibilityLabel={props.placeholder}
       placeholderTextColor={Colors.muted}
       cursorColor={Colors.forest}
       selectionColor={Colors.brass}

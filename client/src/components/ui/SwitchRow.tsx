@@ -17,6 +17,7 @@ const SwitchRow = ({ label, hint, value, onChange }: SwitchRowProps) => (
     </View>
     <Switch
       accessibilityLabel={label}
+      accessibilityHint={hint}
       value={value}
       onValueChange={onChange}
       trackColor={{ false: Colors.ruleDark, true: Colors.forest }}

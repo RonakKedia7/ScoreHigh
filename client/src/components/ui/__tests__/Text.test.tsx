@@ -12,3 +12,17 @@ test("numbers never use the serif", async () => {
   expect(fontOf("19")).toBe(SANS);
   expect(fontOf("10")).toBe(SANS);
 });
+
+test("text inside a line grows no further than the line", async () => {
+  await render(
+    <Text maxFontSizeMultiplier={1.3}>
+      Target <Text>56</Text>
+    </Text>,
+  );
+  const limitOf = (text: string) =>
+    screen.getByText(text).props.maxFontSizeMultiplier;
+  expect(limitOf("Target 56")).toBe(1.3);
+  expect(limitOf("56")).toBe(1.3);
+  await render(<Text>Alone</Text>);
+  expect(limitOf("Alone")).toBe(2);
+});

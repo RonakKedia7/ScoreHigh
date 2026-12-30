@@ -1,9 +1,7 @@
 import { count } from "@/domain";
 import Text from "@/components/ui/Text";
+import { LINE_SCALE, TIGHT_SCALE } from "@/constants/textScale";
 import { View } from "react-native";
-
-/** Large text settings still apply, up to what fits the columns. */
-export const MAX_FONT_SCALE = 1.3;
 
 type StatHeaderProps = {
   title: string;
@@ -32,18 +30,24 @@ export const StatHeader = ({
       <Text
         serif
         accessibilityRole="header"
+        maxFontSizeMultiplier={LINE_SCALE}
         className="shrink text-lg text-ink"
       >
         {title}
       </Text>
     ) : (
-      <Text className="text-xs font-semibold text-muted">{title}</Text>
+      <Text
+        maxFontSizeMultiplier={LINE_SCALE}
+        className="text-xs font-semibold text-muted"
+      >
+        {title}
+      </Text>
     )}
     <View className="shrink-0 flex-row">
       {columns.map((column, index) => (
         <Text
           key={column}
-          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          maxFontSizeMultiplier={TIGHT_SCALE}
           className={`text-right text-xs ${index === strongColumn ? "font-semibold text-ink" : "text-muted"} ${widthOf(index, columns.length)}`}
         >
           {column}
@@ -66,7 +70,7 @@ export const StatValues = ({
       <Text
         key={index}
         numberOfLines={1}
-        maxFontSizeMultiplier={MAX_FONT_SCALE}
+        maxFontSizeMultiplier={TIGHT_SCALE}
         className={`text-right text-sm leading-[22px] ${widthOf(index, values.length)} ${index === strongColumn ? "font-semibold text-ink" : "text-muted"}`}
       >
         {value}

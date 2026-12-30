@@ -26,6 +26,12 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
   final confirmations and a match in progress, brass only for fine details. Use
   `brassDark` for text. `palette.test.ts` checks that every text colour is
   readable.
+- **Text size:** text follows the phone's text size setting, up to double. Where
+  space is tight, use a limit from `client/src/constants/textScale.ts`.
+- **Motion:** brief, and never in the way of the next tap. Reduced motion is
+  respected.
+- **Opening a screen:** use `router.navigate`, not `push`, so a double tap opens
+  it once.
 - **Touch:** at least 44px for every control.
 - **Pressed states:** use `active:` classes. NativeWind doesn't support a
   `style` function on a `Pressable` that also has a `className`.

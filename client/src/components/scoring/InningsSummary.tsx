@@ -1,3 +1,4 @@
+import { LINE_SCALE } from "@/constants/textScale";
 import Text from "@/components/ui/Text";
 import { inningsScorecard, type Innings, type MatchState } from "@/domain";
 import { battingText, bestBowler, topBatter } from "@/utils/inningsText";
@@ -21,11 +22,19 @@ const InningsSummary = ({ state, innings }: InningsSummaryProps) => {
   return (
     <View className="border-b border-rule py-3">
       <View className="flex-row items-baseline justify-between gap-3">
-        <Text serif numberOfLines={1} className="shrink text-lg text-ink">
+        <Text
+          serif
+          numberOfLines={1}
+          maxFontSizeMultiplier={LINE_SCALE}
+          className="shrink text-lg text-ink"
+        >
           {card.battingTeamName}
           {card.round > 0 ? " (Super Over)" : ""}
         </Text>
-        <Text className="text-lg font-semibold text-ink">
+        <Text
+          maxFontSizeMultiplier={LINE_SCALE}
+          className="text-lg font-semibold text-ink"
+        >
           {card.runs}/{card.wickets}
           <Text className="text-sm font-normal text-muted">
             {" "}

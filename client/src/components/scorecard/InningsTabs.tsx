@@ -1,3 +1,4 @@
+import { LINE_SCALE } from "@/constants/textScale";
 import Text from "@/components/ui/Text";
 import { formatOvers, type MatchState } from "@/domain";
 import { plainOvers } from "@/utils/scorecardText";
@@ -39,12 +40,14 @@ const InningsTabs = ({ state, selected, onSelect }: InningsTabsProps) => {
         >
           <Text
             numberOfLines={1}
+            maxFontSizeMultiplier={LINE_SCALE}
             className={`text-sm font-semibold ${active ? "text-ink" : "text-ivory"}`}
           >
             {name}
           </Text>
           <Text
             numberOfLines={1}
+            maxFontSizeMultiplier={LINE_SCALE}
             className={`text-sm ${active ? "text-muted" : "text-brassLight"}`}
           >
             {score}

@@ -1,3 +1,4 @@
+import { LINE_SCALE } from "@/constants/textScale";
 import Badge from "@/components/ui/Badge";
 import BallMarker from "@/components/ui/BallMarker";
 import Text from "@/components/ui/Text";
@@ -6,6 +7,10 @@ import { useShortScreen } from "@/hooks/useShortScreen";
 import { overRuns, overText } from "@/utils/inningsText";
 import { useRef } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
+import Animated, {
+  LayoutAnimationConfig,
+  ZoomIn,
+} from "react-native-reanimated";
 
 const BALLS_IN_OVER = 6;
 
@@ -26,12 +31,18 @@ const OverStrip = ({ innings }: { innings: Innings }) => {
     >
       {short ? null : (
         <View className="mb-2 min-h-[24px] flex-row items-center justify-between px-5">
-          <Text className="text-sm font-semibold text-ink">
+          <Text
+            maxFontSizeMultiplier={LINE_SCALE}
+            className="text-sm font-semibold text-ink"
+          >
             {overText(innings)}
           </Text>
           {freeHit ??
             (earlier.length > 0 ? (
-              <Text className="text-sm text-muted">
+              <Text
+                maxFontSizeMultiplier={LINE_SCALE}
+                className="text-sm text-muted"
+              >
                 Before: {earlier.join(", ")}
               </Text>
             ) : null)}
@@ -49,9 +60,14 @@ const OverStrip = ({ innings }: { innings: Innings }) => {
           }
           contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}
         >
-          {over.deliveries.map((ball, index) => (
-            <BallMarker key={index} ball={ball} />
-          ))}
+          {/* Each new ball pops in. Those already there stay still. */}
+          <LayoutAnimationConfig skipEntering>
+            {over.deliveries.map((ball, index) => (
+              <Animated.View key={index} entering={ZoomIn.duration(140)}>
+                <BallMarker ball={ball} />
+              </Animated.View>
+            ))}
+          </LayoutAnimationConfig>
           {Array.from({ length: toCome }, (_, index) => (
             <View
               key={`to-come-${index}`}

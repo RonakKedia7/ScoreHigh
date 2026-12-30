@@ -64,7 +64,7 @@ const ControlPad = ({ state, scorer }: ControlPadProps) => {
           variant="wicket"
           label="Wicket"
           name="Wicket"
-          onPress={() => router.push("/wicket")}
+          onPress={() => router.navigate("/wicket")}
           className="flex-1"
         />
       </Row>
@@ -101,7 +101,7 @@ const ControlPad = ({ state, scorer }: ControlPadProps) => {
           icon="walk-outline"
           label="Retire"
           name="Retire"
-          onPress={() => router.push("/retire-batsman")}
+          onPress={() => router.navigate("/retire-batsman")}
           className="flex-1"
         />
         <Key
@@ -109,7 +109,7 @@ const ControlPad = ({ state, scorer }: ControlPadProps) => {
           icon="create-outline"
           label="Other"
           name="Detailed Ball"
-          onPress={() => router.push("/detailed-ball")}
+          onPress={() => router.navigate("/detailed-ball")}
           className="flex-1"
         />
       </Row>

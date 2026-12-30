@@ -11,20 +11,20 @@ const ScoringHeader = ({ title, children }: ScoringHeaderProps) => {
     <Header
       title={title}
       back={{ label: "Back to matches", onPress: () => router.dismissTo("/") }}
-      actions={
-        <>
-          <IconButton
-            icon="reader-outline"
-            label="Scorecard"
-            onPress={() => router.push("/scorecard")}
-          />
-          <IconButton
-            icon="ellipsis-horizontal"
-            label="More options"
-            onPress={() => router.push("/match-options")}
-          />
-        </>
-      }
+      actions={[
+        <IconButton
+          key="scorecard"
+          icon="reader-outline"
+          label="Scorecard"
+          onPress={() => router.navigate("/scorecard")}
+        />,
+        <IconButton
+          key="options"
+          icon="ellipsis-horizontal"
+          label="More options"
+          onPress={() => router.navigate("/match-options")}
+        />,
+      ]}
     >
       {children}
     </Header>

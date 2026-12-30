@@ -7,6 +7,7 @@ const ErrorBanner = ({ message }: { message: string | null }) =>
   message ? (
     <View
       accessibilityRole="alert"
+      accessibilityLiveRegion="assertive"
       className="mb-3 flex-row items-center gap-3 rounded-control border border-ball bg-paper px-4 py-3"
     >
       <Ionicons name="alert-circle" size={22} color={Colors.ball} />

@@ -2,6 +2,7 @@ import { Colors } from "@/constants/colors";
 import { tapFeedback } from "@/utils/haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable } from "react-native";
+import { TIGHT_SCALE } from "@/constants/textScale";
 import Text from "./Text";
 
 const STYLES = {
@@ -49,7 +50,7 @@ const Key = ({
   >
     {icon ? <Ionicons name={icon} size={20} color={Colors.ink} /> : null}
     <Text
-      maxFontSizeMultiplier={1.1}
+      maxFontSizeMultiplier={TIGHT_SCALE}
       numberOfLines={1}
       adjustsFontSizeToFit
       minimumFontScale={0.8}
