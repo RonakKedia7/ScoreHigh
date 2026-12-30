@@ -1,7 +1,6 @@
 import { Glow } from "@/components/ui/Moments";
 import Text from "@/components/ui/Text";
 import { TIGHT_SCALE } from "@/constants/textScale";
-import { latestMilestone } from "@/utils/milestones";
 import { useColors } from "@/hooks/useTheme";
 import {
   count,
@@ -10,17 +9,17 @@ import {
   strikeRate,
   type Innings,
 } from "@scorehigh/engine";
-import { Ionicons } from "@expo/vector-icons";
-import { View } from "react-native";
 import {
   batterLabel,
   BATTING_COLUMNS,
   bowlerLabel,
   economyText,
+  latestMilestone,
   rateText,
-  StatHeader,
-  StatValues,
-} from "./StatRow";
+} from "@scorehigh/engine/display";
+import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
+import { StatHeader, StatValues } from "./StatRow";
 
 /** The batters at the crease, their partnership and the current bowler. */
 const PlayerStats = ({ innings }: { innings: Innings }) => {

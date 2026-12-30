@@ -66,7 +66,8 @@ jest.mock("expo-clipboard", () => ({
 }));
 jest.mock("@/sharing/config", () => ({
   SERVER_URL: "https://server.test",
-  liveLink: (shareId: string) => `https://server.test/v1/matches/${shareId}`,
+  CAN_SHARE: true,
+  liveLink: (shareId: string) => `https://web.test/m/${shareId}`,
 }));
 const mockKeepAwake = jest.fn();
 jest.mock("expo-keep-awake", () => ({
@@ -744,7 +745,7 @@ describe("sharing live", () => {
     expect(requests[0].key).toMatch(/^Bearer [\w-]{43}$/);
 
     await press("Copy Link");
-    expect(mockCopy).toHaveBeenCalledWith(`https://server.test/v1/matches/${shareId}`);
+    expect(mockCopy).toHaveBeenCalledWith(`https://web.test/m/${shareId}`);
     see("Link Copied");
 
     await press("Back");

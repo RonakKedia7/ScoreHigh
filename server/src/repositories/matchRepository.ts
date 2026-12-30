@@ -79,14 +79,14 @@ export const findPublicMatch = async (
   return rows[0];
 };
 
-/** Keeps the first `keep` events and puts the new ones behind them. */
+/** Keeps the first `keep` events, adds the new ones, and returns the time. */
 export const replaceEventsAfter = async (
   db: Transaction,
   shareId: string,
   keep: number,
   events: SharedEvent[],
   revision: number,
-): Promise<void> => {
+): Promise<Date> => {
   await db.query(
     "DELETE FROM shared_events WHERE share_id = $1 AND sequence > $2",
     [shareId, keep],
@@ -97,10 +97,12 @@ export const replaceEventsAfter = async (
      FROM jsonb_array_elements($3::jsonb) WITH ORDINALITY AS list (item, number)`,
     [shareId, keep, JSON.stringify(events)],
   );
-  await db.query(
-    "UPDATE shared_matches SET revision = $2, updated_at = now() WHERE share_id = $1",
+  const { rows } = await db.query<{ updatedAt: Date }>(
+    `UPDATE shared_matches SET revision = $2, updated_at = now()
+     WHERE share_id = $1 RETURNING updated_at AS "updatedAt"`,
     [shareId, revision],
   );
+  return rows[0].updatedAt;
 };
 
 /** Deletes everything about the match except that its link was used. */

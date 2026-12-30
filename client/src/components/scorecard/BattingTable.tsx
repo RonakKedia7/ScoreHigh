@@ -1,15 +1,15 @@
-import {
-  batterLabel,
-  BATTING_COLUMNS,
-  rateText,
-  StatHeader,
-  StatValues,
-} from "@/components/scoring/StatRow";
+import { StatHeader, StatValues } from "@/components/scoring/StatRow";
 import NumberPlates from "@/components/ui/NumberPlates";
 import Text from "@/components/ui/Text";
 import type { InningsScorecard } from "@scorehigh/engine";
+import {
+  batterLabel,
+  BATTING_COLUMNS,
+  extrasText,
+  oversText,
+  rateText,
+} from "@scorehigh/engine/display";
 import { useColors } from "@/hooks/useTheme";
-import { extrasText, oversText } from "@scorehigh/engine/display";
 import { View } from "react-native";
 
 type BattingTableProps = {

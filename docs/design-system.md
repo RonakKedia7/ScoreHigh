@@ -41,7 +41,7 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
   screens, which looks like a blink.
 - **Moments:** `ui/Moments` has the red stamp for a wicket, the glow for a fifty or
   hundred and the ball for a win. They play once, take no touches and end as a
-  still picture. `utils/milestones` works out landmarks from the last ball.
+  still picture. `latestMilestone` in the engine's `display` folder works out landmarks from the last ball.
 - **Keyboard:** put inputs in `ui/Screen` or `ui/FormScroll`, never in a plain
   `ScrollView`. They move the page up with the keyboard until the line being
   written on is in view. A `Screen`'s footer rides on top of the keyboard.
@@ -144,3 +144,16 @@ background use `logo-on-light.svg`, which has a green rim.
 `Theme`, `Page`, `BookPage`, `Header`, `Screen`, `FormScroll`, `Section`, `Text`, `Plate`, `Rack`, `NumberPlates`, `Button`, `Key`, `ToolKey`, `IconButton`, `Choices`,
 `Field`, `PlayerField`, `SwitchRow`, `Stepper`, `NumberRow`, `DoubleRule`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
 `EmptyState`, `LogoMark`, `BrandSplash`, `Moments`, `Badge`, `BallMarker`, `Turf` (the mown stripes).
+
+## Live page
+
+- `web/` takes its colours, text sizes and corners from the app's Tailwind settings
+  and `palette.json`, so change them there. It follows the browser's light or dark
+  setting.
+- Its parts look like the app's but are built for browsers: tables are real tables,
+  and a chart is a slider that the arrow keys move.
+- Wording, chart shapes and ball colours that both show belong in
+  `packages/engine/src/display/`.
+- It always says whether the score is live, reconnecting, or waiting for the scorer
+  after 10 quiet minutes, and never takes away a score it already has.
+- A chat keeps a copy of a link's preview, so the preview has the team names only.

@@ -1,13 +1,13 @@
+import { StatHeader, StatValues } from "@/components/scoring/StatRow";
+import Text from "@/components/ui/Text";
+import type { Innings, InningsScorecard, MatchState } from "@scorehigh/engine";
 import {
+  bowlerExtrasText,
   bowlerLabel,
   BOWLING_COLUMNS,
   economyText,
-  StatHeader,
-  StatValues,
-} from "@/components/scoring/StatRow";
-import Text from "@/components/ui/Text";
-import type { Innings, InningsScorecard, MatchState } from "@scorehigh/engine";
-import { bowlerExtrasText, plainOvers } from "@scorehigh/engine/display";
+  plainOvers,
+} from "@scorehigh/engine/display";
 import { View } from "react-native";
 
 type BowlingTableProps = {

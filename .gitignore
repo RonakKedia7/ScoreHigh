@@ -6,3 +6,5 @@ dist/
 .env.*
 !.env.example
 /server/.data/
+/web/.next/
+/web/next-env.d.ts

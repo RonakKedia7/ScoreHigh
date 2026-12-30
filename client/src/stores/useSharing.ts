@@ -1,4 +1,4 @@
-import { SERVER_URL } from "@/sharing/config";
+import { CAN_SHARE, SERVER_URL } from "@/sharing/config";
 import { createShareKey, phoneKeys } from "@/sharing/keys";
 import { createServer } from "@/sharing/server";
 import {
@@ -62,7 +62,7 @@ export const useSharing = create<Sharing>((set, get) => {
   };
 
   return {
-    available: SERVER_URL !== null,
+    available: CAN_SHARE,
     byMatch: {},
 
     share: (matchId) =>

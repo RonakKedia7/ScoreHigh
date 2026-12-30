@@ -26,3 +26,15 @@ export const spokenBall = ({ delivery, runs, wicket }: ScoredDelivery) => {
     .filter(Boolean)
     .join(", ");
 };
+
+export type BallLook = "wicket" | "extra" | "six" | "four" | "plain";
+
+/** How the ball's box is coloured. */
+export const ballLook = ({ delivery, wicket }: ScoredDelivery): BallLook => {
+  if (wicket) return "wicket";
+  const { kind, runs } = delivery;
+  const offBat = !("runsFrom" in delivery) || delivery.runsFrom === "bat";
+  if (kind !== "fair" || !offBat) return "extra";
+  if (!runs || runs.ran > 0 || runs.boundary === 0) return "plain";
+  return runs.boundary === 6 ? "six" : "four";
+};

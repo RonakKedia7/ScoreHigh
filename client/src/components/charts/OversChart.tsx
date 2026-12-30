@@ -1,17 +1,12 @@
 import Section from "@/components/ui/Section";
 import Text from "@/components/ui/Text";
 import { count, runsPerOver, type Innings } from "@scorehigh/engine";
+import { barPath } from "@scorehigh/engine/display";
 import { useColors } from "@/hooks/useTheme";
 import { useState } from "react";
 import { View } from "react-native";
 import { Circle, G, Path } from "react-native-svg";
 import ChartFrame, { KeyDot } from "./ChartFrame";
-
-/** A bar with a rounded top, standing square on the line. */
-const barPath = (x: number, y: number, width: number, height: number) => {
-  const r = Math.min(4, width / 2, height);
-  return `M${x},${y + height}v${r - height}q0,${-r} ${r},${-r}h${width - 2 * r}q${r},0 ${r},${r}v${height - r}z`;
-};
 
 type OversChartProps = { innings: Innings; color: string };
 

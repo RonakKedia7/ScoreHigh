@@ -17,13 +17,14 @@ Bun is the only package manager for this project; commit the main folder's `bun.
 
 ## Live scoring
 
-Start the server with `bun run server` in the main folder, beside the app. While developing, the app looks for it on the same computer, on port 3000, so the phone has to be on the same Wi-Fi. For another server, or with a tunnel, put its address in `client/.env.local` and restart:
+Start the server with `bun run server` and the live page with `bun run web`, both in the main folder, beside the app. While developing, the app looks for them on the same computer, on ports 3000 and 3001, so the phone has to be on the same Wi-Fi. To use the ones that are online, or with a tunnel, copy `.env.example` to `.env.local`, fill in both addresses and restart:
 
 ```
 EXPO_PUBLIC_SERVER_URL=https://your-server.example.com
+EXPO_PUBLIC_WEB_URL=https://your-page.example.com
 ```
 
-A release build needs this too. Without it, the app doesn't offer sharing.
+A release build needs both. Without them, the app doesn't offer sharing.
 
 Sharing is in two parts. `src/storage` notes every change to a shared match in the same transaction as the change. `src/sharing/uploader.ts` then sends what the server is missing, and tries again after a failure. Scoring never waits for it. The rules both sides follow are in the [server's README](../server/README.md#how-syncing-stays-right), and `server/test/phoneSync.test.ts` runs the two together.
 

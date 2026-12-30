@@ -1,15 +1,17 @@
 import type { AddressInfo } from "node:net";
-import { buildApp } from "../src/app";
+import { buildServer } from "../src/server";
 
 /** Kept from the start, because one test breaks the connection of the phone. */
 const { fetch } = globalThis;
 
-/** Starts the app on a free port. */
-export const serve = async (options: Parameters<typeof buildApp>[0]) => {
-  const server = buildApp(options).listen(0);
-  await new Promise((resolve) => server.once("listening", resolve));
-  const { port } = server.address() as AddressInfo;
-  const address = `http://localhost:${port}`;
+/** Starts the whole server, on a free port unless told otherwise. */
+export const serve = async (
+  options: Parameters<typeof buildServer>[0],
+  port = 0,
+) => {
+  const { http, close } = buildServer(options);
+  await new Promise<void>((resolve) => http.listen(port, resolve));
+  const address = `http://localhost:${(http.address() as AddressInfo).port}`;
   return {
     address,
     request: async (path: string, init?: RequestInit) => {
@@ -21,6 +23,6 @@ export const serve = async (options: Parameters<typeof buildApp>[0]) => {
         body: text ? JSON.parse(text) : null,
       };
     },
-    close: () => new Promise((resolve) => server.close(resolve)),
+    close,
   };
 };

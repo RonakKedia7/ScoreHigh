@@ -3,8 +3,7 @@ import BallMarker from "@/components/ui/BallMarker";
 import Text from "@/components/ui/Text";
 import type { Innings } from "@scorehigh/engine";
 import { useShortScreen } from "@/hooks/useShortScreen";
-import { overRuns, overText } from "@scorehigh/engine/display";
-import { latestMilestone } from "@/utils/milestones";
+import { latestMilestone, overRuns, overText } from "@scorehigh/engine/display";
 import { useRef } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
 import Animated, {

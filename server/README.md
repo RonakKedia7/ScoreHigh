@@ -1,6 +1,6 @@
 # ScoreHigh server
 
-Holds the matches that scorers choose to share, so that anyone with the link can follow them. Express, PostgreSQL and the same [scoring engine](../packages/engine/) as the app.
+Holds the matches that scorers choose to share, so that anyone with the link can follow them. Express, Socket.IO, PostgreSQL and the same [scoring engine](../packages/engine/) as the app.
 
 The phone stays in charge. It saves every ball itself and sends a copy here when it can. A match that isn't shared never reaches the server.
 
@@ -36,10 +36,11 @@ A request goes down this list, and the answer comes back up.
 | `services/` | The rules: who may change a match, and which uploads count |
 | `repositories/` | All the SQL |
 | `database/` | The connection pool, transactions and migrations |
+| `live/` | Socket.IO: a room for each match, and the messages that viewers get |
 | `errors/` | The errors that the phone and the web page can act on |
 | `config/` | Reads the environment variables |
 
-[`app.ts`](src/app.ts) puts them together and [`index.ts`](src/index.ts) starts the server.
+[`app.ts`](src/app.ts) puts the Express parts together, [`server.ts`](src/server.ts) adds Socket.IO on the same port, and [`index.ts`](src/index.ts) starts it.
 
 ## Requests
 
@@ -54,6 +55,21 @@ A request goes down this list, and the answer comes back up.
 The scorer's requests carry `Authorization: Bearer <key>`. The phone makes up both the link's ID (16 random bytes) and the key (32), so sharing can start without a connection. The first request with an ID owns it. Only a hash of the key is stored.
 
 Errors look like `{ code, message }`. The codes are in [`ApiError.ts`](src/errors/ApiError.ts).
+
+## Viewers
+
+The [live page](../web/) connects over Socket.IO. The scorer's phone never does: a request that can be repeated is safer than an open connection on weak ground internet.
+
+| Message | From | What it means |
+| --- | --- | --- |
+| `watch` | Page | Send this match, and its changes from now on. The answer is the whole match, or an error code |
+| `changed` | Server | Keep everything up to `after`, then add these events. `previous` is the revision this follows |
+| `created` | Server | The phone has reached the server for the first time |
+| `removed` | Server | The scorer stopped sharing |
+
+A viewer joins the room before the match is read, so no ball can fall between the two. Changes are announced only once they are saved. The types are in [`protocol.ts`](src/live/protocol.ts), and the page uses the same ones.
+
+The rooms are in this process's memory, so run one server. Several would need a [Socket.IO adapter](https://socket.io/docs/v4/adapter/) to pass changes between them.
 
 ## How syncing stays right
 

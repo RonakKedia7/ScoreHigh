@@ -1,6 +1,7 @@
 import Section from "@/components/ui/Section";
 import Text from "@/components/ui/Text";
-import { runsPerOver, scoreAfter, type Innings, type MatchState } from "@scorehigh/engine";
+import { scoreAfter, type Innings, type MatchState } from "@scorehigh/engine";
+import { latestOver } from "@scorehigh/engine/display";
 import { useColors } from "@/hooks/useTheme";
 import { useState } from "react";
 import { View } from "react-native";
@@ -14,10 +15,6 @@ type ComparisonChartProps = {
   /** The line for each of them. */
   colors: string[];
 };
-
-/** The latest over with a ball in it, as in the chart of overs. */
-const latestOver = (innings: Innings) =>
-  runsPerOver(innings).at(-1)?.over ?? 1;
 
 /** Both totals as they grew, over by over. */
 const ComparisonChart = ({

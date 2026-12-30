@@ -2,4 +2,6 @@
 export * from "./ballText";
 export * from "./chartScale";
 export * from "./inningsText";
+export * from "./milestones";
 export * from "./scorecardText";
+export * from "./statText";
