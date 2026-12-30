@@ -23,6 +23,8 @@ export default {
       heading: ["Inter Digits", "Barlow Semi Condensed", "Inter", "sans-serif"],
     },
     extend: {
+      // Wide, and high enough to keep the whole live score in view.
+      screens: { tall: { raw: "(min-width: 1024px) and (min-height: 700px)" } },
       keyframes: {
         drop: { from: { transform: "translateY(-60%)", opacity: 0 } },
         pop: { from: { transform: "scale(0.4)", opacity: 0 } },
@@ -31,6 +33,19 @@ export default {
     },
   },
   plugins: [
+    // A page lying on the ground, once the screen is wide enough to show it.
+    plugin(({ addComponents }) =>
+      addComponents({
+        ".sheet": {
+          "@screen lg": {
+            overflow: "hidden",
+            borderRadius: "16px",
+            backgroundColor: "rgb(var(--page))",
+            boxShadow: "0 18px 40px rgb(0 0 0 / 0.35)",
+          },
+        },
+      }),
+    ),
     plugin(({ addBase }) =>
       addBase({
         ":root": variables(palette.light),

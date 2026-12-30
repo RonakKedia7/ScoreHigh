@@ -10,9 +10,13 @@ import ScoreHeader from "./ScoreHeader";
 import Scorecard from "./Scorecard";
 import Tabs from "./Tabs";
 
-type MatchPageProps = { live: LiveMatch; connected: boolean | null };
+type MatchPageProps = {
+  live: LiveMatch;
+  connected: boolean | null;
+  demo?: boolean;
+};
 
-const MatchPage = ({ live, connected }: MatchPageProps) => {
+const MatchPage = ({ live, connected, demo }: MatchPageProps) => {
   const state = useMemo(() => replayLive(live), [live]);
   // Follows the innings being played, until another is picked.
   const [picked, setPicked] = useState<number | null>(null);
@@ -39,19 +43,27 @@ const MatchPage = ({ live, connected }: MatchPageProps) => {
   );
   const shown = state.innings.at(selected);
   return (
-    <>
-      <ScoreHeader state={state} updatedAt={live.updatedAt} connected={connected} />
-      <main className="mx-auto max-w-2xl">
+    <main className="lg:mx-auto lg:grid lg:max-w-[1064px] lg:grid-cols-[384px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:px-5 lg:py-10">
+      {/* On a wide screen the score stays in view beside the scorecard. */}
+      <div className="sheet tall:sticky tall:top-6">
+        <ScoreHeader
+          state={state}
+          updatedAt={live.updatedAt}
+          connected={connected}
+          demo={demo}
+        />
         {playing ? (
-          <>
+          <div className="mx-auto max-w-2xl">
             <AtTheCrease innings={playing} />
             <OverStrip innings={playing} />
-          </>
+          </div>
         ) : null}
+      </div>
+      <div className="sheet mx-auto w-full max-w-2xl">
         {shown ? (
           <>
             <div
-              className={`bg-pavilion px-4 ${playing ? "mt-5 pt-3 sm:rounded-t-card" : ""}`}
+              className={`bg-pavilion px-4 ${playing ? "mt-5 pt-3 sm:rounded-t-card lg:mt-0 lg:rounded-none" : "lg:pt-3"}`}
             >
               <Tabs state={state} selected={selected} onSelect={setPicked} />
             </div>
@@ -85,8 +97,8 @@ const MatchPage = ({ live, connected }: MatchPageProps) => {
             The score appears here by itself once play starts.
           </p>
         )}
-      </main>
-    </>
+      </div>
+    </main>
   );
 };
 

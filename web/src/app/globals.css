@@ -29,6 +29,48 @@
   }
 }
 
+/* The drawing in Ground.tsx: a day match, and a night match. */
+.ground {
+  --ground-skyTop: #DDE5D6;
+  --ground-skyLow: #F6EBCB;
+  --ground-trees: #7E9C7F;
+  --ground-grass: #3F7A57;
+  --ground-stripe: #4A8762;
+  --ground-steel: #66766B;
+  --ground-lamp: #FFFDF7;
+  --ground-glow: rgb(255 253 247 / 0);
+  --ground-roof: #8E2A23;
+  --ground-wall: #F6EFDC;
+  --ground-window: #59715F;
+  --ground-rail: #FAF6EA;
+  --ground-wood: #E0C48A;
+  --ground-grain: #C4A263;
+  --ground-grip: #0F2E22;
+  --ground-ball: #8E2A23;
+  --ground-shade: rgb(10 36 25 / 0.28);
+}
+@media (prefers-color-scheme: dark) {
+  .ground {
+    --ground-skyTop: #050A08;
+    --ground-skyLow: #12352A;
+    --ground-trees: #0A1D16;
+    --ground-grass: #17452F;
+    --ground-stripe: #1C5038;
+    --ground-steel: #3E5047;
+    --ground-lamp: #FFF6DC;
+    --ground-glow: rgb(255 240 200 / 0.34);
+    --ground-roof: #4F1B17;
+    --ground-wall: #5D6457;
+    --ground-window: #F0CF82;
+    --ground-rail: #C9C6B4;
+    --ground-wood: #BFA36C;
+    --ground-grain: #977B45;
+    --ground-grip: #070B09;
+    --ground-ball: #A5352D;
+    --ground-shade: rgb(0 0 0 / 0.4);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

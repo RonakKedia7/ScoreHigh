@@ -69,6 +69,20 @@
     "backgroundColor": "#FAF6EA",
     "web": {
       "favicon": "./assets/icons/favicon.png"
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "expo-navigation-bar": {
+        "enforceContrast": false
+      },
+      "eas": {
+        "projectId": "c5b44783-d786-4f44-9c5d-32a48a0e414f"
+      }
+    },
+    "owner": "ronakkedia7"
   }
 }

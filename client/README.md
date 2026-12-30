@@ -1,6 +1,6 @@
 # ScoreHigh app
 
-Expo SDK 58, React Native 0.88, Expo Router, Zustand and NativeWind.
+Expo SDK 58, React Native 0.88, Expo Router, Zustand and NativeWind. How it fits in with the server and the live page is in [Architecture](../docs/architecture.md), and building an APK to share is in [Putting it online](../docs/deployment.md#4-android-app).
 
 ## Setup
 

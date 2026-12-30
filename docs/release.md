@@ -25,6 +25,7 @@ CI can't check these.
 - [ ] Turn on flight mode and score an over with an undo in it. The scoring screen says that it is waiting for internet. Turn flight mode off: it goes back to Live, and the page has the same balls.
 - [ ] Force-close the app while it is waiting, then open it with a connection. The page catches up.
 - [ ] Stop sharing. The link says that sharing was stopped.
+- [ ] Delete a shared match. Its link says that sharing was stopped.
 - [ ] Undo from the result back into the last over.
 - [ ] Tap each input, top to bottom: new match, openers, next batter, next bowler, wicket and more options. The page moves up smoothly with the keyboard and the input stays in view. It settles back when the keyboard closes.
 - [ ] On New Match, Start Match sits right on top of the keyboard and can be pressed.
@@ -34,23 +35,21 @@ CI can't check these.
 - [ ] Print or save the scorecard as a PDF.
 - [ ] Update from the previous version. Old matches are still there.
 
-## Publishing
+## Sharing the app
 
-The CI APK is signed with a test key, so stores won't accept it. [EAS Build](https://docs.expo.dev/build/introduction/) makes and keeps the real signing keys, and builds for iOS without needing a Mac:
+For now the app is an APK that anyone can download from a link. [Putting it online](deployment.md#4-android-app) has the steps.
+
+### In the stores, later
+
+The `preview` profile makes an APK, which stores don't accept. Add a `production` profile to `client/eas.json` with `"environment": "production"`, set the two addresses in that environment too, and then:
 
 ```
 cd client
-bunx eas-cli@latest login
-bunx eas-cli@latest build:configure
-bunx eas-cli@latest build --platform all --profile production
-bunx eas-cli@latest submit --platform all
+bunx eas-cli@latest build --platform android --profile production
+bunx eas-cli@latest submit --platform android
 ```
 
-You need:
-
-- A [Google Play developer account](https://play.google.com/console/signup) and an [Apple Developer Program](https://developer.apple.com/programs/) membership.
-- A privacy policy page. Matches stay on the phone unless the scorer shares one. A shared match, with its team and player names, is sent to our server and can be seen by anyone with the link, until the scorer stops sharing or deletes the match. There are no accounts, ads or tracking. A phone's own cloud backup may include them.
-- Screenshots and a description.
+You also need a paid [Google Play](https://play.google.com/console/signup) or [Apple](https://developer.apple.com/programs/) developer account, screenshots, a description, and the [privacy page](https://scorehigh-steel.vercel.app/privacy). Google asks new personal accounts to test with 12 people for 14 days first.
 
 The app ID `com.ronakkedia.scorehigh` can't be changed once the app is in a store.
 

@@ -2,7 +2,7 @@
 
 Holds the matches that scorers choose to share, so that anyone with the link can follow them. Express, Socket.IO, PostgreSQL and the same [scoring engine](../packages/engine/) as the app.
 
-The phone stays in charge. It saves every ball itself and sends a copy here when it can. A match that isn't shared never reaches the server.
+How it fits in with the app and the live page is in [Architecture](../docs/architecture.md). The phone stays in charge. It saves every ball itself and sends a copy here when it can. A match that isn't shared never reaches the server.
 
 ## Run it
 
@@ -84,16 +84,7 @@ After a match is removed, its row stays with no names or balls in it. This is ho
 
 ## Put it online
 
-You need free accounts at [Neon](https://neon.com) for the database and [Render](https://render.com) for the server.
-
-1. In Neon, make a project in the Singapore region and copy its connection string.
-2. Push this repository to GitHub.
-3. In Render, choose New, then Blueprint, and pick the repository. It reads [`render.yaml`](../render.yaml) and asks for `DATABASE_URL`: paste the connection string.
-4. Open `https://<your service>.onrender.com/health`. It should show `{"ok":true}`.
-
-The tables are made when the server starts. Keep development apart from this database: use the local one, or a separate Neon branch with its own connection string. Treat the connection string as a password: it belongs in Render's settings and your own `.env`, never in this repository.
-
-On Render's free plan the server sleeps after 15 minutes without visitors, and the next one waits about a minute.
+See [Putting it online](../docs/deployment.md). Keep development apart from the live database: leave `DATABASE_URL` empty in `.env` to use the local one, or use a separate Neon branch.
 
 ## Changing it
 

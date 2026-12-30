@@ -33,17 +33,15 @@ The tests of the connection are in [`server/test/live.test.ts`](../server/test/l
 
 | Folder in `src/` | What it has |
 | --- | --- |
-| `app/` | The routes: the front page and `m/[shareId]` |
+| `app/` | The routes: the front page, `m/[shareId]` for a match, `demo` and `privacy` |
 | `live/` | Loading a match and keeping up with it |
 | `components/` | The score, the over and the scorecard |
 | `charts/` | The same three charts as in the app |
+| `components/Ground.tsx` | The cricket ground behind the page on wide screens: by day in the light theme, under floodlights in the dark one |
+| `demo/` | A made-up match that replays by itself in the browser, without the server |
 
 Colours, text sizes and corners come from the app's own Tailwind settings. See the [design system](../docs/design-system.md#live-page).
 
 ## Put it online
 
-[Vercel](https://vercel.com) makes Next.js, and has a free plan for personal projects. Put the [server](../server/README.md#put-it-online) online first.
-
-1. In Vercel, import this repository and set the Root Directory to `web`.
-2. Add `NEXT_PUBLIC_SERVER_URL` with the server's address, then deploy.
-3. Give the app both addresses, as described in its [README](../client/README.md#live-scoring).
+See [Putting it online](../docs/deployment.md#3-live-page).

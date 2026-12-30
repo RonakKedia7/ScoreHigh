@@ -157,3 +157,11 @@ background use `logo-on-light.svg`, which has a green rim.
 - It always says whether the score is live, reconnecting, or waiting for the scorer
   after 10 quiet minutes, and never takes away a score it already has.
 - A chat keeps a copy of a link's preview, so the preview has the team names only.
+
+## The live page on a laptop
+
+From 1024px wide, the live score and the scorecard are two sheets side by side, and
+the score stays in view while the scorecard scrolls. Behind them is a drawing of a
+cricket ground, `web/src/components/Ground.tsx`. Its colours are in `globals.css` and
+are only for the drawing. Text never sits on it directly: put anything new on a
+`sheet`. Phones and tablets keep the single column.

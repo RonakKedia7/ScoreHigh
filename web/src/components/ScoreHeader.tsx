@@ -76,10 +76,17 @@ type ScoreHeaderProps = {
   state: MatchState;
   updatedAt: string;
   connected: boolean | null;
+  /** A made-up match, which is never called live. */
+  demo?: boolean;
 };
 
 /** The match situation, on the green of the app's header. */
-const ScoreHeader = ({ state, updatedAt, connected }: ScoreHeaderProps) => {
+const ScoreHeader = ({
+  state,
+  updatedAt,
+  connected,
+  demo = false,
+}: ScoreHeaderProps) => {
   const { teamA, teamB } = state.match.teams;
   const now = useNow();
   const updated = now === null ? null : freshness(updatedAt, now);
@@ -91,6 +98,8 @@ const ScoreHeader = ({ state, updatedAt, connected }: ScoreHeaderProps) => {
 
   const status = result
     ? "Finished"
+    : demo
+      ? "Demo"
     : connected === null
       ? "Connecting"
       : !connected
@@ -120,7 +129,7 @@ const ScoreHeader = ({ state, updatedAt, connected }: ScoreHeaderProps) => {
               ) : null}
               {status}
             </p>
-            {result ? null : (
+            {result || demo ? null : (
               <p className="min-h-[18px] text-xs text-brassLight">
                 {updated?.text}
               </p>

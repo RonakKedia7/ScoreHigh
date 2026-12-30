@@ -18,7 +18,7 @@ const OverStrip = ({ innings }: { innings: Innings }) => {
   return (
     <section
       aria-label="This over"
-      className="mt-4 border-y border-rule bg-cream px-5 py-3 sm:rounded-card sm:border-x"
+      className="mt-4 border-y border-rule bg-cream px-5 py-3 sm:rounded-card sm:border-x lg:rounded-none lg:border-x-0 lg:border-b-0"
     >
       <div className="mb-2 flex min-h-6 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         {milestone ? (

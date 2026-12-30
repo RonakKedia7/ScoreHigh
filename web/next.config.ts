@@ -17,10 +17,13 @@ const config: NextConfig = {
   headers: () =>
     Promise.resolve([
     {
+      // Matches have people's names in them.
+      source: "/m/:path*",
+      headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+    },
+    {
       source: "/:path*",
       headers: [
-        // Matches have people's names in them.
-        { key: "X-Robots-Tag", value: "noindex" },
         { key: "Referrer-Policy", value: "no-referrer" },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "DENY" },

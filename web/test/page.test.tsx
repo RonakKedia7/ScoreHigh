@@ -9,10 +9,12 @@ import {
   bat, bowled, dot, four, makeMatch, playRandomMatch, start,
 } from "@scorehigh/engine/testing";
 import type { LiveMatch } from "@scorehigh/server/live";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import NotFoundPage from "../src/app/not-found";
 import HomePage from "../src/app/page";
+import DemoPlayer from "../src/demo/DemoPlayer";
+import { createDemo } from "../src/demo/demoMatch";
 import Follow from "../src/components/Follow";
 import MatchPage from "../src/components/MatchPage";
 import { LOADING, type LiveView } from "../src/live/followMatch";
@@ -52,7 +54,8 @@ const heading = () => screen.getByRole("heading").textContent;
 describe("what the page says without a score", () => {
   test("the front page and a broken link", () => {
     render(<HomePage />);
-    expect(heading()).toBe("Live scores by link");
+    const demo = screen.getByRole("link", { name: "Watch the Demo Match" });
+    expect(demo.getAttribute("href")).toBe("/demo");
     cleanup();
     render(<NotFoundPage />);
     expect(heading()).toBe("This link isn't complete");
@@ -168,4 +171,40 @@ test("times read naturally, even with a clock that is off", () => {
   expect(text("2026-01-01T11:57:00Z")).toBe("Updated 3 min ago");
   expect(text("2026-01-01T09:30:00Z")).toBe("Updated 2 h ago");
   expect(text("2025-12-25T12:00:00Z")).toBe("Updated 7 days ago");
+});
+
+describe("the demo", () => {
+  test("ends with a boundary off the last ball", () => {
+    const { match, events } = createDemo();
+    const beforeLast = replay(match, events.slice(0, -1));
+    expect(beforeLast.innings[1].balls).toBe(59);
+    expect(resultText(beforeLast)).toBeNull();
+    expect(resultText(replay(match, events))).toBe(
+      "Hill Road Strikers won by 6 wickets",
+    );
+  });
+
+  test("plays to the result, starts again, and can be paused", () => {
+    vi.useFakeTimers();
+    const { events, from } = createDemo();
+    render(<DemoPlayer />);
+    const top = () => screen.getByRole("heading", { level: 1 }).textContent;
+    const pass = (ms: number) => {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    };
+    screen.getByText("Demo");
+    const first = document.title;
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    pass(20_000);
+    expect(document.title).toBe(first);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    for (let at = from; at < events.length; at += 1) pass(2_000);
+    expect(top()).toBe("Hill Road Strikers won by 6 wickets");
+    pass(12_000);
+    expect(document.title).toBe(first);
+  });
 });

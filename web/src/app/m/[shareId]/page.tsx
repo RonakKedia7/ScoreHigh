@@ -17,6 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: state ? scoreTitle(state) : teams,
     description,
+    // Matches have people's names in them.
+    robots: { index: false, follow: false },
     openGraph: {
       title: teams,
       description,
