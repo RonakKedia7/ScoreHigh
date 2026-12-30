@@ -1,7 +1,7 @@
 import Section from "@/components/ui/Section";
 import Text from "@/components/ui/Text";
-import { count } from "@/domain";
-import type { WicketLine } from "@/utils/scorecardText";
+import { count } from "@scorehigh/engine";
+import type { WicketLine } from "@scorehigh/engine/display";
 import { View } from "react-native";
 
 /** Each wicket, with a bar for the partnership it ended. */

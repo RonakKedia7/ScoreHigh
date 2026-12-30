@@ -108,7 +108,7 @@ background use `logo-on-light.svg`, which has a green rim.
 
 ## Scorecard
 
-- The screen and the PDF take their wording from `client/src/utils/scorecardText.ts`,
+- The screen and the PDF take their wording from `packages/engine/src/display/scorecardText.ts`,
   so they always agree.
 - Each innings is on a `BookPage`, with the double red line of a scorebook's margin.
   The PDF has the same line.
@@ -125,7 +125,7 @@ background use `logo-on-light.svg`, which has a green rim.
 ## Charts
 
 - They share the scorecard screen, behind the Scorecard and Charts choice. Their
-  figures come from `client/src/domain/charts.ts`, and always add up to the total.
+  figures come from `packages/engine/src/charts.ts`, and always add up to the total.
 - The side that batted first is `leaf` and the other is `brass`, in every chart.
   Those two stay apart for colour-blind readers in both themes, so check any
   replacement. Red dots are wickets.

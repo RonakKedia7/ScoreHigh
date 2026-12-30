@@ -1,6 +1,6 @@
-import { replay } from "@/domain";
+import { replay } from "@scorehigh/engine";
 import { getMatchRepository, type MatchListItem } from "@/storage";
-import { situationText } from "@/utils/inningsText";
+import { situationText } from "@scorehigh/engine/display";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 

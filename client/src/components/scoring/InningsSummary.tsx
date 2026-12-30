@@ -1,8 +1,8 @@
 import NumberPlates from "@/components/ui/NumberPlates";
 import Text from "@/components/ui/Text";
-import { inningsScorecard, type Innings, type MatchState } from "@/domain";
+import { inningsScorecard, type Innings, type MatchState } from "@scorehigh/engine";
 import { useColors } from "@/hooks/useTheme";
-import { battingText, bestBowler, topBatter } from "@/utils/inningsText";
+import { battingText, bestBowler, topBatter } from "@scorehigh/engine/display";
 import { View } from "react-native";
 
 type InningsSummaryProps = { state: MatchState; innings: Innings };

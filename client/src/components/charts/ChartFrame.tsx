@@ -1,7 +1,7 @@
 import Text from "@/components/ui/Text";
 import { SANS } from "@/constants/fonts";
 import { useColors } from "@/hooks/useTheme";
-import { overTicks, runTicks } from "@/utils/chartScale";
+import { overTicks, runTicks } from "@scorehigh/engine/display";
 import { useState, type ReactNode } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 import Svg, { Line, Rect, Text as SvgText } from "react-native-svg";

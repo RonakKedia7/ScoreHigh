@@ -7,9 +7,9 @@ import {
 } from "@/components/scoring/StatRow";
 import NumberPlates from "@/components/ui/NumberPlates";
 import Text from "@/components/ui/Text";
-import type { InningsScorecard } from "@/domain";
+import type { InningsScorecard } from "@scorehigh/engine";
 import { useColors } from "@/hooks/useTheme";
-import { extrasText, oversText } from "@/utils/scorecardText";
+import { extrasText, oversText } from "@scorehigh/engine/display";
 import { View } from "react-native";
 
 type BattingTableProps = {

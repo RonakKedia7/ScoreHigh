@@ -9,7 +9,7 @@ import {
   type Innings,
   type MatchState,
   type PlayerRef,
-} from "@/domain";
+} from "@scorehigh/engine";
 import { NO_CHOICE, resolvePlayer } from "@/utils/players";
 import { useState } from "react";
 import Text from "@/components/ui/Text";

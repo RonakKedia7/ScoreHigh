@@ -4,7 +4,7 @@ import ErrorBanner from "@/components/ui/ErrorBanner";
 import NumberRow from "@/components/ui/NumberRow";
 import Screen from "@/components/ui/Screen";
 import SwitchRow from "@/components/ui/SwitchRow";
-import { MAX_OVERS, whyRulesInvalid } from "@/domain";
+import { MAX_OVERS, whyRulesInvalid } from "@scorehigh/engine";
 import {
   STANDARD_RULES,
   toRules,

@@ -12,7 +12,7 @@ import {
   otherTeam,
   type MatchEvent,
   type TeamId,
-} from "@/domain";
+} from "@scorehigh/engine";
 import { batterName } from "@/hooks/useOpenInnings";
 import { useScorer } from "@/hooks/useScorer";
 import { useMatchStore } from "@/stores/useMatchStore";

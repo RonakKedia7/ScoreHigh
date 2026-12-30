@@ -2,7 +2,7 @@ import Button from "@/components/ui/Button";
 import IconButton from "@/components/ui/IconButton";
 import Text from "@/components/ui/Text";
 import { useColors } from "@/hooks/useTheme";
-import { count } from "@/domain";
+import { count } from "@scorehigh/engine";
 import type { Featured } from "@/hooks/useSavedMatches";
 import { inningsLines, matchName } from "@/utils/matchListText";
 import { View } from "react-native";

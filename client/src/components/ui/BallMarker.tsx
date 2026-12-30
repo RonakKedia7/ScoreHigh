@@ -1,5 +1,5 @@
-import type { ScoredDelivery } from "@/domain";
-import { ballMark, spokenBall } from "@/utils/ballText";
+import type { ScoredDelivery } from "@scorehigh/engine";
+import { ballMark, spokenBall } from "@scorehigh/engine/display";
 import { View } from "react-native";
 import { TIGHT_SCALE } from "@/constants/textScale";
 import Text from "./Text";

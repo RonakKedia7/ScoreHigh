@@ -1,7 +1,7 @@
 import IconButton from "@/components/ui/IconButton";
 import Text from "@/components/ui/Text";
 import { useColors } from "@/hooks/useTheme";
-import { count } from "@/domain";
+import { count } from "@scorehigh/engine";
 import type { MatchListItem } from "@/storage";
 import { inningsLines, matchDate, matchName } from "@/utils/matchListText";
 import { Pressable, View } from "react-native";

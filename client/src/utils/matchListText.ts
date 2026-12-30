@@ -1,5 +1,5 @@
 import type { MatchListItem } from "@/storage";
-import { plainOvers } from "./scorecardText";
+import { plainOvers } from "@scorehigh/engine/display";
 
 export const matchName = ({ match: { teams } }: MatchListItem): string =>
   `${teams.teamA.name} vs ${teams.teamB.name}`;

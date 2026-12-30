@@ -1,4 +1,4 @@
-import type { Innings } from "@/domain";
+import type { Innings } from "@scorehigh/engine";
 
 export type Milestone = { batterId: string; name: string; title: string };
 

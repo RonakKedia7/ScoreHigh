@@ -2,7 +2,7 @@
 
 ## Before a release
 
-1. Run `bun run check` and `bunx expo-doctor` in `client/`.
+1. Run `bun run check` in the main folder and `bunx expo-doctor` in `client/`.
 2. Push to `main` and wait for CI. It builds an installable Android test APK, which you can download from the run in the Actions tab.
 3. Install the APK on a phone and go through the list below.
 4. Raise `version` in `client/app.json`. The first release is 1.0.0.
@@ -55,5 +55,5 @@ The app ID `com.ronakkedia.scorehigh` can't be changed once the app is in a stor
 Old matches must open in every new version:
 
 - To change the tables, add a migration in `client/src/storage/database.ts`. Never edit an old one.
-- Never change the meaning of an existing event in `client/src/domain/events.ts`. Add a new event or an optional field.
+- Never change the meaning of an existing event in `packages/engine/src/events.ts`. Add a new event or an optional field.
 - If a scoring rule changes, matches already saved are recalculated with the new rule.

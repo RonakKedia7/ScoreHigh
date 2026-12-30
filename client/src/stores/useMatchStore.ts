@@ -7,7 +7,7 @@ import {
   type MatchEvent,
   type MatchState,
   type RecordedEvent,
-} from "@/domain";
+} from "@scorehigh/engine";
 import { getMatchRepository } from "@/storage";
 import { newId } from "@/utils/newId";
 import { create } from "zustand";

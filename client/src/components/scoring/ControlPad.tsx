@@ -1,5 +1,5 @@
 import Key, { ToolKey } from "@/components/ui/Key";
-import type { MatchState } from "@/domain";
+import type { MatchState } from "@scorehigh/engine";
 import type { Scorer } from "@/hooks/useScorer";
 import { makeDelivery, usualRuns } from "@/utils/deliveries";
 import { useRouter } from "expo-router";

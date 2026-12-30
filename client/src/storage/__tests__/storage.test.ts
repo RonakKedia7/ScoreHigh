@@ -1,5 +1,5 @@
-import { summarise, type MatchEvent, type RecordedEvent } from "@/domain";
-import { dot, four, makeMatch, play, start } from "@/domain/testing/builders";
+import { summarise, type MatchEvent, type RecordedEvent } from "@scorehigh/engine";
+import { dot, four, makeMatch, play, start } from "@scorehigh/engine/testing";
 import { mkdtempSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";

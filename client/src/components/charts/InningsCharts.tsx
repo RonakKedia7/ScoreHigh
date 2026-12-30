@@ -1,4 +1,4 @@
-import { inningsToCompare, type Innings, type MatchState } from "@/domain";
+import { inningsToCompare, type Innings, type MatchState } from "@scorehigh/engine";
 import { useColors } from "@/hooks/useTheme";
 import ComparisonChart from "./ComparisonChart";
 import OversChart from "./OversChart";

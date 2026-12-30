@@ -8,7 +8,7 @@ import {
   type Innings,
   type InningsScorecard,
   type MatchState,
-} from "@/domain";
+} from "..";
 
 // Wording for the scoring screens. It only describes what the engine says.
 

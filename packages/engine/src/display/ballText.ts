@@ -1,4 +1,4 @@
-import { ballLabel, count, type ScoredDelivery } from "@/domain";
+import { ballLabel, count, type ScoredDelivery } from "..";
 
 /** What is written in the over's box. A dot ball is a dot, as in a scorebook. */
 export const ballMark = (ball: ScoredDelivery) => {

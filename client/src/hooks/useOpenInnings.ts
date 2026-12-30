@@ -1,4 +1,4 @@
-import { currentInnings, type Innings, type MatchState } from "@/domain";
+import { currentInnings, type Innings, type MatchState } from "@scorehigh/engine";
 import { useMatchStore } from "@/stores/useMatchStore";
 
 /** The open match and its latest innings, or null if there isn't one. */

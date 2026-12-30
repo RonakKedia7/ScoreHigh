@@ -2,7 +2,7 @@ import InningsSummary from "@/components/scoring/InningsSummary";
 import Button from "@/components/ui/Button";
 import Section from "@/components/ui/Section";
 import Text from "@/components/ui/Text";
-import { matchResult, type MatchState } from "@/domain";
+import { matchResult, type MatchState } from "@scorehigh/engine";
 import type { Scorer } from "@/hooks/useScorer";
 import { useRouter } from "expo-router";
 import { View } from "react-native";

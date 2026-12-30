@@ -3,7 +3,7 @@ import Section from "@/components/ui/Section";
 import Choices from "@/components/ui/Choices";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Screen from "@/components/ui/Screen";
-import type { OutBatter } from "@/domain";
+import type { OutBatter } from "@scorehigh/engine";
 import { batterName, useOpenInnings } from "@/hooks/useOpenInnings";
 import { useScorer } from "@/hooks/useScorer";
 import { Redirect, useRouter } from "expo-router";

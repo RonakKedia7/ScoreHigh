@@ -13,7 +13,7 @@ bun run start
 
 Scan the QR code with an up-to-date [Expo Go](https://expo.dev/go). If the phone shows "Something went wrong", it usually can't reach your computer: put both on the same Wi-Fi and turn off any VPN, or run `bun run start:tunnel`, which works from any network after `bunx expo login`.
 
-Bun is the only package manager for this project; commit `bun.lock` and no other lockfile. Add Expo and React Native packages with `bunx expo install <package>` so versions match the SDK.
+Bun is the only package manager for this project; commit the main folder's `bun.lock` and no other lockfile. Add Expo and React Native packages with `bunx expo install <package>` so versions match the SDK.
 
 ## Checks
 
@@ -22,7 +22,7 @@ Bun is the only package manager for this project; commit `bun.lock` and no other
 | `bun run check` | Runs the three checks below |
 | `bun run typecheck` | TypeScript |
 | `bun run lint` | ESLint |
-| `bun run test` | Jest: scoring engine, storage and screen rendering. Needs Node 22.13 or later for its built-in SQLite |
+| `bun run test` | Jest: storage and screen rendering. Needs Node 22.13 or later for its built-in SQLite |
 | `bunx expo-doctor` | Dependency and config health |
 
 GitHub Actions runs these on every pull request and on `main`, and also bundles the app for both platforms. On `main`, or when started from the Actions tab, it builds an Android test APK you can download from the run.
@@ -36,5 +36,5 @@ GitHub Actions runs these on every pull request and on `main`, and also bundles 
 | `src/hooks` | Recording actions and reading the open match |
 | `src/stores` | `useMatchStore` saves every action before showing it. `useMatchSetup` holds the new-match form and remembers the rules. `usePreferences` holds the settings |
 | `src/storage` | Saved matches in SQLite. To change the tables, add a migration in `database.ts` and never edit an old one |
-| `src/domain` | Scoring engine: pure TypeScript, no React. Import from `@/domain` only. Calculates everything by replaying match events. See [scoring rules](../docs/scoring-rules.md) |
+| `@scorehigh/engine` | The scoring engine, in [`packages/engine`](../packages/engine/). Import from it, `/display` for shared wording and `/testing` in tests |
 | `src/utils` | Building deliveries, matching player names, printed scorecard |

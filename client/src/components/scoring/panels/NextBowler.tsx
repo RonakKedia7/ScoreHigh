@@ -1,5 +1,5 @@
 import BowlerPicker from "@/components/scoring/BowlerPicker";
-import type { Innings, MatchState } from "@/domain";
+import type { Innings, MatchState } from "@scorehigh/engine";
 import type { Scorer } from "@/hooks/useScorer";
 
 type NextBowlerProps = { state: MatchState; innings: Innings; scorer: Scorer };

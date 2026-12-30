@@ -1,6 +1,6 @@
 import Section from "@/components/ui/Section";
 import Text from "@/components/ui/Text";
-import { runsPerOver, scoreAfter, type Innings, type MatchState } from "@/domain";
+import { runsPerOver, scoreAfter, type Innings, type MatchState } from "@scorehigh/engine";
 import { useColors } from "@/hooks/useTheme";
 import { useState } from "react";
 import { View } from "react-native";

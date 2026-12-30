@@ -1,0 +1,15 @@
+{
+  "name": "scorehigh-workspace",
+  "private": true,
+  "packageManager": "bun@1.3.14",
+  "workspaces": [
+    "client",
+    "server",
+    "packages/*"
+  ],
+  "scripts": {
+    "app": "bun run --cwd client start",
+    "server": "bun run --cwd server dev",
+    "check": "bun run --filter '*' check"
+  }
+}

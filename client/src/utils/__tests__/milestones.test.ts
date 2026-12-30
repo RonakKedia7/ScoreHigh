@@ -1,5 +1,5 @@
-import { replay, type MatchEvent } from "@/domain";
-import * as b from "@/domain/testing/builders";
+import { replay, type MatchEvent } from "@scorehigh/engine";
+import * as b from "@scorehigh/engine/testing";
 import { latestMilestone } from "../milestones";
 
 const after = (...events: MatchEvent[]) =>

@@ -1,4 +1,4 @@
-import type { PlayerRef } from "@/domain";
+import type { PlayerRef } from "@scorehigh/engine";
 import type { PlayerChoice } from "@/utils/players";
 import { View } from "react-native";
 import Choices from "./Choices";

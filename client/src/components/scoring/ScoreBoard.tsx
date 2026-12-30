@@ -8,8 +8,8 @@ import {
   runRate,
   type Innings,
   type MatchState,
-} from "@/domain";
-import { chaseOf } from "@/utils/inningsText";
+} from "@scorehigh/engine";
+import { chaseOf } from "@scorehigh/engine/display";
 import { useWindowDimensions, View } from "react-native";
 import { useShortScreen } from "@/hooks/useShortScreen";
 

@@ -8,19 +8,19 @@ import {
   type Innings,
   type MatchState,
   type ScoredDelivery,
-} from "@/domain";
-import { ballMark } from "./ballText";
-import { overRuns } from "./inningsText";
+} from "@scorehigh/engine";
 import {
+  ballMark,
   bowlerExtrasText,
   didNotBatLabel,
   extrasText,
   overBowlers,
+  overRuns,
   oversText,
   plainOvers,
   wicketLines,
   wicketsTitle,
-} from "./scorecardText";
+} from "@scorehigh/engine/display";
 
 // The printed scorecard. The phone's own print view turns this into a PDF, so
 // it can only use fonts the phone already has.

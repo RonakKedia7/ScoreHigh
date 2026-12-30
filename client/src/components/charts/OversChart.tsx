@@ -1,6 +1,6 @@
 import Section from "@/components/ui/Section";
 import Text from "@/components/ui/Text";
-import { count, runsPerOver, type Innings } from "@/domain";
+import { count, runsPerOver, type Innings } from "@scorehigh/engine";
 import { useColors } from "@/hooks/useTheme";
 import { useState } from "react";
 import { View } from "react-native";

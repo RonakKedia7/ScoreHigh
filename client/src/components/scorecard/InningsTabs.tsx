@@ -1,6 +1,6 @@
 import Text from "@/components/ui/Text";
-import { formatOvers, type MatchState } from "@/domain";
-import { plainOvers } from "@/utils/scorecardText";
+import { formatOvers, type MatchState } from "@scorehigh/engine";
+import { plainOvers } from "@scorehigh/engine/display";
 import { useRef } from "react";
 import {
   Pressable,

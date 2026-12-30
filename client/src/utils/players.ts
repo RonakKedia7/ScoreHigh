@@ -1,4 +1,4 @@
-import type { PlayerRef } from "@/domain";
+import type { PlayerRef } from "@scorehigh/engine";
 import { newId } from "./newId";
 
 /** A player tapped in the list (`id` set) or typed in (`id` null). */

@@ -165,7 +165,7 @@ A maximum number of overs per bowler shrinks in proportion, rounded up (App).
 
 ## 11. Worked examples
 
-These are automated tests in [`workedExamples.test.ts`](../client/src/domain/__tests__/workedExamples.test.ts). S is on strike, N is the other batter, B bowls, X is the new batter. "S 4 (1)" means 4 runs off 1 ball. Settings are the defaults unless stated.
+These are automated tests in [`workedExamples.test.ts`](../packages/engine/src/__tests__/workedExamples.test.ts). S is on strike, N is the other batter, B bowls, X is the new batter. "S 4 (1)" means 4 runs off 1 ball. Settings are the defaults unless stated.
 
 | # | What happens | Score change | Figures | Faces next |
 | --- | --- | --- | --- | --- |
@@ -205,7 +205,7 @@ Endings, all in a 20-over match with 11 players:
 
 ## 12. How scoring is stored
 
-The match is stored as an ordered list of events, defined in [`events.ts`](../client/src/domain/events.ts). Scores, figures, strike and results are always calculated from that list.
+The match is stored as an ordered list of events, defined in [`events.ts`](../packages/engine/src/events.ts). Scores, figures, strike and results are always calculated from that list.
 
 One event is one scorer action. A wicket and the choice of the next batter are two events, so a wicket is saved before anyone picks who comes in. Undo removes the last event.
 

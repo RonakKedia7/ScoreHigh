@@ -20,10 +20,10 @@ import {
   resultText,
   type MatchState,
   type NextStep,
-} from "@/domain";
+} from "@scorehigh/engine";
 import { useScorer, type Scorer } from "@/hooks/useScorer";
 import { useMatchStore } from "@/stores/useMatchStore";
-import { inningsTitle } from "@/utils/inningsText";
+import { inningsTitle } from "@scorehigh/engine/display";
 import { usePreferences } from "@/stores/usePreferences";
 import { useKeepAwake } from "expo-keep-awake";
 import { Redirect } from "expo-router";

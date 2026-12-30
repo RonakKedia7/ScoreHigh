@@ -1,8 +1,8 @@
-import type { MatchEvent } from "@/domain";
+import type { MatchEvent } from "@scorehigh/engine";
 import type { useMatchStore } from "../useMatchStore";
 import {
   bat, batterIn, bowled, dot, four, makeMatch, over, start, superOver, times,
-} from "@/domain/testing/builders";
+} from "@scorehigh/engine/testing";
 import { openTestDatabase } from "@/storage/testing";
 import { mkdtempSync, rmSync } from "fs";
 import { tmpdir } from "os";

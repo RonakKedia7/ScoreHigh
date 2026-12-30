@@ -15,7 +15,7 @@ import {
   type OutBatter,
   type PlayerRef,
   type WicketChoice,
-} from "@/domain";
+} from "@scorehigh/engine";
 import { batterName } from "@/hooks/useOpenInnings";
 import { makeDelivery, type BallKind, type RunsFrom } from "@/utils/deliveries";
 import { newId } from "@/utils/newId";

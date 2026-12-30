@@ -6,8 +6,8 @@ import {
   StatValues,
 } from "@/components/scoring/StatRow";
 import Text from "@/components/ui/Text";
-import type { Innings, InningsScorecard, MatchState } from "@/domain";
-import { bowlerExtrasText, plainOvers } from "@/utils/scorecardText";
+import type { Innings, InningsScorecard, MatchState } from "@scorehigh/engine";
+import { bowlerExtrasText, plainOvers } from "@scorehigh/engine/display";
 import { View } from "react-native";
 
 type BowlingTableProps = {

@@ -1,4 +1,4 @@
-import { count } from "@/domain";
+import { count } from "@scorehigh/engine";
 import Text from "@/components/ui/Text";
 import { TIGHT_SCALE } from "@/constants/textScale";
 import { View } from "react-native";

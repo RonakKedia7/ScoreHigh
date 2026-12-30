@@ -8,13 +8,13 @@ import InningsTabs from "@/components/scorecard/InningsTabs";
 import ScorecardHeader from "@/components/scorecard/ScorecardHeader";
 import Choices from "@/components/ui/Choices";
 import EmptyState from "@/components/ui/EmptyState";
-import { inningsScorecard } from "@/domain";
+import { inningsScorecard } from "@scorehigh/engine";
 import { useMatchStore } from "@/stores/useMatchStore";
 import {
   didNotBatLabel,
   wicketLines,
   wicketsTitle,
-} from "@/utils/scorecardText";
+} from "@scorehigh/engine/display";
 import { Redirect } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";

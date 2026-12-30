@@ -8,7 +8,7 @@ import {
   whyCannotBowl,
   type MatchState,
   type NextStep,
-} from "@/domain";
+} from "@scorehigh/engine";
 import type { Scorer } from "@/hooks/useScorer";
 import { NO_CHOICE, resolvePlayer } from "@/utils/players";
 import { useState } from "react";

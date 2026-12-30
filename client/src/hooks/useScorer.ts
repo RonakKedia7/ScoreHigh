@@ -1,4 +1,4 @@
-import type { MatchEvent } from "@/domain";
+import type { MatchEvent } from "@scorehigh/engine";
 import { useMatchStore, type ActionResult } from "@/stores/useMatchStore";
 import { useState } from "react";
 

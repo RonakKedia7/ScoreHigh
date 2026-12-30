@@ -1,7 +1,7 @@
 import Section from "@/components/ui/Section";
 import Text from "@/components/ui/Text";
-import { count, partnerships, type Innings } from "@/domain";
-import { ordinal } from "@/utils/inningsText";
+import { count, partnerships, type Innings } from "@scorehigh/engine";
+import { ordinal } from "@scorehigh/engine/display";
 import { View } from "react-native";
 
 type PartnershipChartProps = { innings: Innings; color: string };

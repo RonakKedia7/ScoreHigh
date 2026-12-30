@@ -2,9 +2,8 @@ import BallMarker from "@/components/ui/BallMarker";
 import Button from "@/components/ui/Button";
 import Section from "@/components/ui/Section";
 import Text from "@/components/ui/Text";
-import { count, type Innings } from "@/domain";
-import { overRuns } from "@/utils/inningsText";
-import { overBowlers } from "@/utils/scorecardText";
+import { count, type Innings } from "@scorehigh/engine";
+import { overBowlers, overRuns } from "@scorehigh/engine/display";
 import { useState } from "react";
 import { View } from "react-native";
 

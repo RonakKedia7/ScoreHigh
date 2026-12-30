@@ -5,7 +5,7 @@ import {
   type Match,
   type MatchRules,
   type TeamId,
-} from "@/domain";
+} from "@scorehigh/engine";
 import { recall, remember } from "@/storage/preferences";
 import { create } from "zustand";
 

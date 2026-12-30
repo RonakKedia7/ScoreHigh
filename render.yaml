@@ -1,0 +1,25 @@
+# The server on Render. See server/README.md for the steps.
+services:
+  - type: web
+    name: scorehigh-server
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: bun install --frozen-lockfile --production --filter @scorehigh/server && bun run --cwd server build
+    startCommand: node server/dist/index.js
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - server/**
+        - packages/engine/**
+        - bun.lock
+        - render.yaml
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Render asks for it
+      - key: TRUST_PROXY
+        value: "true"
+      - key: NODE_VERSION
+        value: "24"
+      - key: BUN_VERSION
+        value: 1.3.14

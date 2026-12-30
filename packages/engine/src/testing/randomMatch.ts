@@ -2,11 +2,7 @@ import {
   currentInnings,
   matchResult,
   nextStep,
-  partnerships,
   replay,
-  runsPerOver,
-  scoreAfter,
-  targetFor,
   tryEvent,
   whyCannotBat,
   whyCannotBowl,
@@ -18,55 +14,22 @@ import {
 } from "..";
 import {
   bat, body, bowled, caught, f, makeMatch, noBall, noBallBody, p, penalty, retire, runOut, wide,
-} from "../testing/builders";
-
-// Plays whole random matches and checks that the figures always agree.
+} from "./builders";
 
 /** Small seeded generator, so a failure can be repeated. */
-const seeded = (seed: number) => () => {
+export const seeded = (seed: number) => () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296;
   return seed / 4294967296;
 };
 
-const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
-
-const checkFigures = (state: MatchState) => {
-  for (const innings of state.innings) {
-    const { extras, batters, bowlers, overs, fallOfWickets, partnership } = innings;
-    const offBowlers = extras.byes + extras.legByes + extras.penalties;
-    const allExtras = offBowlers + extras.wides + extras.noBalls;
-    expect(sum(batters.map(({ runs }) => runs)) + allExtras).toBe(innings.runs);
-    expect(sum(bowlers.map(({ runs }) => runs)) + offBowlers).toBe(innings.runs);
-    expect(sum(bowlers.map(({ balls }) => balls))).toBe(innings.balls);
-    expect(sum(overs.map(({ balls }) => balls))).toBe(innings.balls);
-    expect(overs.slice(0, -1).every(({ balls }) => balls === 6)).toBe(true);
-    expect(innings.balls).toBeLessThanOrEqual(innings.maxOvers * 6);
-    expect(innings.wickets).toBe(fallOfWickets.length);
-    expect(innings.wickets).toBeLessThanOrEqual(innings.maxWickets);
-    const out = batters.filter(({ status }) => status === "out" || status === "retiredOut");
-    expect(out).toHaveLength(innings.wickets);
-    const atCrease = batters.filter(({ status }) => status === "batting").map(({ player }) => player.id);
-    const ends = [innings.strikerId, innings.nonStrikerId].filter((id) => id !== null);
-    expect(ends.sort()).toEqual(atCrease.sort());
-    const partnershipBalls = sum(fallOfWickets.map((w) => w.partnership.balls)) + partnership.balls;
-    expect(partnershipBalls).toBe(innings.balls);
-
-    // The charts show the same innings.
-    const chart = runsPerOver(innings);
-    expect(sum(chart.map(({ runs }) => runs))).toBe(innings.runs);
-    expect(sum(chart.map((over) => over.wickets))).toBe(innings.wickets);
-    expect(scoreAfter(innings, overs.length)).toEqual({ runs: innings.runs, wickets: innings.wickets });
-    const latest = innings.timeline.at(-1)!;
-    expect([latest.runs, latest.balls]).toEqual([innings.runs, innings.balls]);
-    // Penalty runs before or after the innings belong to no partnership.
-    const outsidePlay = innings.timeline[0].runs + innings.penaltiesAfterEnd;
-    const stands = partnerships(innings);
-    expect(sum(stands.map(({ runs }) => runs)) + outsidePlay).toBe(innings.runs);
-    expect(stands.every(({ names }) => names.length > 0)).toBe(true);
-  }
-};
-
-const playRandomMatch = (seed: number) => {
+/**
+ * Plays a whole match with random rules and balls, the same for the same seed.
+ * `onState` sees the match after every event.
+ */
+export const playRandomMatch = (
+  seed: number,
+  onState: (state: MatchState) => void = () => {},
+) => {
   const random = seeded(seed);
   const int = (n: number) => Math.floor(random() * n);
   const pick = <T>(items: T[]): T => items[int(items.length)];
@@ -131,7 +94,7 @@ const playRandomMatch = (seed: number) => {
       );
     if (step.type === "newOver") {
       const eligible = bowlerFor(innings.overs.length);
-      expect(eligible).not.toHaveLength(0); // the match must never get stuck
+      if (eligible.length === 0) throw new Error(`Seed ${seed}: nobody can bowl`);
       return { type: "overStarted", bowler: pick(eligible) };
     }
     if (chance(0.02)) return retire(pick(["hurt", "out"]));
@@ -154,26 +117,8 @@ const playRandomMatch = (seed: number) => {
     }
     events.push(event);
     state = attempt.state;
-    checkFigures(state);
+    onState(state);
     if (events.length > 2000) throw new Error(`Seed ${seed} never ended`);
   }
   return { match, events, state };
 };
-
-test("300 random matches finish with figures that agree", () => {
-  for (let seed = 1; seed <= 300; seed += 1) {
-    const { match, events, state } = playRandomMatch(seed);
-
-    // A match survives being saved and loaded, and undo then redo changes nothing.
-    const saved = JSON.parse(JSON.stringify(events)) as MatchEvent[];
-    expect(replay(match, saved)).toEqual(state);
-    const undone = saved.slice(0, -1);
-    expect(matchResult(replay(match, undone))).toBeNull();
-
-    const last = state.innings.at(-1)!;
-    const result = matchResult(state)!;
-    if (result.type === "won" && result.by === "wickets") {
-      expect(last.runs).toBeGreaterThanOrEqual(targetFor(state, last)!);
-    }
-  }
-}, 60_000);

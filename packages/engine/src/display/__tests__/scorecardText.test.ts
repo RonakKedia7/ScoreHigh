@@ -4,8 +4,8 @@ import {
   replay,
   type MatchEvent,
   type MatchRules,
-} from "@/domain";
-import * as b from "@/domain/testing/builders";
+} from "../..";
+import * as b from "../../testing/builders";
 import {
   bowlerExtras,
   bowlerExtrasText,

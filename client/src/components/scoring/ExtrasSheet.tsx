@@ -1,6 +1,6 @@
 import Button from "@/components/ui/Button";
 import Choices from "@/components/ui/Choices";
-import type { Delivery } from "@/domain";
+import type { Delivery } from "@scorehigh/engine";
 import { makeDelivery, usualRuns, type RunsFrom } from "@/utils/deliveries";
 import { useState } from "react";
 import Key from "@/components/ui/Key";

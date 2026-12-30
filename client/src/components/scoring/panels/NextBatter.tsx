@@ -8,7 +8,7 @@ import {
   whyCannotBat,
   type Innings,
   type MatchState,
-} from "@/domain";
+} from "@scorehigh/engine";
 import type { Scorer } from "@/hooks/useScorer";
 import { useMatchStore } from "@/stores/useMatchStore";
 import { confirm } from "@/utils/confirm";

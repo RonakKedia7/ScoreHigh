@@ -1,4 +1,4 @@
-import type { Match, MatchSummary, RecordedEvent } from "@/domain";
+import type { Match, MatchSummary, RecordedEvent } from "@scorehigh/engine";
 import type { Database } from "./database";
 
 export type SavedMatch = { match: Match; events: RecordedEvent[] };

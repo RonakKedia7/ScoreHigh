@@ -1,9 +1,9 @@
 import Badge from "@/components/ui/Badge";
 import BallMarker from "@/components/ui/BallMarker";
 import Text from "@/components/ui/Text";
-import type { Innings } from "@/domain";
+import type { Innings } from "@scorehigh/engine";
 import { useShortScreen } from "@/hooks/useShortScreen";
-import { overRuns, overText } from "@/utils/inningsText";
+import { overRuns, overText } from "@scorehigh/engine/display";
 import { latestMilestone } from "@/utils/milestones";
 import { useRef } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";

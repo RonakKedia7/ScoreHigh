@@ -8,7 +8,7 @@ import ListRow from "@/components/ui/ListRow";
 import Screen from "@/components/ui/Screen";
 import Stepper from "@/components/ui/Stepper";
 import Text from "@/components/ui/Text";
-import { MAX_OVERS } from "@/domain";
+import { MAX_OVERS } from "@scorehigh/engine";
 import {
   rulesText,
   toMatchSetup,

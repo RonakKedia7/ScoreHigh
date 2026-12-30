@@ -1,7 +1,7 @@
 import Header from "@/components/ui/Header";
 import IconButton from "@/components/ui/IconButton";
 import Text from "@/components/ui/Text";
-import { resultText, tossText, type MatchState } from "@/domain";
+import { resultText, tossText, type MatchState } from "@scorehigh/engine";
 import { useDialog } from "@/stores/useDialog";
 import { PDF_MARGINS, scorecardHtml } from "@/utils/scorecardHtml";
 import * as Print from "expo-print";

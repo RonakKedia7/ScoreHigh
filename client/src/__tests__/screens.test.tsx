@@ -10,8 +10,8 @@ import { mkdtempSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 
-import { resultText, type MatchRules } from "@/domain";
-import { makeMatch } from "@/domain/testing/builders";
+import { resultText, type MatchRules } from "@scorehigh/engine";
+import { makeMatch } from "@scorehigh/engine/testing";
 import { useTheme } from "@/hooks/useTheme";
 import { getMatchRepository } from "@/storage";
 import type { openTestDatabase } from "@/storage/testing";

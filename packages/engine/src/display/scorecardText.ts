@@ -3,7 +3,7 @@ import {
   type Innings,
   type InningsScorecard,
   type MatchState,
-} from "@/domain";
+} from "..";
 
 // What the scorecard screen and the PDF both show. It only describes what the
 // engine has counted.

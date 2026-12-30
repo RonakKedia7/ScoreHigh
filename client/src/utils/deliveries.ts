@@ -1,4 +1,4 @@
-import type { Delivery, Runs } from "@/domain";
+import type { Delivery, Runs } from "@scorehigh/engine";
 
 export type BallKind = Delivery["kind"];
 export type RunsFrom = "bat" | "bye" | "legBye";
