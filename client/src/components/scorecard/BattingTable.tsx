@@ -53,7 +53,7 @@ const BattingTable = ({ card, didNotBatLabel }: BattingTableProps) => {
                 ]}
               />
             </View>
-            <Text className={`text-xs ${isOut ? "text-muted" : "text-forest"}`}>
+            <Text className={`text-xs ${isOut ? "text-muted" : "text-leaf"}`}>
               {batter.statusText}
             </Text>
           </View>

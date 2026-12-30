@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import Page from "./Page";
 import Header from "./Header";
 
 type ScreenProps = {
@@ -15,10 +15,7 @@ type ScreenProps = {
 const Screen = ({ title, children, footer }: ScreenProps) => {
   const router = useRouter();
   return (
-    <SafeAreaView
-      edges={["left", "right", "bottom"]}
-      className="flex-1 bg-ivory"
-    >
+    <Page>
       <Header
         title={title}
         back={{
@@ -39,12 +36,12 @@ const Screen = ({ title, children, footer }: ScreenProps) => {
           {children}
         </ScrollView>
         {footer ? (
-          <View className="border-t border-rule bg-ivory px-5 py-3">
+          <View className="border-t border-rule bg-page px-5 py-3">
             {footer}
           </View>
         ) : null}
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </Page>
   );
 };
 

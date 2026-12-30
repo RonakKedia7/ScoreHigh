@@ -1,6 +1,7 @@
 import {
   act,
   fireEvent,
+  renderHook,
   renderRouter,
   screen,
 } from "expo-router/testing-library";
@@ -10,8 +11,11 @@ import { join } from "path";
 
 import { resultText, type MatchRules } from "@/domain";
 import { makeMatch } from "@/domain/testing/builders";
+import { useTheme } from "@/hooks/useTheme";
+import { getMatchRepository } from "@/storage";
 import type { openTestDatabase } from "@/storage/testing";
 import { useDialog } from "@/stores/useDialog";
+import { recallRules, STANDARD_RULES } from "@/stores/useMatchSetup";
 import { useMatchStore } from "@/stores/useMatchStore";
 import { usePreferences } from "@/stores/usePreferences";
 import { scorecardHtml } from "@/utils/scorecardHtml";
@@ -39,6 +43,10 @@ jest.mock("expo-sqlite/kv-store", () => ({
     getItemSync: (key: string) => mockKeyValues.get(key) ?? null,
     setItemSync: (key: string, value: string) => mockKeyValues.set(key, value),
   },
+}));
+const mockKeepAwake = jest.fn();
+jest.mock("expo-keep-awake", () => ({
+  useKeepAwake: () => mockKeepAwake(),
 }));
 const mockTap = jest.fn(async () => {});
 const mockPrint = jest.fn(async () => {});
@@ -356,7 +364,7 @@ test("home leads with the latest unfinished match and what it needs", async () =
 });
 
 test("wide and no-ball details show only while they count", async () => {
-  await renderRouter("./src/app", { initialUrl: "/advanced-settings" });
+  await renderRouter("./src/app", { initialUrl: "/match-rules" });
   await fireEvent.changeText(screen.getAllByLabelText("Runs awarded")[1], "");
   await fireEvent(screen.getByLabelText("Count wides"), "valueChange", false);
   expect(screen.getAllByLabelText("Runs awarded")).toHaveLength(1);
@@ -364,15 +372,15 @@ test("wide and no-ball details show only while they count", async () => {
   expect(screen.getAllByLabelText("Runs awarded")[1].props.value).toBe("1");
 });
 
-test("settings are checked and used", async () => {
+test("match rules are checked, used and remembered", async () => {
   await renderRouter("./src/app", { initialUrl: "/new-match" });
   await press("Match Rules");
   await type("No limit", "0");
-  await press("Save Settings");
+  await press("Save Rules");
   see("Overs per bowler must be at least 1.");
   await type("No limit", "2");
   await fireEvent(screen.getByLabelText("Free hit"), "valueChange", false);
-  await press("Save Settings");
+  await press("Save Rules");
   await type("Team A", "One");
   await type("Team B", "Two");
   await type("Or another number", "10");
@@ -383,6 +391,60 @@ test("settings are checked and used", async () => {
     oversPerInnings: 10,
     wide: { enabled: true, penaltyRuns: 1, countsAsBall: false },
   });
+  // As the next start of the app would find them.
+  expect(recallRules()).toMatchObject({ freeHit: false, oversPerBowler: "2" });
+
+  await renderRouter("./src/app", { initialUrl: "/match-rules" });
+  await press("Use Standard Rules");
+  expect(recallRules()).toEqual(STANDARD_RULES);
+  expect(screen.queryByText("Use Standard Rules")).toBeNull();
+});
+
+test.each(["{", "[]", '{"players":"0"}', '{"freeHit":"yes"}'])(
+  "saved rules that make no sense are ignored: %s",
+  (saved) => {
+    mockKeyValues.set("matchRules", saved);
+    expect(recallRules()).toEqual(STANDARD_RULES);
+    mockKeyValues.delete("matchRules");
+  },
+);
+
+test("home always has a card on the ground, even with only completed matches", async () => {
+  await startScoring();
+  await press("More options");
+  await press("End Match Early");
+  await press("No Result");
+  await act(async () => {
+    const repository = getMatchRepository();
+    repository
+      .list()
+      .filter(({ summary }) => !summary.finished)
+      .forEach(({ match }) => repository.remove(match.id));
+  });
+  await renderRouter("./src/app", { initialUrl: "/" });
+  see("No match in progress");
+  see("Completed Matches");
+});
+
+test("the appearance is the phone's until one is picked, and is remembered", async () => {
+  await renderRouter("./src/app", { initialUrl: "/settings" });
+  await press("Dark");
+  expect(mockKeyValues.get("appearance")).toBe("dark");
+  const { result } = await renderHook(() => useTheme());
+  expect(result.current).toBe("dark");
+  await act(async () => usePreferences.getState().setAppearance("system"));
+  expect(result.current).toBe("light");
+});
+
+test("the screen stays on while scoring, unless that is switched off", async () => {
+  mockKeepAwake.mockClear();
+  await startScoring();
+  expect(mockKeepAwake).toHaveBeenCalled();
+  await act(async () => usePreferences.getState().setKeepAwake(false));
+  mockKeepAwake.mockClear();
+  await press("1 run");
+  expect(mockKeepAwake).not.toHaveBeenCalled();
+  await act(async () => usePreferences.getState().setKeepAwake(true));
 });
 
 test.each([
@@ -455,7 +517,7 @@ test("scoring keys vibrate unless that is switched off, which is remembered", as
   await pressIn();
   expect(mockTap).toHaveBeenCalledTimes(1);
 
-  await renderRouter("./src/app", { initialUrl: "/advanced-settings" });
+  await renderRouter("./src/app", { initialUrl: "/settings" });
   await fireEvent(
     screen.getByLabelText("Vibrate on scoring keys"),
     "valueChange",

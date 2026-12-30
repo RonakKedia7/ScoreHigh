@@ -6,6 +6,7 @@ import {
   type MatchRules,
   type TeamId,
 } from "@/domain";
+import { recall, remember } from "@/storage/preferences";
 import { create } from "zustand";
 
 type ExtraForm = { enabled: boolean; runs: string; countsAsBall: boolean };
@@ -32,12 +33,12 @@ const extraForm = (rules: MatchRules["wide"]): ExtraForm => ({
   countsAsBall: rules.countsAsBall,
 });
 
-const INITIAL_FORM: MatchSetupForm = {
-  teamA: "",
-  teamB: "",
-  tossWonBy: "teamA",
-  decision: "bat",
-  overs: "",
+type RulesForm = Pick<
+  MatchSetupForm,
+  "players" | "wide" | "noBall" | "freeHit" | "lastManStands" | "oversPerBowler"
+>;
+
+export const STANDARD_RULES: RulesForm = {
   players: String(DEFAULT_RULES.playersPerSide),
   wide: extraForm(DEFAULT_RULES.wide),
   noBall: extraForm(DEFAULT_RULES.noBall),
@@ -45,6 +46,14 @@ const INITIAL_FORM: MatchSetupForm = {
   lastManStands: DEFAULT_RULES.lastManStands,
   oversPerBowler: "",
 };
+
+const NEW_MATCH = {
+  teamA: "",
+  teamB: "",
+  tossWonBy: "teamA" as TeamId,
+  decision: "bat" as const,
+  overs: "",
+} satisfies Partial<MatchSetupForm>;
 
 const wholeNumber = (text: string) =>
   /^\d+$/.test(text.trim()) ? Number(text) : NaN;
@@ -107,6 +116,47 @@ export const rulesText = (form: MatchSetupForm): string =>
     .filter(Boolean)
     .join(", ");
 
+const rulesOf = (form: RulesForm): RulesForm => ({
+  players: form.players,
+  wide: form.wide,
+  noBall: form.noBall,
+  freeHit: form.freeHit,
+  lastManStands: form.lastManStands,
+  oversPerBowler: form.oversPerBowler,
+});
+
+export const usesStandardRules = (form: RulesForm) =>
+  JSON.stringify(rulesOf(form)) === JSON.stringify(STANDARD_RULES);
+
+const areUsable = (rules: RulesForm) =>
+  // The overs belong to the match. One over suits any limit for a bowler.
+  whyRulesInvalid(toRules({ ...NEW_MATCH, ...rules, overs: "1" })) === null;
+
+const RULES = "matchRules";
+
+/** The rules used last time, or the standard ones if they can't be read. */
+export const recallRules = (): RulesForm => {
+  try {
+    const saved = JSON.parse(recall(RULES) ?? "null");
+    if (!saved) return STANDARD_RULES;
+    const rules = rulesOf(saved);
+    const switches = [
+      rules.freeHit,
+      rules.lastManStands,
+      rules.wide.enabled,
+      rules.wide.countsAsBall,
+      rules.noBall.enabled,
+      rules.noBall.countsAsBall,
+    ];
+    return switches.every((value) => typeof value === "boolean") &&
+      areUsable(rules)
+      ? rules
+      : STANDARD_RULES;
+  } catch {
+    return STANDARD_RULES;
+  }
+};
+
 type MatchSetupStore = {
   form: MatchSetupForm;
   update: (changes: Partial<MatchSetupForm>) => void;
@@ -115,11 +165,15 @@ type MatchSetupStore = {
 };
 
 export const useMatchSetup = create<MatchSetupStore>((set) => ({
-  form: INITIAL_FORM,
-  update: (changes) => set(({ form }) => ({ form: { ...form, ...changes } })),
-  resetMatch: () =>
-    set(({ form }) => {
-      const { teamA, teamB, tossWonBy, decision, overs } = INITIAL_FORM;
-      return { form: { ...form, teamA, teamB, tossWonBy, decision, overs } };
+  form: { ...NEW_MATCH, ...recallRules() },
+  update: (changes) =>
+    set((state) => {
+      const form = { ...state.form, ...changes };
+      const rules = rulesOf(form);
+      const changed =
+        JSON.stringify(rules) !== JSON.stringify(rulesOf(state.form));
+      if (changed && areUsable(rules)) remember(RULES, JSON.stringify(rules));
+      return { form };
     }),
+  resetMatch: () => set(({ form }) => ({ form: { ...form, ...NEW_MATCH } })),
 }));

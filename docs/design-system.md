@@ -2,16 +2,18 @@
 
 ScoreHigh looks like a scorebook in a cricket pavilion: deep green for the match
 situation, ivory for players and figures, thin ruled lines instead of boxes.
-There is one light theme.
+There is a light
+and a dark theme.
 
 ## Where things live
 
 | What | File |
 |---|---|
-| Colours | `client/src/constants/palette.json`, read by Tailwind and by code |
+| Colours | `client/src/constants/palette.json`, the light and dark value of each name. Tailwind and code both read it |
 | Type sizes, weights, corners, shadow | `client/tailwind.config.js` |
 | Fonts | `client/src/constants/fonts.ts` |
 | Shared components | `client/src/components/ui/` |
+| Logo and icons | `client/assets/brand/` (SVG) and `client/assets/icons/` (PNG) |
 
 The Tailwind config replaces Tailwind's own colours, text sizes, weights and
 corners. A class outside the system, such as `bg-red-500`, does nothing.
@@ -26,10 +28,17 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
   final confirmations and a match in progress, brass only for fine details. Use
   `brassDark` for text. `palette.test.ts` checks that every text colour is
   readable.
+- **Themes:** `ui/Theme` gives every colour class its light or dark value, so
+  screens never ask which theme is on. For props that can't take a class, use
+  `useColors()`. On a page, use `leaf` and `danger` for green and red text:
+  `forest` and `ball` are fills that carry `ivory` text. The PDF is always light.
 - **Text size:** text follows the phone's text size setting, up to double. Where
   space is tight, use a limit from `client/src/constants/textScale.ts`.
 - **Motion:** brief, and never in the way of the next tap. Reduced motion is
-  respected.
+  respected. Screens slide and never fade: a fade shows the window through both
+  screens, which looks like a blink.
+- **Screen edges:** use `ui/Page`, not `SafeAreaView`, which adds its padding
+  only after the screen has appeared and makes it jump.
 - **Opening a screen:** use `router.navigate`, not `push`, so a double tap opens
   it once.
 - **Touch:** at least 44px for every control.
@@ -39,6 +48,18 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
   vibration, unless that is switched off in Settings.
 - **Questions:** call `confirm()`. Use `ui/Sheet` for quick choices.
 - **Errors:** put `ErrorBanner` where it can't be scrolled out of view.
+
+## Logo
+
+A white ball whose stitched seam is an S. The mark is made for green. On a light
+background use `logo-on-light.svg`, which has a green rim.
+
+- `client/src/constants/logo.ts` holds the drawing that the app and the PDF use.
+  A test keeps it equal to `client/assets/brand/mark.svg`.
+- The PNG icons are drawn from the same mark. If it changes, export them again.
+- The splash is two parts: the phone's own, with the ball on green, then
+  `ui/BrandSplash`, which starts with the same ball in the same place. Keep its
+  size equal to `imageWidth` in `app.json`.
 
 ## Live scoring screen
 
@@ -51,10 +72,12 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 
 ## Home, new match and settings
 
-- Home leads with the latest unfinished match and what it needs next. Only one
+- Home always has a card standing on the ground. It leads with the latest unfinished match and what it needs next. Only one
   button is green: Continue Scoring if there is a match, otherwise New Match.
 - Setting up a match is one page. The rules open on their own screen, and their
   row sums them up in a line.
+- Settings is for the phone: appearance, screen and vibration. Match Rules is for
+  cricket, and its values are remembered for the next match.
 - Settings for wides and no-balls show only while they count.
 - Use `NumberRow` for a small number in a list of settings.
 
@@ -72,6 +95,6 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 
 ## Components
 
-`Header`, `Screen`, `Section`, `Text`, `Button`, `Key`, `IconButton`, `Choices`,
+`Theme`, `Page`, `Header`, `Screen`, `Section`, `Text`, `Button`, `Key`, `IconButton`, `Choices`,
 `Field`, `PlayerField`, `SwitchRow`, `NumberRow`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
-`EmptyState`, `Badge`, `BallMarker`, `Turf` (the mown stripes).
+`EmptyState`, `LogoMark`, `BrandSplash`, `Badge`, `BallMarker`, `Turf` (the mown stripes).

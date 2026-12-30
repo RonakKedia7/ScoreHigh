@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/colors";
+import { LIGHT } from "@/constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable } from "react-native";
 
@@ -13,7 +13,7 @@ const IconButton = ({
   icon,
   label,
   onPress,
-  color = Colors.ivory,
+  color = LIGHT.ivory,
 }: IconButtonProps) => (
   <Pressable
     accessibilityRole="button"

@@ -35,7 +35,7 @@ const FallOfWickets = ({
           <View className="mt-1.5 flex-row items-center gap-3">
             <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-cream">
               <View
-                className={`h-full rounded-full ${batter ? "bg-forest" : "bg-brass"}`}
+                className={`h-full rounded-full ${batter ? "bg-leaf" : "bg-brass"}`}
                 style={{ width: `${(partnership.runs / longest) * 100}%` }}
               />
             </View>

@@ -1,6 +1,6 @@
 import Text from "@/components/ui/Text";
 import { LINE_SCALE } from "@/constants/textScale";
-import { Colors } from "@/constants/colors";
+import { useColors } from "@/hooks/useTheme";
 import {
   count,
   formatOvers,
@@ -22,6 +22,7 @@ import {
 
 /** The batters at the crease, their partnership and the current bowler. */
 const PlayerStats = ({ innings }: { innings: Innings }) => {
+  const colors = useColors();
   const { strikerId, nonStrikerId, batters, bowlers, overs, partnership } =
     innings;
   const atCrease = [strikerId, nonStrikerId].flatMap(
@@ -49,7 +50,7 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
           >
             <View className="w-5">
               {onStrike ? (
-                <Ionicons name="caret-forward" size={14} color={Colors.brass} />
+                <Ionicons name="caret-forward" size={14} color={colors.brass} />
               ) : null}
             </View>
             <Text

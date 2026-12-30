@@ -55,7 +55,7 @@ const StartInnings = ({ state, step, scorer }: StartInningsProps) => {
   return (
     <View>
       <View className="mb-6">
-        <Text className="text-lg font-semibold text-forest">
+        <Text className="text-lg font-semibold text-leaf">
           {first
             ? `${teams[battingTeam].name} need ${first.runs + 1} to win from ${count(
                 round > 0 ? 1 : state.oversPerInnings,

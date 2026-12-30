@@ -34,7 +34,7 @@ GitHub Actions runs these on every pull request and on `main`, and also bundles 
 | `src/app` | Screens and routes. `scoring.tsx` shows whatever the engine says comes next, so screens never decide match state |
 | `src/components` | `ui` for shared pieces, then `home`, `scoring` and `scorecard` |
 | `src/hooks` | Recording actions and reading the open match |
-| `src/stores` | `useMatchStore` saves every action before showing it. `useMatchSetup` holds the new-match form |
+| `src/stores` | `useMatchStore` saves every action before showing it. `useMatchSetup` holds the new-match form and remembers the rules. `usePreferences` holds the settings |
 | `src/storage` | Saved matches in SQLite. To change the tables, add a migration in `database.ts` and never edit an old one |
 | `src/domain` | Scoring engine: pure TypeScript, no React. Import from `@/domain` only. Calculates everything by replaying match events. See [scoring rules](../docs/scoring-rules.md) |
 | `src/utils` | Building deliveries, matching player names, printed scorecard |

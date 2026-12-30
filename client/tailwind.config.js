@@ -1,4 +1,12 @@
-const palette = require("./src/constants/palette.json");
+const { light } = require("./src/constants/palette.json");
+
+// ui/Theme gives each name its light or dark value while the app runs.
+const colors = Object.fromEntries(
+  Object.keys(light).map((name) => [
+    name,
+    `rgb(var(--${name}) / <alpha-value>)`,
+  ]),
+);
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -12,7 +20,7 @@ module.exports = {
     // system has no effect. See docs/design-system.md.
     colors: {
       transparent: "transparent",
-      ...palette,
+      ...colors,
     },
     fontSize: {
       xs: ["13px", "18px"],

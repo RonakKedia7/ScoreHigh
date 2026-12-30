@@ -15,7 +15,7 @@ import {
 import { Redirect } from "expo-router";
 import { useState } from "react";
 import { ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import Page from "@/components/ui/Page";
 
 export default function ScorecardScreen() {
   const state = useMatchStore((s) => s.current?.state);
@@ -28,10 +28,7 @@ export default function ScorecardScreen() {
   const card = innings && inningsScorecard(state, innings);
 
   return (
-    <SafeAreaView
-      edges={["left", "right", "bottom"]}
-      className="flex-1 bg-ivory"
-    >
+    <Page>
       <ScorecardHeader state={state}>
         <InningsTabs state={state} selected={selected} onSelect={setPicked} />
       </ScorecardHeader>
@@ -61,6 +58,6 @@ export default function ScorecardScreen() {
           />
         )}
       </ScrollView>
-    </SafeAreaView>
+    </Page>
   );
 }

@@ -1,31 +1,38 @@
-import Storage from "expo-sqlite/kv-store";
+import { recall, remember } from "@/storage/preferences";
 import { create } from "zustand";
 
-// Kept apart from the matches. A preference that can't be read or saved must
-// never get in the way of scoring.
-const VIBRATION = "vibration";
+/** "system" follows the phone. */
+export type Appearance = "system" | "light" | "dark";
 
-const readVibration = (): boolean => {
-  try {
-    return Storage.getItemSync(VIBRATION) !== "off";
-  } catch {
-    return true;
-  }
+const readAppearance = (): Appearance => {
+  const saved = recall("appearance");
+  return saved === "light" || saved === "dark" ? saved : "system";
 };
 
 type Preferences = {
+  appearance: Appearance;
+  /** Keeps the screen on while a match is being scored. */
+  keepAwake: boolean;
   vibration: boolean;
+  setAppearance: (appearance: Appearance) => void;
+  setKeepAwake: (keepAwake: boolean) => void;
   setVibration: (vibration: boolean) => void;
 };
 
 export const usePreferences = create<Preferences>((set) => ({
-  vibration: readVibration(),
+  appearance: readAppearance(),
+  keepAwake: recall("keepAwake") !== "off",
+  vibration: recall("vibration") !== "off",
+  setAppearance: (appearance) => {
+    set({ appearance });
+    remember("appearance", appearance);
+  },
+  setKeepAwake: (keepAwake) => {
+    set({ keepAwake });
+    remember("keepAwake", keepAwake ? "on" : "off");
+  },
   setVibration: (vibration) => {
     set({ vibration });
-    try {
-      Storage.setItemSync(VIBRATION, vibration ? "on" : "off");
-    } catch (error) {
-      console.warn("Couldn't save the vibration setting", error);
-    }
+    remember("vibration", vibration ? "on" : "off");
   },
 }));

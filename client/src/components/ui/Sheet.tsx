@@ -32,7 +32,7 @@ const Sheet = ({ title, hint, onClose, children }: SheetProps) => {
         />
         <Animated.View entering={SlideInDown.duration(180)}>
           <View
-            className="rounded-t-card bg-ivory px-5 pt-5"
+            className="rounded-t-card bg-sheet px-5 pt-5"
             style={{ paddingBottom: bottom + 20 }}
           >
             <Text serif accessibilityRole="header" className="text-xl text-ink">

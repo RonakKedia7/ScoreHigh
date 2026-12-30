@@ -1,6 +1,6 @@
 import IconButton from "@/components/ui/IconButton";
 import Text from "@/components/ui/Text";
-import { Colors } from "@/constants/colors";
+import { useColors } from "@/hooks/useTheme";
 import { count } from "@/domain";
 import type { MatchListItem } from "@/storage";
 import { inningsLines, matchDate, matchName } from "@/utils/matchListText";
@@ -14,6 +14,7 @@ type MatchListRowProps = {
 };
 
 const MatchListRow = ({ item, onOpen, onDelete }: MatchListRowProps) => {
+  const colors = useColors();
   const { finished, result } = item.summary;
   const status = result ?? "In progress";
   const details = `${matchDate(item)} · ${count(item.match.rules.oversPerInnings, "over")}`;
@@ -27,7 +28,7 @@ const MatchListRow = ({ item, onOpen, onDelete }: MatchListRowProps) => {
       >
         <InningsLines lines={inningsLines(item)} />
         <Text
-          className={`mt-2 pr-10 text-sm font-semibold ${finished ? "text-forest" : "text-ball"}`}
+          className={`mt-2 pr-10 text-sm font-semibold ${finished ? "text-leaf" : "text-danger"}`}
         >
           {status}
         </Text>
@@ -37,7 +38,7 @@ const MatchListRow = ({ item, onOpen, onDelete }: MatchListRowProps) => {
       <View className="absolute -right-3 bottom-1">
         <IconButton
           icon="trash-outline"
-          color={Colors.muted}
+          color={colors.muted}
           label={`Delete ${matchName(item)}`}
           onPress={onDelete}
         />

@@ -2,7 +2,7 @@ import { LINE_SCALE, TIGHT_SCALE } from "@/constants/textScale";
 import Button from "@/components/ui/Button";
 import IconButton from "@/components/ui/IconButton";
 import Text from "@/components/ui/Text";
-import { Colors } from "@/constants/colors";
+import { useColors } from "@/hooks/useTheme";
 import { count } from "@/domain";
 import type { Featured } from "@/hooks/useSavedMatches";
 import { inningsLines, matchName } from "@/utils/matchListText";
@@ -16,6 +16,7 @@ type FeaturedMatchProps = {
 
 /** The match to carry on with, the latest side to bat standing out. */
 const FeaturedMatch = ({ featured, onOpen, onDelete }: FeaturedMatchProps) => {
+  const colors = useColors();
   const { item, situation } = featured;
   const lines = inningsLines(item);
   const batting = item.summary.innings.length - 1;
@@ -23,12 +24,12 @@ const FeaturedMatch = ({ featured, onOpen, onDelete }: FeaturedMatchProps) => {
     <View>
       <View className="-mr-2 -mt-2 flex-row items-center justify-between">
         <Text maxFontSizeMultiplier={LINE_SCALE} className="text-sm text-muted">
-          <Text className="font-semibold text-ball">In progress</Text> ·{" "}
+          <Text className="font-semibold text-danger">In progress</Text> ·{" "}
           {count(item.match.rules.oversPerInnings, "over")}
         </Text>
         <IconButton
           icon="trash-outline"
-          color={Colors.muted}
+          color={colors.muted}
           label={`Delete ${matchName(item)}`}
           onPress={onDelete}
         />

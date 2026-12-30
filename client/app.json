@@ -7,7 +7,7 @@
     "platforms": ["ios", "android"],
     "icon": "./assets/icons/icon.png",
     "scheme": "scorehigh",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.ronakkedia.scorehigh",
       "config": {
@@ -19,7 +19,8 @@
       "adaptiveIcon": {
         "backgroundColor": "#0F2E22",
         "foregroundImage": "./assets/icons/android-foreground.png",
-        "monochromeImage": "./assets/icons/android-monochrome.png"
+        "monochromeImage": "./assets/icons/android-monochrome.png",
+        "backgroundImage": "./assets/icons/android-background.png"
       },
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
@@ -42,12 +43,21 @@
       "expo-asset",
       "expo-font",
       "expo-status-bar",
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
+        }
+      ],
       "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#FAF6EA"
+    "backgroundColor": "#FAF6EA",
+    "web": {
+      "favicon": "./assets/icons/favicon.png"
+    }
   }
 }

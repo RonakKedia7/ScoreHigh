@@ -10,7 +10,7 @@ const EmptyState = ({ title, message }: EmptyStateProps) => (
       <View className="mb-0.5 h-1 w-9 rounded-full bg-brass" />
       <View className="flex-row gap-2.5">
         {[0, 1, 2].map((stump) => (
-          <View key={stump} className="h-12 w-1.5 rounded-full bg-forest" />
+          <View key={stump} className="h-12 w-1.5 rounded-full bg-leaf" />
         ))}
       </View>
       <View className="h-px w-24 bg-ruleDark" />

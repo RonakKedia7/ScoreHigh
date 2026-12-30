@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Header from "@/components/ui/Header";
 import IconButton from "@/components/ui/IconButton";
+import LogoMark from "@/components/ui/LogoMark";
 import Text from "@/components/ui/Text";
 import { useSavedMatches } from "@/hooks/useSavedMatches";
 import type { MatchListItem } from "@/storage";
@@ -14,7 +15,7 @@ import { confirm } from "@/utils/confirm";
 import { matchName } from "@/utils/matchListText";
 import { useRouter } from "expo-router";
 import { SectionList, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import Page from "@/components/ui/Page";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -40,27 +41,27 @@ export default function HomeScreen() {
     { title: "Also in Progress", data: matches?.unfinished ?? [] },
     { title: "Completed Matches", data: matches?.finished ?? [] },
   ].filter(({ data }) => data.length > 0);
-  const isEmpty = matches && !featured && sections.length === 0;
 
   return (
-    <SafeAreaView
-      edges={["left", "right", "bottom"]}
-      className="flex-1 bg-ivory"
-    >
+    <Page>
       <Header>
         <View className="flex-row items-center justify-between pb-2 pl-5 pr-2 pt-3">
-          <Text
-            serif
-            accessibilityRole="header"
-            maxFontSizeMultiplier={LINE_SCALE}
-            className="text-2xl text-ivory"
-          >
-            ScoreHigh
-          </Text>
+          <View className="flex-1 flex-row items-center gap-3">
+            <LogoMark size={40} />
+            <Text
+              serif
+              accessibilityRole="header"
+              numberOfLines={1}
+              maxFontSizeMultiplier={LINE_SCALE}
+              className="shrink text-2xl text-ivory"
+            >
+              ScoreHigh
+            </Text>
+          </View>
           <IconButton
             icon="settings-outline"
             label="Settings"
-            onPress={() => router.navigate("/advanced-settings")}
+            onPress={() => router.navigate("/settings")}
           />
         </View>
       </Header>
@@ -77,7 +78,8 @@ export default function HomeScreen() {
             <Ground />
             <View className="-mt-[76px] px-4">
               <ErrorBanner message={error} />
-              {featured || isEmpty ? (
+              {/* Always a card here, because it is what stands on the ground. */}
+              {matches ? (
                 <View className="rounded-card border border-rule bg-paper p-4 shadow-card">
                   {featured ? (
                     <FeaturedMatch
@@ -88,7 +90,9 @@ export default function HomeScreen() {
                   ) : (
                     <View className="py-3">
                       <Text serif className="text-xl text-ink">
-                        No matches yet
+                        {sections.length > 0
+                          ? "No match in progress"
+                          : "No matches yet"}
                       </Text>
                       <Text className="mt-1.5 text-base text-muted">
                         Start one, and every ball is saved on this phone. You
@@ -127,6 +131,6 @@ export default function HomeScreen() {
           onPress={() => router.navigate("/new-match")}
         />
       </View>
-    </SafeAreaView>
+    </Page>
   );
 }

@@ -6,11 +6,12 @@ import Screen from "@/components/ui/Screen";
 import SwitchRow from "@/components/ui/SwitchRow";
 import { whyRulesInvalid } from "@/domain";
 import {
+  STANDARD_RULES,
   toRules,
   useMatchSetup,
+  usesStandardRules,
   type MatchSetupForm,
 } from "@/stores/useMatchSetup";
-import { usePreferences } from "@/stores/usePreferences";
 import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import Text from "@/components/ui/Text";
@@ -57,10 +58,9 @@ const ExtraRules = ({ name, value, onChange, children }: ExtraRulesProps) => (
   </Section>
 );
 
-export default function AdvancedSettingsScreen() {
+export default function MatchRulesScreen() {
   const router = useRouter();
   const { form, update } = useMatchSetup();
-  const { vibration, setVibration } = usePreferences();
   const [error, setError] = useState<string | null>(null);
 
   const change = (changes: Partial<MatchSetupForm>) => {
@@ -81,17 +81,17 @@ export default function AdvancedSettingsScreen() {
 
   return (
     <Screen
-      title="Settings"
+      title="Match Rules"
       footer={
         <>
           <ErrorBanner message={error} />
-          <Button label="Save Settings" onPress={handleDone} />
+          <Button label="Save Rules" onPress={handleDone} />
         </>
       }
     >
       <Text className="mb-6 text-sm text-muted">
-        Rules apply to the next match you start. A match in progress keeps its
-        own.
+        Rules are remembered for every match you start. A match in progress
+        keeps its own.
       </Text>
 
       <Section title="Teams">
@@ -135,14 +135,13 @@ export default function AdvancedSettingsScreen() {
         onChange={(wide) => change({ wide })}
       />
 
-      <Section title="This Phone">
-        <SwitchRow
-          label="Vibrate on scoring keys"
-          hint="Remembered on this phone"
-          value={vibration}
-          onChange={setVibration}
+      {usesStandardRules(form) ? null : (
+        <Button
+          label="Use Standard Rules"
+          variant="quiet"
+          onPress={() => change(STANDARD_RULES)}
         />
-      </Section>
+      )}
     </Screen>
   );
 }

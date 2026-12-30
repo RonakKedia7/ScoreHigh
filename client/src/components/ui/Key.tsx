@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/colors";
+import { useColors } from "@/hooks/useTheme";
 import { tapFeedback } from "@/utils/haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable } from "react-native";
@@ -39,26 +39,29 @@ const Key = ({
   variant = "run",
   icon,
   className = "",
-}: KeyProps) => (
-  // The border shrinks by as much as the key moves, so nothing else shifts.
-  <Pressable
-    accessibilityRole="button"
-    accessibilityLabel={name}
-    onPressIn={tapFeedback}
-    onPress={onPress}
-    className={`items-center justify-center rounded-control border border-b-[3px] px-0.5 active:translate-y-[2px] active:border-b active:opacity-80 ${STYLES[variant].box} ${className}`}
-  >
-    {icon ? <Ionicons name={icon} size={20} color={Colors.ink} /> : null}
-    <Text
-      maxFontSizeMultiplier={TIGHT_SCALE}
-      numberOfLines={1}
-      adjustsFontSizeToFit
-      minimumFontScale={0.8}
-      className={`font-semibold ${STYLES[variant].text}`}
+}: KeyProps) => {
+  const colors = useColors();
+  return (
+    // The border shrinks by as much as the key moves, so nothing else shifts.
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      onPressIn={tapFeedback}
+      onPress={onPress}
+      className={`items-center justify-center rounded-control border border-b-[3px] px-0.5 active:translate-y-[2px] active:border-b active:opacity-80 ${STYLES[variant].box} ${className}`}
     >
-      {label}
-    </Text>
-  </Pressable>
-);
+      {icon ? <Ionicons name={icon} size={20} color={colors.ink} /> : null}
+      <Text
+        maxFontSizeMultiplier={TIGHT_SCALE}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        className={`font-semibold ${STYLES[variant].text}`}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+};
 
 export default Key;

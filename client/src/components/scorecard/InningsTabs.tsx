@@ -36,7 +36,7 @@ const InningsTabs = ({ state, selected, onSelect }: InningsTabsProps) => {
           onPress={() => onSelect(index)}
           className={`min-h-[58px] items-center justify-center rounded-t-control px-3 py-2 ${
             scrolls ? "w-[140px]" : "flex-1"
-          } ${active ? "bg-ivory" : "active:opacity-60"}`}
+          } ${active ? "bg-page" : "active:opacity-60"}`}
         >
           <Text
             numberOfLines={1}

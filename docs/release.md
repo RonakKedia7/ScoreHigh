@@ -12,6 +12,10 @@
 CI can't check these.
 
 - [ ] The icon, splash screen and status bar look right.
+- [ ] Opening the app goes from the phone's splash to the spinning ball without a jump.
+- [ ] Screens slide in without a blink.
+- [ ] Switch the phone to dark mode, then pick Light and Dark in Settings. The buttons of the navigation bar stay visible.
+- [ ] The screen stays on while scoring, and match rules survive a restart.
 - [ ] Score a full match next to a paper scorebook. Every total and figure agrees.
 - [ ] Turn on flight mode and score an over.
 - [ ] Force-close the app mid-over, mid-wicket (before choosing the next batter) and at the innings break. It continues exactly each time.

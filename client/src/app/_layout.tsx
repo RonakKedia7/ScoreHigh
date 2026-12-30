@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import "@/global.css";
@@ -8,12 +8,17 @@ import {
   ReanimatedLogLevel,
 } from "react-native-reanimated";
 
+import BrandSplash from "@/components/ui/BrandSplash";
 import DialogHost from "@/components/ui/DialogHost";
-import { Colors } from "@/constants/colors";
+import Theme from "@/components/ui/Theme";
 import { FONTS } from "@/constants/fonts";
+import { useColors } from "@/hooks/useTheme";
+import { usePreferences } from "@/stores/usePreferences";
 import { useFonts } from "expo-font";
+import { NavigationBar } from "expo-navigation-bar";
+import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
-import { Platform, View } from "react-native";
+import { Appearance, Platform } from "react-native";
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
@@ -30,6 +35,19 @@ export default function RootLayout() {
   // If a font can't load, the phone's own font is good enough to score with.
   const ready = loaded || error !== null;
 
+  const { page } = useColors();
+  const appearance = usePreferences((s) => s.appearance);
+
+  // The keyboard, the system bars and the window behind the screens match too.
+  useEffect(() => {
+    Appearance.setColorScheme(
+      appearance === "system" ? "unspecified" : appearance,
+    );
+  }, [appearance]);
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(page).catch(() => {});
+  }, [page]);
+
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
@@ -37,17 +55,27 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <View className="flex-1 bg-ivory">
+    <Theme>
       <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: Colors.ivory },
-          // iOS keeps its own slide, which follows the swipe back.
-          animation: Platform.OS === "ios" ? "default" : "fade",
+      <NavigationBar style="auto" />
+      <ThemeProvider
+        value={{
+          ...DefaultTheme,
+          colors: { ...DefaultTheme.colors, background: page },
         }}
-      />
+      >
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: page },
+            // Both slide and never fade: a fade shows the window through both
+            // screens, which looks like a blink.
+            animation: Platform.OS === "ios" ? "default" : "ios_from_right",
+          }}
+        />
+      </ThemeProvider>
       <DialogHost />
-    </View>
+      <BrandSplash />
+    </Theme>
   );
 }

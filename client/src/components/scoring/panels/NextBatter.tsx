@@ -83,7 +83,7 @@ const NextBatter = ({ state, innings, scorer }: NextBatterProps) => {
             <Text className="text-base font-semibold text-ink">
               {lastOut.player.name}
             </Text>
-            <Text className="text-sm text-ball">
+            <Text className="text-sm text-danger">
               {batterStatusText(lastOut)}
             </Text>
           </View>

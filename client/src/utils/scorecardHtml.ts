@@ -1,4 +1,5 @@
-import { Colors } from "@/constants/colors";
+import { LIGHT } from "@/constants/colors";
+import { LOGO_SVG } from "@/constants/logo";
 import {
   ballLabel,
   count,
@@ -152,6 +153,7 @@ export const scorecardHtml = (state: MatchState): string => {
 </head>
 <body>
   <header>
+    ${LOGO_SVG}
     <h1>${heading(teams.teamA.name)} vs ${heading(teams.teamB.name)}</h1>
     <div class="result">${escape(resultText(state) ?? "In progress")}</div>
     <div>${escape(tossText(state.match))}</div>
@@ -174,27 +176,28 @@ const CSS = `
 body {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
-  color: ${Colors.ink};
+  color: ${LIGHT.ink};
   font: 13px/1.4 ${SANS_FONTS};
   font-variant-numeric: tabular-nums;
 }
 h1, h2, .title { font-family: Georgia, "Noto Serif", serif; font-weight: 400; }
 .number { font-family: ${SANS_FONTS}; }
 header {
-  background: ${Colors.pavilion};
-  border-bottom: 3px solid ${Colors.brass};
-  color: ${Colors.brassLight};
+  background: ${LIGHT.pavilion};
+  border-bottom: 3px solid ${LIGHT.brass};
+  color: ${LIGHT.brassLight};
   padding: 20px 22px;
 }
-h1 { color: ${Colors.ivory}; font-size: 26px; line-height: 1.25; }
-.result { color: ${Colors.ivory}; font-size: 15px; font-weight: 600; margin: 4px 0; }
+header svg { float: right; height: 58px; margin-left: 16px; width: 58px; }
+h1 { color: ${LIGHT.ivory}; font-size: 26px; line-height: 1.25; }
+.result { color: ${LIGHT.ivory}; font-size: 15px; font-weight: 600; margin: 4px 0; }
 section { padding-top: 24px; }
 section { break-inside: avoid; }
 .main { break-inside: auto; }
 section + .main { break-before: page; }
 h2 {
-  border-bottom: 2px solid ${Colors.forest};
-  color: ${Colors.forest};
+  border-bottom: 2px solid ${LIGHT.forest};
+  color: ${LIGHT.forest};
   display: flex;
   font-size: 20px;
   gap: 16px;
@@ -203,22 +206,22 @@ h2 {
 }
 table { border-collapse: collapse; break-inside: avoid; margin-top: 16px; width: 100%; }
 h2, h3 { break-after: avoid; }
-h3 { border-bottom: 1px solid ${Colors.ink}; margin-top: 16px; padding-bottom: 4px; }
-th { border-bottom: 1px solid ${Colors.ink}; padding: 4px 0; text-align: left; vertical-align: bottom; }
-th.figure { color: ${Colors.muted}; font-size: 12px; font-weight: 400; }
+h3 { border-bottom: 1px solid ${LIGHT.ink}; margin-top: 16px; padding-bottom: 4px; }
+th { border-bottom: 1px solid ${LIGHT.ink}; padding: 4px 0; text-align: left; vertical-align: bottom; }
+th.figure { color: ${LIGHT.muted}; font-size: 12px; font-weight: 400; }
 .title { font-size: 16px; }
-td { border-bottom: 1px solid ${Colors.rule}; padding: 6px 0; vertical-align: top; }
+td { border-bottom: 1px solid ${LIGHT.rule}; padding: 6px 0; vertical-align: top; }
 tr { break-inside: avoid; }
 .figure { padding-left: 10px; text-align: right; white-space: nowrap; }
 .strong { font-weight: 600; }
-.muted, .note { color: ${Colors.muted}; }
+.muted, .note { color: ${LIGHT.muted}; }
 .note { display: block; font-size: 12px; }
-.total td { background: ${Colors.cream}; padding: 8px 6px; vertical-align: middle; }
+.total td { background: ${LIGHT.cream}; padding: 8px 6px; vertical-align: middle; }
 .score { font-size: 19px; font-weight: 700; }
 p { padding-top: 8px; }
 .overs { font-size: 0; }
 .over {
-  border-bottom: 1px solid ${Colors.rule};
+  border-bottom: 1px solid ${LIGHT.rule};
   break-inside: avoid;
   display: inline-block;
   font-size: 13px;
@@ -228,9 +231,9 @@ p { padding-top: 8px; }
 }
 .over:nth-child(odd) { margin-right: 4%; }
 .over div { padding-bottom: 3px; }
-.runs { color: ${Colors.muted}; float: right; }
+.runs { color: ${LIGHT.muted}; float: right; }
 .ball {
-  border: 1px solid ${Colors.ruleDark};
+  border: 1px solid ${LIGHT.ruleDark};
   border-radius: 12px;
   display: inline-block;
   font-size: 11px;
@@ -241,8 +244,8 @@ p { padding-top: 8px; }
   padding: 0 5px;
   text-align: center;
 }
-.boundary { background: ${Colors.forest}; border-color: ${Colors.forest}; color: ${Colors.ivory}; }
-.wicket { background: ${Colors.ball}; border-color: ${Colors.ball}; color: ${Colors.ivory}; }
-.extra { background: ${Colors.cream}; border-color: ${Colors.brass}; color: ${Colors.brassDark}; }
-footer { color: ${Colors.muted}; font-size: 11px; padding-top: 24px; text-align: center; }
+.boundary { background: ${LIGHT.forest}; border-color: ${LIGHT.forest}; color: ${LIGHT.ivory}; }
+.wicket { background: ${LIGHT.ball}; border-color: ${LIGHT.ball}; color: ${LIGHT.ivory}; }
+.extra { background: ${LIGHT.cream}; border-color: ${LIGHT.brass}; color: ${LIGHT.brassDark}; }
+footer { color: ${LIGHT.muted}; font-size: 11px; padding-top: 24px; text-align: center; }
 `;

@@ -20,9 +20,18 @@ import {
 import { useScorer, type Scorer } from "@/hooks/useScorer";
 import { useMatchStore } from "@/stores/useMatchStore";
 import { inningsTitle } from "@/utils/inningsText";
+import { usePreferences } from "@/stores/usePreferences";
+import { useKeepAwake } from "expo-keep-awake";
 import { Redirect } from "expo-router";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import Page from "@/components/ui/Page";
+
+/** Keeps the screen on for as long as it is drawn. */
+const KeepAwake = () => {
+  // It is only a comfort, so a failure to turn it off again is no error.
+  useKeepAwake(undefined, { suppressDeactivateWarnings: true });
+  return null;
+};
 
 type StepProps = { state: MatchState; scorer: Scorer };
 
@@ -88,6 +97,7 @@ const titleFor = (state: MatchState, step: NextStep): string => {
 export default function ScoringScreen() {
   const current = useMatchStore((s) => s.current);
   const scorer = useScorer();
+  const keepAwake = usePreferences((s) => s.keepAwake);
   if (!current) return <Redirect href="/" />;
 
   const { state, events } = current;
@@ -96,10 +106,8 @@ export default function ScoringScreen() {
   const midInnings = step.type === "newBatter" || step.type === "newOver";
 
   return (
-    <SafeAreaView
-      edges={["left", "right", "bottom"]}
-      className="flex-1 bg-ivory"
-    >
+    <Page>
+      {keepAwake && step.type !== "finished" ? <KeepAwake /> : null}
       <Header title={titleFor(state, step)}>
         {step.type === "finished" ? (
           <Text
@@ -146,6 +154,6 @@ export default function ScoringScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
       )}
-    </SafeAreaView>
+    </Page>
   );
 }

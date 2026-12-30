@@ -21,7 +21,7 @@ const DialogHost = () => {
         accessibilityViewIsModal
         className="flex-1 items-center justify-center bg-pavilion/60 px-6"
       >
-        <View className="w-full max-w-[360px] rounded-card bg-ivory p-5">
+        <View className="w-full max-w-[360px] rounded-card bg-sheet p-5">
           <Text serif accessibilityRole="header" className="text-xl text-ink">
             {title}
           </Text>
