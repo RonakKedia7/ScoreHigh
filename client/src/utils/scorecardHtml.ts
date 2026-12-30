@@ -33,10 +33,6 @@ const escape = (text: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** A name for a serif heading, with any numbers in it kept in the sans. */
-const heading = (text: string) =>
-  escape(text).replace(/\d+/g, '<span class="number">$&</span>');
-
 const cells = (values: (string | number)[], strong: number) =>
   values
     .map(
@@ -69,7 +65,7 @@ const ballClass = ({ delivery, wicket }: ScoredDelivery) => {
 const inningsHtml = (state: MatchState, innings: Innings) => {
   const card = inningsScorecard(state, innings);
   const breakdown = extrasText(card.extras);
-  const name = `${heading(card.battingTeamName)}${card.round > 0 ? " (Super Over)" : ""}`;
+  const name = `${escape(card.battingTeamName)}${card.round > 0 ? " (Super Over)" : ""}`;
 
   const batting = card.batting
     .map(
@@ -124,7 +120,7 @@ const inningsHtml = (state: MatchState, innings: Innings) => {
   const didNotBat = card.didNotBat.map((player) => escape(player.name));
 
   return `<section${card.round > 0 ? "" : ' class="main"'}>
-    <h2><span>${name}</span><span class="number strong">${card.runs}/${card.wickets} (${plainOvers(card.overs)})</span></h2>
+    <h2><span>${name}</span><span class="strong">${card.runs}/${card.wickets} (${plainOvers(card.overs)})</span></h2>
     ${table("Batting", ["R", "B", "4s", "6s", "SR"], batting + totals)}
     ${didNotBat.length > 0 ? `<p><span class="muted">${didNotBatLabel(state, innings)}:</span> ${didNotBat.join(", ")}</p>` : ""}
     ${table("Bowling", ["O", "M", "R", "W", "Econ"], bowling)}
@@ -154,7 +150,7 @@ export const scorecardHtml = (state: MatchState): string => {
 <body>
   <header>
     ${LOGO_SVG}
-    <h1>${heading(teams.teamA.name)} vs ${heading(teams.teamB.name)}</h1>
+    <h1>${escape(teams.teamA.name)} vs ${escape(teams.teamB.name)}</h1>
     <div class="result">${escape(resultText(state) ?? "In progress")}</div>
     <div>${escape(tossText(state.match))}</div>
     <div>${date}, ${count(state.oversPerInnings, "over")} a side</div>
@@ -180,8 +176,7 @@ body {
   font: 13px/1.4 ${SANS_FONTS};
   font-variant-numeric: tabular-nums;
 }
-h1, h2, .title { font-family: Georgia, "Noto Serif", serif; font-weight: 400; }
-.number { font-family: ${SANS_FONTS}; }
+h1, h2, .title { font-weight: 600; }
 header {
   background: ${LIGHT.pavilion};
   border-bottom: 3px solid ${LIGHT.brass};

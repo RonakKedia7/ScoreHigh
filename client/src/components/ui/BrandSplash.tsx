@@ -72,7 +72,7 @@ const BrandSplash = () => {
         >
           <Animated.View style={[{ alignItems: "center" }, nameStyle]}>
             <Text
-              serif
+              heading
               maxFontSizeMultiplier={1}
               className="mt-5 text-2xl text-ivory"
             >

@@ -24,7 +24,7 @@ const BattingTable = ({ card, didNotBatLabel }: BattingTableProps) => {
     <View className="mb-7">
       <StatHeader
         title="Batting"
-        serifTitle
+        headingTitle
         columns={BATTING_COLUMNS}
         className="border-b border-ink pb-1.5"
       />

@@ -23,7 +23,7 @@ const InningsSummary = ({ state, innings }: InningsSummaryProps) => {
     <View className="border-b border-rule py-3">
       <View className="flex-row items-baseline justify-between gap-3">
         <Text
-          serif
+          heading
           numberOfLines={1}
           maxFontSizeMultiplier={LINE_SCALE}
           className="shrink text-lg text-ink"

@@ -35,7 +35,11 @@ const Sheet = ({ title, hint, onClose, children }: SheetProps) => {
             className="rounded-t-card bg-sheet px-5 pt-5"
             style={{ paddingBottom: bottom + 20 }}
           >
-            <Text serif accessibilityRole="header" className="text-xl text-ink">
+            <Text
+              heading
+              accessibilityRole="header"
+              className="text-xl text-ink"
+            >
               {title}
             </Text>
             {hint ? (

@@ -1,15 +1,15 @@
-import { SANS, SERIF } from "@/constants/fonts";
+import { HEADING, SANS } from "@/constants/fonts";
 import { Children, createContext, useContext, type ReactNode } from "react";
 import { Text as NativeText, type TextProps } from "react-native";
 
 type AppTextProps = Omit<TextProps, "style" | "maxFontSizeMultiplier"> & {
   /** How far the phone's text size may enlarge it. See constants/textScale. */
   maxFontSizeMultiplier?: number;
-  /** For titles and team names. Numbers in them still use the sans. */
-  serif?: boolean;
+  /** For titles and team names. Numbers in them stay in the text font. */
+  heading?: boolean;
 };
 
-/** The serif's digits rise and fall like letters, so they read poorly. */
+/** Every number in the app looks the same, in headings too. */
 const withPlainNumbers = (children: ReactNode, limit: number) =>
   Children.map(children, (child) =>
     typeof child === "string" || typeof child === "number"
@@ -37,7 +37,7 @@ const ScaleLimit = createContext(2);
 
 /** Every piece of text. Digits share one width, so figures line up. */
 const Text = ({
-  serif = false,
+  heading = false,
   children,
   maxFontSizeMultiplier,
   ...props
@@ -51,11 +51,12 @@ const Text = ({
         maxFontSizeMultiplier={limit}
         // Not a list: NativeWind would add to it in place and keep old classes.
         style={{
-          fontFamily: serif ? SERIF : SANS,
+          fontFamily: heading ? HEADING : SANS,
+          ...(heading ? { fontWeight: "600" } : null),
           fontVariant: ["tabular-nums"],
         }}
       >
-        {serif ? withPlainNumbers(children, limit) : children}
+        {heading ? withPlainNumbers(children, limit) : children}
       </NativeText>
     </ScaleLimit>
   );

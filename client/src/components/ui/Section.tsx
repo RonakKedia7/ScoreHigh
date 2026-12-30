@@ -9,7 +9,7 @@ const Section = ({ title, children }: SectionProps) => (
   <View className="mb-7">
     {title ? (
       <Text
-        serif
+        heading
         accessibilityRole="header"
         className="mb-3 border-b border-ink pb-1.5 text-lg text-ink"
       >

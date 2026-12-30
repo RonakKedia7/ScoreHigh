@@ -49,7 +49,7 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
     return (
       <View className="flex-row items-baseline justify-between gap-3 px-5 pb-3">
         <Text
-          serif
+          heading
           numberOfLines={1}
           maxFontSizeMultiplier={LINE_SCALE}
           className="shrink text-lg text-ivory"
@@ -76,7 +76,7 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
   return (
     <View className="px-5 pb-3">
       <Text
-        serif
+        heading
         numberOfLines={1}
         maxFontSizeMultiplier={LINE_SCALE}
         className="text-xl text-ivory"

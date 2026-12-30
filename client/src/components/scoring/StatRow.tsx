@@ -7,7 +7,7 @@ type StatHeaderProps = {
   title: string;
   columns: string[];
   /** A heading in the style of a page section. */
-  serifTitle?: boolean;
+  headingTitle?: boolean;
   /** The column that stands out: runs for batters, wickets for bowlers. */
   strongColumn?: number;
   /** The band behind it, if it has one. */
@@ -21,14 +21,14 @@ const widthOf = (index: number, columns: number) =>
 export const StatHeader = ({
   title,
   columns,
-  serifTitle = false,
+  headingTitle = false,
   strongColumn = 0,
   className = "",
 }: StatHeaderProps) => (
   <View className={`flex-row items-center justify-between ${className}`}>
-    {serifTitle ? (
+    {headingTitle ? (
       <Text
-        serif
+        heading
         accessibilityRole="header"
         maxFontSizeMultiplier={LINE_SCALE}
         className="shrink text-lg text-ink"

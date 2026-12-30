@@ -20,10 +20,10 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 
 ## Rules
 
-- **Text:** always use `ui/Text`, never React Native's own. Add `serif` for
-  titles and team names only. Numbers inside them switch to the sans by
-  themselves, because the serif's digits are uneven. Libre Caslon Text has one weight, so don't make it
-  bold. Nothing is smaller than 13.
+- **Text:** always use `ui/Text`, never React Native's own. Add `heading` for
+  titles and team names only. It uses Barlow Semi Condensed, and everything else
+  is Inter. Numbers stay in Inter by themselves, in headings too. Only the
+  semibold of Barlow is bundled, so don't set another weight. Nothing is smaller than 13.
 - **Colour:** green for headers and main actions, red only for wickets, errors,
   final confirmations and a match in progress, brass only for fine details. Use
   `brassDark` for text. `palette.test.ts` checks that every text colour is

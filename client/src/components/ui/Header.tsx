@@ -28,7 +28,7 @@ const Header = ({ title, back, actions = [], children }: HeaderProps) => {
           </View>
           {title ? (
             <Text
-              serif
+              heading
               accessibilityRole="header"
               numberOfLines={1}
               maxFontSizeMultiplier={LINE_SCALE}

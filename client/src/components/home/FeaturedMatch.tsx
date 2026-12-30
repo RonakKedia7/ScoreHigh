@@ -39,7 +39,7 @@ const FeaturedMatch = ({ featured, onOpen, onDelete }: FeaturedMatchProps) => {
         return (
           <View key={index} className="flex-row items-baseline gap-3 py-0.5">
             <Text
-              serif={isBatting}
+              heading={isBatting}
               numberOfLines={1}
               maxFontSizeMultiplier={LINE_SCALE}
               className={`flex-1 ${isBatting ? "text-xl text-ink" : "text-base text-muted"}`}

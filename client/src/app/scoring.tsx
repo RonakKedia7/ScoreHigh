@@ -111,7 +111,7 @@ export default function ScoringScreen() {
       <Header title={titleFor(state, step)}>
         {step.type === "finished" ? (
           <Text
-            serif
+            heading
             className="px-6 pb-6 pt-2 text-center text-2xl text-ivory"
           >
             {resultText(state)}

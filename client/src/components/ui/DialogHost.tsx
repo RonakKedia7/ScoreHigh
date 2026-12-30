@@ -22,7 +22,7 @@ const DialogHost = () => {
         className="flex-1 items-center justify-center bg-pavilion/60 px-6"
       >
         <View className="w-full max-w-[360px] rounded-card bg-sheet p-5">
-          <Text serif accessibilityRole="header" className="text-xl text-ink">
+          <Text heading accessibilityRole="header" className="text-xl text-ink">
             {title}
           </Text>
           <Text className="mt-2 text-base text-muted">{message}</Text>

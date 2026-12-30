@@ -49,7 +49,7 @@ export default function HomeScreen() {
           <View className="flex-1 flex-row items-center gap-3">
             <LogoMark size={40} />
             <Text
-              serif
+              heading
               accessibilityRole="header"
               numberOfLines={1}
               maxFontSizeMultiplier={LINE_SCALE}
@@ -89,7 +89,7 @@ export default function HomeScreen() {
                     />
                   ) : (
                     <View className="py-3">
-                      <Text serif className="text-xl text-ink">
+                      <Text heading className="text-xl text-ink">
                         {sections.length > 0
                           ? "No match in progress"
                           : "No matches yet"}
@@ -107,7 +107,7 @@ export default function HomeScreen() {
         }
         renderSectionHeader={({ section }) => (
           <Text
-            serif
+            heading
             accessibilityRole="header"
             className="mx-5 mt-7 border-b border-ink pb-1.5 text-lg text-ink"
           >

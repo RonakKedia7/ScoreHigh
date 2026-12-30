@@ -20,7 +20,7 @@ const BowlingTable = ({ state, innings, card }: BowlingTableProps) => (
   <View className="mb-7">
     <StatHeader
       title="Bowling"
-      serifTitle
+      headingTitle
       columns={BOWLING_COLUMNS}
       strongColumn={3}
       className="border-b border-ink pb-1.5"

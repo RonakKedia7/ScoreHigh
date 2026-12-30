@@ -15,7 +15,7 @@ const EmptyState = ({ title, message }: EmptyStateProps) => (
       </View>
       <View className="h-px w-24 bg-ruleDark" />
     </View>
-    <Text serif className="text-center text-xl text-ink">
+    <Text heading className="text-center text-xl text-ink">
       {title}
     </Text>
     <Text className="mt-2 text-center text-base text-muted">{message}</Text>

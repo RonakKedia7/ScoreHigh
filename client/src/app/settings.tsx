@@ -66,7 +66,7 @@ export default function SettingsScreen() {
             <LogoMark size={52} />
           </View>
           <View className="flex-1">
-            <Text serif className="text-lg text-ink">
+            <Text heading className="text-lg text-ink">
               ScoreHigh
             </Text>
             {version ? (
