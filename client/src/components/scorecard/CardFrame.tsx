@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 
 type CardFrameProps = {
   title?: string;
@@ -8,14 +9,12 @@ type CardFrameProps = {
 };
 
 const CardFrame = ({ title, value, children }: CardFrameProps) => (
-  <View className="mx-4 mt-4 overflow-hidden rounded-card border border-border-light bg-surface">
+  <View className="mx-4 mt-4 overflow-hidden rounded-card border border-rule bg-paper">
     {title ? (
-      <View className="flex-row items-center justify-between border-b border-border-light bg-surfaceSecondary px-5 py-3">
-        <Text className="text-[11px] font-black uppercase tracking-[1px] text-text-secondary">
-          {title}
-        </Text>
+      <View className="flex-row items-center justify-between border-b border-rule bg-cream px-5 py-3">
+        <Text className="text-xs font-semibold text-muted">{title}</Text>
         {value !== undefined ? (
-          <Text className="text-lg font-black text-text-primary">{value}</Text>
+          <Text className="text-lg font-semibold text-ink">{value}</Text>
         ) : null}
       </View>
     ) : null}

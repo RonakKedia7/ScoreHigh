@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import Text from "./Text";
 
 type ChoicesProps<T> = {
   options: { value: T; label: string }[];
@@ -15,7 +16,7 @@ const Choices = <T extends string | number | boolean>({
   onChange,
   fill = false,
 }: ChoicesProps<T>) => (
-  <View className={`flex-row gap-3 ${fill ? "" : "flex-wrap"}`}>
+  <View className={`flex-row gap-2 ${fill ? "" : "flex-wrap"}`}>
     {options.map((option) => {
       const selected = option.value === value;
       return (
@@ -24,18 +25,14 @@ const Choices = <T extends string | number | boolean>({
           accessibilityRole="button"
           accessibilityState={{ selected }}
           onPress={() => onChange(option.value)}
-          className={`items-center justify-center rounded-2xl border px-4 py-3 ${
-            fill ? "flex-1" : ""
-          } ${
-            selected
-              ? "border-primary bg-primary/15"
-              : "border-border-light bg-background"
-          }`}
+          className={`active:opacity-80 min-h-[48px] min-w-[48px] items-center justify-center rounded-control border py-2.5 ${
+            fill ? "flex-1 px-1" : "px-4"
+          } ${selected ? "border-forest bg-forest" : "border-ruleDark bg-paper"}`}
         >
           <Text
             numberOfLines={1}
-            className={`text-base font-bold ${
-              selected ? "text-primary" : "text-text-primary"
+            className={`text-base font-semibold ${
+              selected ? "text-ivory" : "text-ink"
             }`}
           >
             {option.label}

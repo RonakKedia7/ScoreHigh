@@ -1,12 +1,15 @@
 import MatchListRow from "@/components/home/MatchListRow";
 import Button from "@/components/ui/Button";
+import EmptyState from "@/components/ui/EmptyState";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import { getMatchRepository, type MatchListItem } from "@/storage";
 import { useMatchStore } from "@/stores/useMatchStore";
 import { confirm } from "@/utils/confirm";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import Header from "@/components/ui/Header";
+import Text from "@/components/ui/Text";
+import { FlatList, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const messageOf = (error: unknown) =>
@@ -50,31 +53,31 @@ export default function HomeScreen() {
     );
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
-      <View className="px-4 pb-4 pt-3">
+    <SafeAreaView
+      edges={["left", "right", "bottom"]}
+      className="flex-1 bg-ivory"
+    >
+      <Header>
         <Text
+          serif
           accessibilityRole="header"
-          className="text-4xl font-black tracking-tight text-text-primary"
+          className="px-5 pb-4 pt-5 text-2xl text-ivory"
         >
           Matches
         </Text>
-        <View className="mt-3 flex-row items-center gap-2">
-          <View className="h-2 w-2 rounded-full bg-primary" />
-          <View className="h-[2px] flex-1 rounded-full bg-primary/30" />
-        </View>
-      </View>
+      </Header>
 
       <FlatList
         data={matches}
         keyExtractor={({ match }) => match.id}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}
+        contentContainerStyle={{ padding: 16 }}
         ListHeaderComponent={<ErrorBanner message={error} />}
         ListEmptyComponent={
           error ? undefined : (
-            <Text className="mt-10 text-center text-base text-text-secondary">
-              No matches yet. Start one and it is saved on this phone after
-              every ball.
-            </Text>
+            <EmptyState
+              title="No matches yet"
+              message="Start one and it is saved on this phone after every ball."
+            />
           )
         }
         renderItem={({ item }) => (
@@ -86,7 +89,7 @@ export default function HomeScreen() {
         )}
       />
 
-      <View className="border-t border-border-light px-4 py-4">
+      <View className="border-t border-rule px-4 py-4">
         <Button label="New Match" onPress={() => router.push("/new-match")} />
       </View>
     </SafeAreaView>

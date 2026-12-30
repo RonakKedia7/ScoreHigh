@@ -1,5 +1,6 @@
 import type { MatchState } from "@/domain";
-import { Pressable, ScrollView, Text } from "react-native";
+import Text from "@/components/ui/Text";
+import { Pressable, ScrollView } from "react-native";
 
 type InningsTabsProps = {
   state: MatchState;
@@ -22,16 +23,14 @@ const InningsTabs = ({ state, selected, onSelect }: InningsTabsProps) => (
           accessibilityRole="tab"
           accessibilityState={{ selected: active }}
           onPress={() => onSelect(index)}
-          className={`flex-1 items-center justify-center rounded-2xl border px-4 py-2.5 ${
-            active
-              ? "border-primary bg-primary"
-              : "border-border-light bg-surface"
+          className={`flex-1 items-center justify-center rounded-control border px-4 py-2.5 ${
+            active ? "border-forest bg-forest" : "border-rule bg-paper"
           }`}
         >
           <Text
             numberOfLines={1}
-            className={`text-[15px] font-black tracking-wide ${
-              active ? "text-text-inverse" : "text-text-primary"
+            className={`text-base font-semibold ${
+              active ? "text-ivory" : "text-ink"
             }`}
           >
             {state.match.teams[battingTeam].name}

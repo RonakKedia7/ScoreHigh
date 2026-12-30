@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Field from "@/components/ui/Field";
 import Screen from "@/components/ui/Screen";
@@ -10,9 +10,11 @@ import {
   useMatchSetup,
   type MatchSetupForm,
 } from "@/stores/useMatchSetup";
+import { usePreferences } from "@/stores/usePreferences";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 
 type ExtraCardProps = {
   title: string;
@@ -21,7 +23,7 @@ type ExtraCardProps = {
 };
 
 const ExtraCard = ({ title, value, onChange }: ExtraCardProps) => (
-  <Card title={title}>
+  <Section title={title}>
     <SwitchRow
       label="Enable"
       value={value.enabled}
@@ -33,9 +35,7 @@ const ExtraCard = ({ title, value, onChange }: ExtraCardProps) => (
       value={!value.countsAsBall}
       onChange={(reBall) => onChange({ ...value, countsAsBall: !reBall })}
     />
-    <Text className="mb-2 mt-2 text-base font-medium text-text-primary">
-      Runs
-    </Text>
+    <Text className="mb-2 mt-2 text-base font-normal text-ink">Runs</Text>
     <Field
       accessibilityLabel={`${title} runs`}
       value={value.runs}
@@ -44,12 +44,13 @@ const ExtraCard = ({ title, value, onChange }: ExtraCardProps) => (
       keyboardType="number-pad"
       maxLength={2}
     />
-  </Card>
+  </Section>
 );
 
 export default function AdvancedSettingsScreen() {
   const router = useRouter();
   const { form, update } = useMatchSetup();
+  const { vibration, setVibration } = usePreferences();
   const [error, setError] = useState<string | null>(null);
 
   const change = (changes: Partial<MatchSetupForm>) => {
@@ -78,7 +79,7 @@ export default function AdvancedSettingsScreen() {
         </>
       }
     >
-      <Card title="Players Per Team">
+      <Section title="Players Per Team">
         <Field
           accessibilityLabel="Players per team"
           value={form.players}
@@ -87,9 +88,9 @@ export default function AdvancedSettingsScreen() {
           keyboardType="number-pad"
           maxLength={2}
         />
-      </Card>
+      </Section>
 
-      <Card title="Match Rules">
+      <Section title="Match Rules">
         <View className="gap-2">
           <SwitchRow
             label="Free hit"
@@ -104,7 +105,7 @@ export default function AdvancedSettingsScreen() {
             onChange={(lastManStands) => change({ lastManStands })}
           />
         </View>
-        <Text className="mb-2 mt-4 text-base font-medium text-text-primary">
+        <Text className="mb-2 mt-4 text-base font-normal text-ink">
           Maximum overs per bowler
         </Text>
         <Field
@@ -115,7 +116,7 @@ export default function AdvancedSettingsScreen() {
           keyboardType="number-pad"
           maxLength={2}
         />
-      </Card>
+      </Section>
 
       <ExtraCard
         title="No Ball"
@@ -127,6 +128,15 @@ export default function AdvancedSettingsScreen() {
         value={form.wide}
         onChange={(wide) => change({ wide })}
       />
+
+      <Section title="This Phone">
+        <SwitchRow
+          label="Vibrate on scoring keys"
+          hint="Saved for every match"
+          value={vibration}
+          onChange={setVibration}
+        />
+      </Section>
     </Screen>
   );
 }

@@ -1,5 +1,5 @@
 import BowlerPicker from "@/components/scoring/BowlerPicker";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import Choices from "@/components/ui/Choices";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Screen from "@/components/ui/Screen";
@@ -7,7 +7,7 @@ import { useOpenInnings } from "@/hooks/useOpenInnings";
 import { useScorer } from "@/hooks/useScorer";
 import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
-import { Text } from "react-native";
+import Text from "@/components/ui/Text";
 
 export default function ReplaceBowlerScreen() {
   const router = useRouter();
@@ -18,7 +18,7 @@ export default function ReplaceBowlerScreen() {
 
   return (
     <Screen title="Change Bowler">
-      <Card title="Why">
+      <Section title="Why">
         <Choices
           fill
           options={[
@@ -28,11 +28,11 @@ export default function ReplaceBowlerScreen() {
           value={reason}
           onChange={setReason}
         />
-        <Text className="mt-3 text-sm text-text-secondary">
+        <Text className="mt-3 text-sm text-muted">
           The new bowler finishes this over. If you picked the wrong bowler,
           undo instead.
         </Text>
-      </Card>
+      </Section>
       <ErrorBanner message={scorer.error} />
       <BowlerPicker
         state={open.state}

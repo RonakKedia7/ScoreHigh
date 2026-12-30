@@ -1,13 +1,19 @@
-import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import {
+  act,
+  fireEvent,
+  renderRouter,
+  screen,
+} from "expo-router/testing-library";
 import { mkdtempSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { Alert } from "react-native";
 
 import { resultText, type MatchRules } from "@/domain";
 import { makeMatch } from "@/domain/testing/builders";
 import type { openTestDatabase } from "@/storage/testing";
+import { useDialog } from "@/stores/useDialog";
 import { useMatchStore } from "@/stores/useMatchStore";
+import { usePreferences } from "@/stores/usePreferences";
 import { scorecardHtml } from "@/utils/scorecardHtml";
 
 // Scores matches by pressing the real buttons, saving to a real database file.
@@ -26,6 +32,22 @@ jest.mock("expo-sqlite", () => ({
   },
 }));
 
+const mockKeyValues = new Map<string, string>();
+jest.mock("expo-sqlite/kv-store", () => ({
+  __esModule: true,
+  default: {
+    getItemSync: (key: string) => mockKeyValues.get(key) ?? null,
+    setItemSync: (key: string, value: string) => mockKeyValues.set(key, value),
+  },
+}));
+const mockTap = jest.fn(async () => {});
+jest.mock("expo-haptics", () => ({
+  impactAsync: () => mockTap(),
+  performAndroidHapticsAsync: () => mockTap(),
+  ImpactFeedbackStyle: { Light: "light" },
+  AndroidHaptics: { Keyboard_Tap: "keyboard-tap" },
+}));
+
 const folder = mkdtempSync(join(tmpdir(), "scorehigh-"));
 mockPath = join(folder, "scorehigh.db");
 afterAll(() => {
@@ -33,21 +55,22 @@ afterAll(() => {
   rmSync(folder, { recursive: true });
 });
 
-beforeEach(() => {
-  // Say yes to every confirmation.
-  jest.spyOn(Alert, "alert").mockImplementation((_title, _message, buttons) => {
-    buttons?.at(-1)?.onPress?.();
-  });
-});
-afterEach(() => jest.restoreAllMocks());
-
 /** renderRouter freezes the clock, so move it on or presses are double taps. */
-const press = async (name: string | RegExp) => {
+const pressOnly = async (name: string | RegExp) => {
   jest.setSystemTime(Date.now() + 1000);
   await fireEvent.press(screen.getAllByRole("button", { name }).at(-1)!);
 };
+/** Presses a button, and says yes if it asks for confirmation. */
+const press = async (name: string | RegExp) => {
+  await pressOnly(name);
+  const action = useDialog.getState().dialog?.action;
+  if (action) await pressOnly(action.label);
+};
 const type = (placeholder: string, text: string) =>
-  fireEvent.changeText(screen.getAllByPlaceholderText(placeholder).at(-1)!, text);
+  fireEvent.changeText(
+    screen.getAllByPlaceholderText(placeholder).at(-1)!,
+    text,
+  );
 const see = (text: string | RegExp) =>
   expect(screen.getAllByText(text).length).toBeGreaterThan(0);
 const pressTimes = async (count: number, name: string) => {
@@ -67,7 +90,11 @@ const openers = async (striker: string, nonStriker: string, bowler: string) => {
 
 /** Opens the scoring screen on a new match with the openers in. */
 const startScoring = async (rules: Partial<MatchRules> = {}) => {
-  const { teams, toss, rules: all } = makeMatch({ oversPerInnings: 2, ...rules });
+  const {
+    teams,
+    toss,
+    rules: all,
+  } = makeMatch({ oversPerInnings: 2, ...rules });
   await act(async () => {
     useMatchStore.getState().startMatch({ teams, toss, rules: all });
   });
@@ -134,7 +161,7 @@ test("the extras buttons", async () => {
   await press("No ball");
   await press("No Ball 6");
   expect(innings().batters[0].sixes).toBe(1);
-  see("FREE HIT");
+  see("Free hit");
   await press("No ball");
   await press("Leg byes");
   await press("No Ball 2");
@@ -173,7 +200,11 @@ test("wickets of each kind, with the next batter and bowler", async () => {
   await press("Run out");
   await press("Noor");
   await press("1");
-  await fireEvent(screen.getByLabelText("Batters had crossed"), "valueChange", true);
+  await fireEvent(
+    screen.getByLabelText("Batters had crossed"),
+    "valueChange",
+    true,
+  );
   await type("New fielder name", "Fin");
   await press("Record Wicket");
   await type("New batter name", "Zed");
@@ -321,8 +352,14 @@ test("settings are checked and used", async () => {
 });
 
 test.each([
-  "/scoring", "/wicket", "/retire-batsman", "/match-options",
-  "/detailed-ball", "/replace-bowler", "/scorecard", "/no-such-page",
+  "/scoring",
+  "/wicket",
+  "/retire-batsman",
+  "/match-options",
+  "/detailed-ball",
+  "/replace-bowler",
+  "/scorecard",
+  "/no-such-page",
 ])("%s goes home when no match is open", async (initialUrl) => {
   await act(async () => useMatchStore.getState().closeMatch());
   await renderRouter("./src/app", { initialUrl });
@@ -364,4 +401,36 @@ test("screen readers get sentences, not bare numbers", async () => {
   screen.getByLabelText("4 for 0 after 0.1 overs");
   screen.getByLabelText("Sam, on strike, 4 runs from 1 ball");
   screen.getByLabelText("Bo, 0 wickets for 4 runs in 0.1 overs");
+});
+
+test("cancelling a confirmation changes nothing", async () => {
+  await startScoring();
+  await press("More options");
+  await pressOnly("Declare Innings");
+  see("Declare?");
+  await pressOnly("Cancel");
+  expect(screen.queryByText("Declare?")).toBeNull();
+  expect(current().events).toHaveLength(1);
+});
+
+test("scoring keys vibrate unless that is switched off, which is remembered", async () => {
+  await startScoring();
+  const pressIn = async () =>
+    fireEvent(screen.getByRole("button", { name: "1 run" }), "pressIn");
+  mockTap.mockClear();
+  await pressIn();
+  expect(mockTap).toHaveBeenCalledTimes(1);
+
+  await renderRouter("./src/app", { initialUrl: "/advanced-settings" });
+  await fireEvent(
+    screen.getByLabelText("Vibrate on scoring keys"),
+    "valueChange",
+    false,
+  );
+  expect(mockKeyValues.get("vibration")).toBe("off");
+
+  await renderRouter("./src/app", { initialUrl: "/scoring" });
+  await pressIn();
+  expect(mockTap).toHaveBeenCalledTimes(1);
+  usePreferences.getState().setVibration(true);
 });

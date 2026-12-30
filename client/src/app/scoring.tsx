@@ -52,7 +52,10 @@ export default function ScoringScreen() {
   const scoring = nextStep(state).type === "ball";
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    <SafeAreaView
+      edges={["left", "right", "bottom"]}
+      className="flex-1 bg-ivory"
+    >
       <Header />
       <KeyboardAvoidingView
         className="flex-1"

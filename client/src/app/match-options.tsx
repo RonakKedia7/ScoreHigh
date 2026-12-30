@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Field from "@/components/ui/Field";
 import Screen from "@/components/ui/Screen";
@@ -17,7 +17,8 @@ import { useMatchStore } from "@/stores/useMatchStore";
 import { confirm } from "@/utils/confirm";
 import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 
 const TEAMS: TeamId[] = ["teamA", "teamB"];
 
@@ -42,19 +43,17 @@ export default function MatchOptionsScreen() {
   return (
     <Screen
       title="More Options"
-      footer={
-        scorer.error ? <ErrorBanner message={scorer.error} /> : undefined
-      }
+      footer={scorer.error ? <ErrorBanner message={scorer.error} /> : undefined}
     >
       {betweenBalls && innings ? (
-        <Card title="This Ball">
+        <Section title="This Ball">
           <View className="gap-3">
             <Button
               label="Detailed Ball"
               variant="plain"
               onPress={() => router.push("/detailed-ball")}
             />
-            <Text className="text-xs text-text-secondary">
+            <Text className="text-xs text-muted">
               Overthrows, short runs, an all-run 4, or a ball to be bowled
               again.
             </Text>
@@ -82,11 +81,11 @@ export default function MatchOptionsScreen() {
               />
             ) : null}
           </View>
-        </Card>
+        </Section>
       ) : null}
 
       {!state.endedEarly ? (
-        <Card title="5 Penalty Runs">
+        <Section title="5 Penalty Runs">
           <View className="gap-3">
             {TEAMS.map((to) => (
               <Button
@@ -104,12 +103,12 @@ export default function MatchOptionsScreen() {
               />
             ))}
           </View>
-        </Card>
+        </Section>
       ) : null}
 
       {canReduceOvers(state) ? (
-        <Card title="Fewer Overs">
-          <Text className="mb-3 text-sm text-text-secondary">
+        <Section title="Fewer Overs">
+          <Text className="mb-3 text-sm text-muted">
             Rain or a late start. Both teams get the new number, down from{" "}
             {state.oversPerInnings}.
           </Text>
@@ -133,11 +132,11 @@ export default function MatchOptionsScreen() {
               }
             />
           </View>
-        </Card>
+        </Section>
       ) : null}
 
       {canDeclare(state) && innings ? (
-        <Card title="Declaration">
+        <Section title="Declaration">
           <Button
             label="Declare Innings"
             variant="plain"
@@ -151,11 +150,11 @@ export default function MatchOptionsScreen() {
               )
             }
           />
-        </Card>
+        </Section>
       ) : null}
 
       {step !== "finished" ? (
-        <Card title="End Match Early">
+        <Section title="End Match Early">
           <View className="gap-3">
             <Field
               value={note}
@@ -221,7 +220,7 @@ export default function MatchOptionsScreen() {
               />
             ))}
           </View>
-        </Card>
+        </Section>
       ) : null}
     </Screen>
   );

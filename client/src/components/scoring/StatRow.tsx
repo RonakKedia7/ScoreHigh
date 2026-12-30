@@ -1,5 +1,6 @@
 import { count } from "@/domain";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 
 /** Large text settings still apply, up to what fits the columns. */
 export const MAX_FONT_SCALE = 1.3;
@@ -7,16 +8,14 @@ export const MAX_FONT_SCALE = 1.3;
 type StatHeaderProps = { title: string; columns: string[] };
 
 export const StatHeader = ({ title, columns }: StatHeaderProps) => (
-  <View className="flex-row items-center justify-between border-b border-border-light bg-surfaceSecondary px-5 py-3">
-    <Text className="text-[11px] font-black uppercase tracking-[1px] text-text-secondary">
-      {title}
-    </Text>
+  <View className="flex-row items-center justify-between border-b border-rule bg-cream px-5 py-3">
+    <Text className="text-xs font-semibold text-muted">{title}</Text>
     <View className="shrink-0 flex-row">
       {columns.map((column, index) => (
         <Text
           key={column}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
-          className={`text-center text-[11px] font-black text-text-tertiary ${
+          className={`text-center text-xs text-muted ${
             index === columns.length - 1 ? "w-12" : "w-8"
           }`}
         >
@@ -37,7 +36,7 @@ export const StatValues = ({ values }: { values: (string | number)[] }) => (
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         className={`text-center text-sm ${
           index === values.length - 1 ? "w-12" : "w-8"
-        } ${index === 0 ? "font-black text-text-primary" : "text-text-secondary"}`}
+        } ${index === 0 ? "font-semibold text-ink" : "text-muted"}`}
       >
         {value}
       </Text>

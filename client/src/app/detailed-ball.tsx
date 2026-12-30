@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import Choices from "@/components/ui/Choices";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Screen from "@/components/ui/Screen";
@@ -9,7 +9,8 @@ import { useScorer } from "@/hooks/useScorer";
 import { makeDelivery, type BallKind, type RunsFrom } from "@/utils/deliveries";
 import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 
 const numbers = (count: number) =>
   Array.from({ length: count }, (_, value) => ({
@@ -58,7 +59,7 @@ export default function DetailedBallScreen() {
         </>
       }
     >
-      <Card title="Ball">
+      <Section title="Ball">
         <Choices
           fill
           options={[
@@ -69,9 +70,9 @@ export default function DetailedBallScreen() {
           value={kind}
           onChange={setKind}
         />
-      </Card>
+      </Section>
       {kind !== "wide" ? (
-        <Card title="Runs From">
+        <Section title="Runs From">
           <Choices
             options={[
               { value: "bat", label: "Bat" },
@@ -81,13 +82,13 @@ export default function DetailedBallScreen() {
             value={runsFrom}
             onChange={setRunsFrom}
           />
-        </Card>
+        </Section>
       ) : null}
-      <Card title="Runs The Batters Ran">
+      <Section title="Runs The Batters Ran">
         <Choices options={numbers(7)} value={ran} onChange={setRan} />
         {ran > 0 ? (
           <View className="mt-4">
-            <Text className="mb-3 text-sm text-text-secondary">
+            <Text className="mb-3 text-sm text-muted">
               How many were called short?
             </Text>
             <Choices
@@ -97,8 +98,8 @@ export default function DetailedBallScreen() {
             />
           </View>
         ) : null}
-      </Card>
-      <Card title="Boundary">
+      </Section>
+      <Section title="Boundary">
         <Choices
           fill
           options={[
@@ -109,16 +110,16 @@ export default function DetailedBallScreen() {
           value={runs.boundary}
           onChange={setBoundary}
         />
-      </Card>
+      </Section>
       {kind === "fair" ? (
-        <Card>
+        <Section>
           <SwitchRow
             label="Must be bowled again"
             hint="The umpire ruled that this ball doesn't count in the over"
             value={mustRebowl}
             onChange={setMustRebowl}
           />
-        </Card>
+        </Section>
       ) : null}
     </Screen>
   );

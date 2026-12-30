@@ -1,8 +1,11 @@
+import Button from "@/components/ui/Button";
 import Choices from "@/components/ui/Choices";
 import type { Delivery } from "@/domain";
 import { makeDelivery, usualRuns, type RunsFrom } from "@/utils/deliveries";
 import { useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import Key from "@/components/ui/Key";
+import Sheet from "@/components/ui/Sheet";
+import { View } from "react-native";
 
 export type ExtraKind = "wide" | "noBall" | "bye" | "legBye";
 
@@ -41,76 +44,49 @@ const ExtrasSheet = ({ kind, penalty, onPick, onClose }: ExtrasSheetProps) => {
   };
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable
-        accessibilityLabel="Close"
-        className="flex-1 items-center justify-center bg-background/70 px-6"
+    <Sheet
+      title={TITLES[kind]}
+      hint={
+        isBye
+          ? "How many runs?"
+          : `Runs on top of the ${penalty} for the ${TITLES[kind].toLowerCase()}`
+      }
+      onClose={onClose}
+    >
+      {kind === "noBall" ? (
+        <View className="mb-4">
+          <Choices
+            fill
+            options={[
+              { value: "bat", label: "Bat" },
+              { value: "bye", label: "Byes" },
+              { value: "legBye", label: "Leg byes" },
+            ]}
+            value={noBallRuns}
+            onChange={setNoBallRuns}
+          />
+        </View>
+      ) : null}
+
+      <View className="flex-row flex-wrap gap-2">
+        {options.map((runs) => (
+          <Key
+            key={runs}
+            label={String(runs)}
+            name={`${TITLES[kind]} ${runs}`}
+            onPress={() => pick(runs)}
+            className="h-16 min-w-[22%] flex-1"
+          />
+        ))}
+      </View>
+
+      <Button
+        label="Cancel"
+        variant="plain"
+        className="mt-5"
         onPress={onClose}
-      >
-        <Pressable
-          accessible={false}
-          accessibilityViewIsModal
-          onPress={() => {}}
-          className="w-full max-w-[360px] rounded-3xl border border-border-light bg-surface p-6 shadow-card-lg"
-        >
-          <View className="mb-5 items-center">
-            <Text className="text-2xl font-extrabold tracking-tight text-text-primary">
-              {TITLES[kind]}
-            </Text>
-            <Text className="mt-1 text-center text-sm text-text-secondary">
-              {isBye
-                ? "How many runs?"
-                : `Runs on top of the ${penalty} for the ${TITLES[kind].toLowerCase()}`}
-            </Text>
-          </View>
-
-          {kind === "noBall" ? (
-            <View className="mb-5 items-center">
-              <Choices
-                options={[
-                  { value: "bat", label: "Bat" },
-                  { value: "bye", label: "Byes" },
-                  { value: "legBye", label: "Leg byes" },
-                ]}
-                value={noBallRuns}
-                onChange={setNoBallRuns}
-              />
-            </View>
-          ) : null}
-
-          <View className="flex-row flex-wrap justify-center gap-3">
-            {options.map((runs) => (
-              <Pressable
-                key={runs}
-                accessibilityRole="button"
-                accessibilityLabel={`${TITLES[kind]} ${runs}`}
-                onPress={() => pick(runs)}
-                className="size-16 items-center justify-center rounded-2xl bg-primary shadow-card"
-                style={({ pressed }) => ({
-                  opacity: pressed ? 0.8 : 1,
-                  transform: [{ scale: pressed ? 0.96 : 1 }],
-                })}
-              >
-                <Text className="text-xl font-black text-text-inverse">
-                  {runs}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={onClose}
-            className="mt-6 items-center rounded-2xl border border-border-light bg-surfaceSecondary py-4"
-            style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
-          >
-            <Text className="text-base font-bold text-text-primary">
-              Cancel
-            </Text>
-          </Pressable>
-        </Pressable>
-      </Pressable>
-    </Modal>
+      />
+    </Sheet>
   );
 };
 

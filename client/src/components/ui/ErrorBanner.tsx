@@ -1,15 +1,16 @@
-import { Text, View } from "react-native";
+import { Colors } from "@/constants/colors";
+import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
+import Text from "./Text";
 
 const ErrorBanner = ({ message }: { message: string | null }) =>
   message ? (
     <View
       accessibilityRole="alert"
-      className="mb-4 flex-row items-center gap-3 rounded-2xl border border-danger/20 bg-danger/10 px-4 py-3"
+      className="mb-3 flex-row items-center gap-3 rounded-control border border-ball bg-paper px-4 py-3"
     >
-      <Text className="text-lg font-black text-danger">!</Text>
-      <Text className="flex-1 text-sm font-semibold text-text-primary">
-        {message}
-      </Text>
+      <Ionicons name="alert-circle" size={22} color={Colors.ball} />
+      <Text className="flex-1 text-sm font-semibold text-ink">{message}</Text>
     </View>
   ) : null;
 

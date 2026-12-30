@@ -1,15 +1,26 @@
 import { Colors } from "@/constants/colors";
+import { SANS } from "@/constants/fonts";
+import { useState } from "react";
 import { TextInput, type TextInputProps } from "react-native";
 
-const Field = (props: TextInputProps) => (
-  <TextInput
-    placeholderTextColor={Colors.placeholder}
-    cursorColor={Colors.primary.DEFAULT}
-    selectionColor={Colors.primary.DEFAULT}
-    className="rounded-2xl border border-border-light bg-background px-4 py-3 text-base text-text-primary"
-    style={{ fontSize: 16 }}
-    {...props}
-  />
-);
+type FieldProps = Omit<TextInputProps, "onFocus" | "onBlur" | "style">;
+
+const Field = (props: FieldProps) => {
+  const [focused, setFocused] = useState(false);
+  return (
+    <TextInput
+      placeholderTextColor={Colors.muted}
+      cursorColor={Colors.forest}
+      selectionColor={Colors.brass}
+      className={`min-h-[52px] rounded-control border bg-paper px-4 py-3 text-ink ${
+        focused ? "border-forest" : "border-ruleDark"
+      }`}
+      style={{ fontFamily: SANS, fontSize: 16 }}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      {...props}
+    />
+  );
+};
 
 export default Field;

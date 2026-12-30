@@ -1,6 +1,7 @@
-import BallCircle from "@/components/scoring/BallCircle";
+import BallMarker from "@/components/ui/BallMarker";
 import type { Innings } from "@/domain";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 import CardFrame from "./CardFrame";
 
 const BallTimeline = ({ innings }: { innings: Innings }) => {
@@ -11,18 +12,18 @@ const BallTimeline = ({ innings }: { innings: Innings }) => {
     <CardFrame title="Ball Timeline">
       <View className="p-4">
         {latestFirst.map(({ over, number }) => (
-          <View key={number} className="mb-4 border-b border-border-light/40 pb-4">
+          <View key={number} className="mb-4 border-b border-rule/40 pb-4">
             <View className="mb-3 flex-row items-center justify-between">
-              <Text className="text-sm font-black text-text-primary">
+              <Text className="text-sm font-semibold text-ink">
                 Over {number}
               </Text>
-              <Text className="text-xs text-text-tertiary">
+              <Text className="text-xs text-muted">
                 {over.deliveries.reduce((sum, { runs }) => sum + runs, 0)} runs
               </Text>
             </View>
             <View className="flex-row flex-wrap gap-2">
               {over.deliveries.map((ball, index) => (
-                <BallCircle key={index} ball={ball} />
+                <BallMarker key={index} ball={ball} />
               ))}
             </View>
           </View>

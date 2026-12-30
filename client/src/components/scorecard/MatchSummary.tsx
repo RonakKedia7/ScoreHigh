@@ -1,5 +1,6 @@
 import { resultText, tossText, type MatchState } from "@/domain";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 import CardFrame from "./CardFrame";
 
 const MatchSummary = ({ state }: { state: MatchState }) => {
@@ -8,20 +9,20 @@ const MatchSummary = ({ state }: { state: MatchState }) => {
   return (
     <CardFrame>
       <View className="p-5">
-        <Text className="text-3xl font-black text-text-primary">
+        <Text serif className="text-2xl text-ink">
           {teamA.name}{" "}
-          <Text className="text-2xl font-bold text-text-secondary">vs</Text>{" "}
+          <Text serif className="text-xl text-muted">
+            vs
+          </Text>{" "}
           {teamB.name}
         </Text>
-        <View className="mt-4 border-t border-border-light pt-3">
+        <View className="mt-4 border-t border-rule pt-3">
           {result ? (
-            <Text className="mb-1 text-base font-bold text-primary-500">
+            <Text className="mb-1 text-base font-bold text-forest">
               {result}
             </Text>
           ) : null}
-          <Text className="text-sm text-text-secondary">
-            {tossText(state.match)}
-          </Text>
+          <Text className="text-sm text-muted">{tossText(state.match)}</Text>
         </View>
       </View>
     </CardFrame>

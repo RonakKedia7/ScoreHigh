@@ -1,12 +1,10 @@
-import { Pressable, Text } from "react-native";
+import { Pressable } from "react-native";
+import Text from "./Text";
 
 const STYLES = {
-  primary: { box: "bg-primary", text: "text-text-inverse" },
-  danger: { box: "bg-danger", text: "text-text-inverse" },
-  plain: {
-    box: "border border-border-light bg-surface",
-    text: "text-text-primary",
-  },
+  primary: { box: "border-pavilion bg-forest", text: "text-ivory" },
+  danger: { box: "border-ballDark bg-ball", text: "text-ivory" },
+  plain: { box: "border-ruleDark bg-paper", text: "text-forest" },
 };
 
 type ButtonProps = {
@@ -26,10 +24,11 @@ const Button = ({
   <Pressable
     accessibilityRole="button"
     onPress={onPress}
-    className={`items-center justify-center rounded-2xl px-3 py-4 ${STYLES[variant].box} ${className}`}
-    style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+    className={`active:opacity-80 min-h-[52px] items-center justify-center rounded-control border px-3 py-3 ${STYLES[variant].box} ${className}`}
   >
-    <Text className={`text-center text-base font-black ${STYLES[variant].text}`}>
+    <Text
+      className={`text-center text-base font-semibold ${STYLES[variant].text}`}
+    >
       {label}
     </Text>
   </Pressable>

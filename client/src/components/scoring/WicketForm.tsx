@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import Choices from "@/components/ui/Choices";
 import PlayerField from "@/components/ui/PlayerField";
 import SwitchRow from "@/components/ui/SwitchRow";
@@ -18,7 +18,8 @@ import { makeDelivery, type BallKind, type RunsFrom } from "@/utils/deliveries";
 import { newId } from "@/utils/newId";
 import { NO_CHOICE, resolvePlayer, type PlayerChoice } from "@/utils/players";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 
 const LABELS: Record<WicketChoice, string> = {
   bowled: "Bowled",
@@ -56,7 +57,7 @@ const FielderCard = ({
   value,
   onChange,
 }: FielderCardProps) => (
-  <Card title={title}>
+  <Section title={title}>
     <PlayerField
       players={value.substitute ? [] : team}
       value={value}
@@ -71,7 +72,7 @@ const FielderCard = ({
         onChange={(substitute) => onChange({ ...NO_FIELDER, substitute })}
       />
     </View>
-  </Card>
+  </Section>
 );
 
 type WicketFormProps = {
@@ -167,21 +168,21 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
   return (
     <View>
       {innings.freeHit ? (
-        <Text className="mb-4 text-sm font-bold text-warning">
+        <Text className="mb-4 text-sm font-bold text-brassDark">
           Free hit: only the ways of being out off a no-ball count.
         </Text>
       ) : null}
 
-      <Card title="How Out">
+      <Section title="How Out">
         <Choices
           options={wickets.map((value) => ({ value, label: LABELS[value] }))}
           value={how}
           onChange={setHow}
         />
-      </Card>
+      </Section>
 
       {wide.enabled || noBall.enabled ? (
-        <Card title="Ball">
+        <Section title="Ball">
           <Choices
             fill
             options={KINDS.filter(
@@ -192,12 +193,12 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
             value={kind}
             onChange={changeKind}
           />
-        </Card>
+        </Section>
       ) : null}
 
       {running ? (
         <>
-          <Card title="Who Is Out">
+          <Section title="Who Is Out">
             <Choices
               options={[
                 { value: "striker", label: `${striker} (striker)` },
@@ -208,8 +209,8 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
               value={out}
               onChange={setOut}
             />
-          </Card>
-          <Card title="Completed Runs">
+          </Section>
+          <Section title="Completed Runs">
             <Choices
               options={[0, 1, 2, 3].map((value) => ({
                 value,
@@ -239,7 +240,7 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
                 onChange={setCrossed}
               />
             </View>
-          </Card>
+          </Section>
         </>
       ) : null}
 
@@ -270,8 +271,8 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
       ) : null}
 
       {how === "obstructedCatch" ? (
-        <Card title="Who Faces Next">
-          <Text className="mb-3 text-sm text-text-secondary">
+        <Section title="Who Faces Next">
+          <Text className="mb-3 text-sm text-muted">
             The fielding captain chooses.
           </Text>
           <Choices
@@ -282,7 +283,7 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
             value={newBatterFaces}
             onChange={setNewBatterFaces}
           />
-        </Card>
+        </Section>
       ) : null}
 
       <Button label="Record Wicket" variant="danger" onPress={handleSubmit} />

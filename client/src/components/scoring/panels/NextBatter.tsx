@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import PlayerField from "@/components/ui/PlayerField";
 import {
   canSendBatter,
@@ -11,7 +11,8 @@ import type { Scorer } from "@/hooks/useScorer";
 import { confirm } from "@/utils/confirm";
 import { NO_CHOICE, resolvePlayer } from "@/utils/players";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 
 type NextBatterProps = { state: MatchState; innings: Innings; scorer: Scorer };
 
@@ -64,7 +65,7 @@ const NextBatter = ({ state, innings, scorer }: NextBatterProps) => {
     <View className="px-4 pt-4">
       {someoneLeft ? (
         <>
-          <Card title="Next Batter">
+          <Section title="Next Batter">
             <PlayerField
               players={available}
               canAddNew={team.length < playersPerSide}
@@ -74,12 +75,12 @@ const NextBatter = ({ state, innings, scorer }: NextBatterProps) => {
               noteFor={noteFor}
             />
             {available.some((player) => noteFor(player) === "retired out") ? (
-              <Text className="mt-3 text-xs text-text-secondary">
+              <Text className="mt-3 text-xs text-muted">
                 A batter who retired out can return only if the other captain
                 agrees.
               </Text>
             ) : null}
-          </Card>
+          </Section>
           <Button
             label="Send In"
             onPress={() =>

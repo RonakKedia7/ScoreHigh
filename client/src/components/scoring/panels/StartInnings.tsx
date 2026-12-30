@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import PlayerField from "@/components/ui/PlayerField";
 import {
   whyCannotBat,
@@ -10,7 +10,8 @@ import {
 import type { Scorer } from "@/hooks/useScorer";
 import { NO_CHOICE, resolvePlayer } from "@/utils/players";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 
 type StartInningsProps = {
   state: MatchState;
@@ -36,7 +37,8 @@ const StartInnings = ({ state, step, scorer }: StartInningsProps) => {
   );
 
   const first = state.innings.find((innings) => innings.round === round);
-  const heading = round > 0 ? "Super Over" : first ? "Innings Break" : "Openers";
+  const heading =
+    round > 0 ? "Super Over" : first ? "Innings Break" : "Openers";
 
   const handleStart = () => {
     const first = resolvePlayer(batting, striker);
@@ -53,10 +55,10 @@ const StartInnings = ({ state, step, scorer }: StartInningsProps) => {
   return (
     <View className="px-4 pt-4">
       <View className="mb-4">
-        <Text className="text-2xl font-extrabold text-text-primary">
+        <Text serif className="text-xl text-ink">
           {heading}
         </Text>
-        <Text className="mt-1 text-base text-text-secondary">
+        <Text className="mt-1 text-base text-muted">
           {first
             ? `${teams[battingTeam].name} need ${first.runs + 1} to win from ${
                 round > 0 ? 1 : state.oversPerInnings
@@ -64,7 +66,7 @@ const StartInnings = ({ state, step, scorer }: StartInningsProps) => {
             : `${teams[battingTeam].name} to bat`}
         </Text>
       </View>
-      <Card title="Striker">
+      <Section title="Striker">
         <PlayerField
           players={batters.filter(({ id }) => id !== nonStriker.id)}
           canAddNew={batting.length < rules.playersPerSide}
@@ -72,8 +74,8 @@ const StartInnings = ({ state, step, scorer }: StartInningsProps) => {
           onChange={setStriker}
           placeholder="Striker name"
         />
-      </Card>
-      <Card title="Non-striker">
+      </Section>
+      <Section title="Non-striker">
         <PlayerField
           players={batters.filter(({ id }) => id !== striker.id)}
           canAddNew={batting.length < rules.playersPerSide}
@@ -81,8 +83,8 @@ const StartInnings = ({ state, step, scorer }: StartInningsProps) => {
           onChange={setNonStriker}
           placeholder="Non-striker name"
         />
-      </Card>
-      <Card title="Opening bowler">
+      </Section>
+      <Section title="Opening bowler">
         <PlayerField
           players={bowlers}
           canAddNew={bowling.length < rules.playersPerSide}
@@ -90,7 +92,7 @@ const StartInnings = ({ state, step, scorer }: StartInningsProps) => {
           onChange={setBowler}
           placeholder="Bowler name"
         />
-      </Card>
+      </Section>
       <Button label="Start Innings" onPress={handleStart} />
     </View>
   );

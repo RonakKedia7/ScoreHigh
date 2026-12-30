@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import Choices from "@/components/ui/Choices";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Screen from "@/components/ui/Screen";
@@ -8,7 +8,7 @@ import { batterName, useOpenInnings } from "@/hooks/useOpenInnings";
 import { useScorer } from "@/hooks/useScorer";
 import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
-import { Text } from "react-native";
+import Text from "@/components/ui/Text";
 
 export default function RetireBatterScreen() {
   const router = useRouter();
@@ -33,7 +33,7 @@ export default function RetireBatterScreen() {
 
   return (
     <Screen title="Retire">
-      <Card title="Who Is Retiring">
+      <Section title="Who Is Retiring">
         <Choices
           options={atCrease.map(({ value, id }) => ({
             value,
@@ -42,8 +42,8 @@ export default function RetireBatterScreen() {
           value={chosen}
           onChange={setBatter}
         />
-      </Card>
-      <Card title="Reason">
+      </Section>
+      <Section title="Reason">
         <Choices
           fill
           options={[
@@ -53,12 +53,12 @@ export default function RetireBatterScreen() {
           value={reason}
           onChange={setReason}
         />
-        <Text className="mt-3 text-sm text-text-secondary">
+        <Text className="mt-3 text-sm text-muted">
           {reason === "hurt"
             ? "Not out. They can bat again later."
             : "Retired out. This counts as a wicket."}
         </Text>
-      </Card>
+      </Section>
       <ErrorBanner message={scorer.error} />
       <Button label="Retire Batter" onPress={handleRetire} />
     </Screen>

@@ -6,7 +6,8 @@ import {
   StatValues,
 } from "@/components/scoring/StatRow";
 import type { InningsScorecard } from "@/domain";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 import CardFrame from "./CardFrame";
 
 const BattingCard = ({ card }: { card: InningsScorecard }) => (
@@ -19,24 +20,22 @@ const BattingCard = ({ card }: { card: InningsScorecard }) => (
           key={batter.player.id}
           accessible
           accessibilityLabel={batterLabel(batter, batter.statusText)}
-          className={`flex-row items-center border-b border-border-light px-5 py-4 ${
-            isOut ? "bg-surfaceSecondary/40" : ""
+          className={`flex-row items-center border-b border-rule px-5 py-4 ${
+            isOut ? "bg-cream/40" : ""
           }`}
         >
           <View className="flex-1 pr-3">
             <Text
               numberOfLines={1}
-              className={`text-[15px] font-bold ${
-                isOut ? "text-text-secondary" : "text-text-primary"
+              className={`text-base font-bold ${
+                isOut ? "text-muted" : "text-ink"
               }`}
             >
               {batter.player.name}
             </Text>
             <Text
               numberOfLines={2}
-              className={`mt-1 text-xs ${
-                isOut ? "text-text-tertiary" : "text-primary"
-              }`}
+              className={`mt-1 text-xs ${isOut ? "text-muted" : "text-forest"}`}
             >
               {batter.statusText}
             </Text>
@@ -54,7 +53,7 @@ const BattingCard = ({ card }: { card: InningsScorecard }) => (
       );
     })}
     {card.didNotBat.length > 0 ? (
-      <Text className="px-5 py-3 text-xs text-text-tertiary">
+      <Text className="px-5 py-3 text-xs text-muted">
         Did not bat: {card.didNotBat.map(({ name }) => name).join(", ")}
       </Text>
     ) : null}

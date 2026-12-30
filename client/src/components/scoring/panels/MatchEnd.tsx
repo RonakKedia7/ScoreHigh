@@ -1,17 +1,18 @@
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import { matchResult, resultText, type MatchState } from "@/domain";
 import type { Scorer } from "@/hooks/useScorer";
 import { useRouter } from "expo-router";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 
 export const TieDecision = ({ scorer }: { scorer: Scorer }) => (
   <View className="px-4 pt-4">
-    <Card title="Scores Level">
-      <Text className="text-base text-text-secondary">
+    <Section title="Scores Level">
+      <Text className="text-base text-muted">
         Play a Super Over, or leave the match as a tie?
       </Text>
-    </Card>
+    </Section>
     <View className="gap-3">
       <Button
         label="Super Over"
@@ -36,19 +37,15 @@ export const MatchResult = ({ state }: { state: MatchState }) => {
   const note = result?.type === "noResult" ? result.note : "";
   return (
     <View className="px-4 pt-4">
-      <Card>
-        <Text className="text-center text-[11px] font-bold tracking-[2px] text-text-tertiary">
-          RESULT
-        </Text>
-        <Text className="mt-2 text-center text-2xl font-black text-primary">
+      <Section>
+        <Text className="text-center text-xs font-bold text-muted">Result</Text>
+        <Text serif className="mt-2 text-center text-xl text-forest">
           {resultText(state)}
         </Text>
         {note ? (
-          <Text className="mt-2 text-center text-sm text-text-secondary">
-            {note}
-          </Text>
+          <Text className="mt-2 text-center text-sm text-muted">{note}</Text>
         ) : null}
-      </Card>
+      </Section>
       <View className="gap-3">
         <Button
           label="View Scorecard"

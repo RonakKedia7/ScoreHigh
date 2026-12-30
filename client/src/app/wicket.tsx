@@ -12,9 +12,10 @@ export default function WicketScreen() {
   if (!open) return <Redirect href="/" />;
 
   return (
-    <Screen title="Wicket" footer={
-      scorer.error ? <ErrorBanner message={scorer.error} /> : undefined
-    }>
+    <Screen
+      title="Wicket"
+      footer={scorer.error ? <ErrorBanner message={scorer.error} /> : undefined}
+    >
       <WicketForm
         state={open.state}
         innings={open.innings}

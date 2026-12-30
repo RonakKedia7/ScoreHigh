@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import Choices from "@/components/ui/Choices";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Field from "@/components/ui/Field";
@@ -39,18 +39,25 @@ export default function NewMatchScreen() {
     <Screen
       title="Create Match"
       footer={
-        <View className="flex-row gap-3">
-          <Button
-            label="Settings"
-            variant="plain"
-            className="flex-1"
-            onPress={() => router.push("/advanced-settings")}
-          />
-          <Button label="Start Match" className="flex-1" onPress={handleStart} />
-        </View>
+        <>
+          <ErrorBanner message={error} />
+          <View className="flex-row gap-3">
+            <Button
+              label="Settings"
+              variant="plain"
+              className="flex-1"
+              onPress={() => router.push("/advanced-settings")}
+            />
+            <Button
+              label="Start Match"
+              className="flex-1"
+              onPress={handleStart}
+            />
+          </View>
+        </>
       }
     >
-      <Card title="Teams">
+      <Section title="Teams">
         <View className="gap-3">
           <Field
             value={form.teamA}
@@ -65,9 +72,9 @@ export default function NewMatchScreen() {
             maxLength={30}
           />
         </View>
-      </Card>
+      </Section>
 
-      <Card title="Toss Winner">
+      <Section title="Toss Winner">
         <Choices
           fill
           options={[
@@ -77,9 +84,9 @@ export default function NewMatchScreen() {
           value={form.tossWonBy}
           onChange={(tossWonBy) => change({ tossWonBy })}
         />
-      </Card>
+      </Section>
 
-      <Card title="Decision">
+      <Section title="Decision">
         <Choices
           fill
           options={[
@@ -89,9 +96,9 @@ export default function NewMatchScreen() {
           value={form.decision}
           onChange={(decision) => change({ decision })}
         />
-      </Card>
+      </Section>
 
-      <Card title="Total Overs">
+      <Section title="Total Overs">
         <Field
           value={form.overs}
           onChangeText={(overs) => change({ overs })}
@@ -100,9 +107,7 @@ export default function NewMatchScreen() {
           returnKeyType="done"
           maxLength={2}
         />
-      </Card>
-
-      <ErrorBanner message={error} />
+      </Section>
     </Screen>
   );
 }

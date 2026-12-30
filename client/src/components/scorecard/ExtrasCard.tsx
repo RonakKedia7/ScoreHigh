@@ -1,5 +1,6 @@
 import type { InningsScorecard } from "@/domain";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 import CardFrame from "./CardFrame";
 
 const ExtrasCard = ({ extras }: { extras: InningsScorecard["extras"] }) => {
@@ -15,8 +16,8 @@ const ExtrasCard = ({ extras }: { extras: InningsScorecard["extras"] }) => {
       <View className="px-5 py-3">
         {rows.map(([label, runs]) => (
           <View key={label} className="flex-row justify-between py-2">
-            <Text className="text-sm text-text-secondary">{label}</Text>
-            <Text className="font-black text-text-primary">{runs}</Text>
+            <Text className="text-sm text-muted">{label}</Text>
+            <Text className="font-semibold text-ink">{runs}</Text>
           </View>
         ))}
       </View>

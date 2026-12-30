@@ -1,5 +1,6 @@
 import { formatOvers, runRate, strikeRate, type Innings } from "@/domain";
-import { Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { View } from "react-native";
 import {
   batterLabel,
   BATTING_COLUMNS,
@@ -20,7 +21,7 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
   const bowler = bowlers.find(({ player }) => player.id === bowlerId)!;
 
   return (
-    <View className="mx-4 mt-4 overflow-hidden rounded-card border border-border-light bg-surface shadow-card-md">
+    <View className="mx-4 mt-4 overflow-hidden rounded-card border border-rule bg-paper">
       <StatHeader title="Batters" columns={BATTING_COLUMNS} />
       {atCrease.map((batter) => {
         const { player, runs, balls, fours, sixes } = batter;
@@ -33,15 +34,15 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
               batter,
               onStrike ? "on strike" : "not on strike",
             )}
-            className="min-h-[52px] flex-row items-center border-b border-border-light px-5"
+            className="min-h-[52px] flex-row items-center border-b border-rule px-5"
           >
-            <Text className="mr-2 w-4 shrink-0 text-base font-black text-text-secondary">
+            <Text className="mr-2 w-4 shrink-0 text-base font-semibold text-muted">
               {onStrike ? "*" : ""}
             </Text>
             <Text
               numberOfLines={1}
               className={`min-w-0 flex-1 pr-2 text-sm font-bold ${
-                onStrike ? "text-text-primary" : "text-text-secondary"
+                onStrike ? "text-ink" : "text-muted"
               }`}
             >
               {player.name}
@@ -67,7 +68,7 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
       >
         <Text
           numberOfLines={1}
-          className="min-w-0 flex-1 pr-2 text-sm font-bold text-text-primary"
+          className="min-w-0 flex-1 pr-2 text-sm font-bold text-ink"
         >
           {bowler.player.name}
         </Text>

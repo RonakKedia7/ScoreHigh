@@ -15,6 +15,7 @@ A cricket scoring app for Android and iOS, built with Expo and React Native. It 
 | --- | --- |
 | [`client/`](client/) | The app. Its [README](client/README.md) covers setup, checks and code layout |
 | [`docs/scoring-rules.md`](docs/scoring-rules.md) | How every ball is scored, with sources and worked examples |
+| [`docs/design-system.md`](docs/design-system.md) | Colours, type, shared components and the rules for using them |
 | [`docs/release.md`](docs/release.md) | How to test and publish a release |
 
 ## How it works

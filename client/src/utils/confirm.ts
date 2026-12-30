@@ -1,4 +1,4 @@
-import { Alert } from "react-native";
+import { useDialog } from "@/stores/useDialog";
 
 /** Asks before something that is easy to press by mistake. */
 export const confirm = (
@@ -7,7 +7,6 @@ export const confirm = (
   action: string,
   onConfirm: () => void,
 ) =>
-  Alert.alert(title, message, [
-    { text: "Cancel", style: "cancel" },
-    { text: action, style: "destructive", onPress: onConfirm },
-  ]);
+  useDialog
+    .getState()
+    .show({ title, message, action: { label: action, onPress: onConfirm } });

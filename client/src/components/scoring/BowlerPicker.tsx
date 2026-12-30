@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import Section from "@/components/ui/Section";
 import Field from "@/components/ui/Field";
 import {
   formatOvers,
@@ -10,7 +10,8 @@ import {
 } from "@/domain";
 import { NO_CHOICE, resolvePlayer } from "@/utils/players";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import Text from "@/components/ui/Text";
+import { Pressable, View } from "react-native";
 
 type BowlerPickerProps = {
   state: MatchState;
@@ -52,22 +53,21 @@ const BowlerPicker = ({
           accessibilityRole="button"
           accessibilityLabel={`Bowl ${player.name}`}
           onPress={() => onPick(player)}
-          className="mb-3 flex-row items-center justify-between rounded-2xl border border-border-light bg-surface px-4 py-4"
-          style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+          className="active:opacity-85 mb-3 flex-row items-center justify-between rounded-control border border-rule bg-paper px-4 py-4"
         >
           <Text
             numberOfLines={1}
-            className="flex-1 text-base font-bold text-text-primary"
+            className="flex-1 text-base font-bold text-ink"
           >
             {player.name}
           </Text>
-          <Text className="ml-3 text-sm text-text-secondary">
+          <Text className="ml-3 text-sm text-muted">
             {figuresOf(player.id)} ›
           </Text>
         </Pressable>
       ))}
       {team.length < state.match.rules.playersPerSide ? (
-        <Card>
+        <Section>
           <View className="gap-3">
             <Field
               value={newBowler.name}
@@ -82,7 +82,7 @@ const BowlerPicker = ({
               onPress={() => onPick(resolvePlayer(team, newBowler))}
             />
           </View>
-        </Card>
+        </Section>
       ) : null}
     </View>
   );
