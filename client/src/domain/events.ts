@@ -120,6 +120,12 @@ export type RunningWicket = {
   | { how: "obstructingField" }
 );
 
+/** How a dismissal is recorded against the batter. */
+export type RecordedDismissal =
+  | Exclude<NoRunWicket["how"], "obstructedCatch">
+  | RunningWicket["how"]
+  | "timedOut";
+
 // ---------- Between deliveries ----------
 
 /** A new batter, or a retired batter returning. */
@@ -160,13 +166,16 @@ export type StrikeCorrected = { type: "strikeCorrected" };
 /** All out, overs bowled and target reached are detected without this. */
 export type InningsClosed = {
   type: "inningsClosed";
-  /** A side can declare only in the first innings (15.1). */
+  /**
+   * A side can declare only in the first innings (15.1). With last man stands,
+   * "noBatterAvailable" lets a batter who is still in carry on alone.
+   */
   reason: "noBatterAvailable" | "declared";
 };
 
 /**
- * Time lost to rain or anything else. `overs` is the new number per side. If
- * the side batting first has already faced that many, its innings ends.
+ * Time lost to rain or anything else. `overs` is the new number for both sides,
+ * so this is only possible before the first innings ends.
  */
 export type OversReduced = { type: "oversReduced"; overs: number };
 
@@ -178,8 +187,6 @@ export type TieDecided = {
 };
 
 export type MatchEndedEarly = { type: "matchEndedEarly" } & (
-  /** Play can't resume: compare the score with the DLS par score. */
-  | { how: "dls" }
   | { how: "noResult"; note: string }
   /** A side gives up or refuses to play (16.3.1). */
   | { how: "conceded"; by: TeamId }

@@ -26,31 +26,17 @@ export type MatchRules = {
   lastManStands: boolean;
   /** null means no limit, as in the Laws. */
   maxOversPerBowler: number | null;
-  /** Overs the side batting second must face for a DLS result. */
-  minOversForDlsResult: number;
-  /** DLS "G50": the average 50-over score at this level of cricket. */
-  dlsAverageScore: number;
 };
 
 /** MCC Laws, except free hits, which follow limited-overs cricket. */
-export const DEFAULT_RULES: Omit<
-  MatchRules,
-  "oversPerInnings" | "minOversForDlsResult"
-> = {
+export const DEFAULT_RULES: Omit<MatchRules, "oversPerInnings"> = {
   playersPerSide: 11,
   wide: { enabled: true, penaltyRuns: 1, countsAsBall: false },
   noBall: { enabled: true, penaltyRuns: 1, countsAsBall: false },
   freeHitAfterNoBall: true,
   lastManStands: false,
   maxOversPerBowler: null,
-  dlsAverageScore: 200,
 };
-
-/** 5 overs in a 20-over match and 20 in a 50-over match, scaled for others. */
-export const defaultMinOversForDlsResult = (oversPerInnings: number): number =>
-  oversPerInnings <= 20
-    ? Math.ceil(oversPerInnings / 4)
-    : Math.ceil((oversPerInnings * 2) / 5);
 
 export type Match = {
   id: string;

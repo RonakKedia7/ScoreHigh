@@ -1,5 +1,5 @@
 import type { Delivery } from "../events";
-import { DEFAULT_RULES, defaultMinOversForDlsResult } from "../match";
+import { DEFAULT_RULES } from "../match";
 
 // The event types should make impossible deliveries impossible to write.
 // `bun run typecheck` enforces this: an unused @ts-expect-error is an error.
@@ -47,15 +47,5 @@ test("defaults follow the Laws, with free hits on", () => {
     freeHitAfterNoBall: true,
     lastManStands: false,
     maxOversPerBowler: null,
-    dlsAverageScore: 200,
   });
-});
-
-test.each([
-  [6, 2],
-  [10, 3],
-  [20, 5],
-  [50, 20],
-])("a %i-over match needs %i overs for a DLS result", (overs, minimum) => {
-  expect(defaultMinOversForDlsResult(overs)).toBe(minimum);
 });
