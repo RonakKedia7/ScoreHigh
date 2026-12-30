@@ -8,6 +8,10 @@ export const MAX_FONT_SCALE = 1.3;
 type StatHeaderProps = {
   title: string;
   columns: string[];
+  /** A heading in the style of a page section. */
+  serifTitle?: boolean;
+  /** The column that stands out: runs for batters, wickets for bowlers. */
+  strongColumn?: number;
   /** The band behind it, if it has one. */
   className?: string;
 };
@@ -19,16 +23,28 @@ const widthOf = (index: number, columns: number) =>
 export const StatHeader = ({
   title,
   columns,
+  serifTitle = false,
+  strongColumn = 0,
   className = "",
 }: StatHeaderProps) => (
   <View className={`flex-row items-center justify-between ${className}`}>
-    <Text className="text-xs font-semibold text-muted">{title}</Text>
+    {serifTitle ? (
+      <Text
+        serif
+        accessibilityRole="header"
+        className="shrink text-lg text-ink"
+      >
+        {title}
+      </Text>
+    ) : (
+      <Text className="text-xs font-semibold text-muted">{title}</Text>
+    )}
     <View className="shrink-0 flex-row">
       {columns.map((column, index) => (
         <Text
           key={column}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
-          className={`text-right text-xs text-muted ${widthOf(index, columns.length)}`}
+          className={`text-right text-xs ${index === strongColumn ? "font-semibold text-ink" : "text-muted"} ${widthOf(index, columns.length)}`}
         >
           {column}
         </Text>
@@ -38,14 +54,20 @@ export const StatHeader = ({
 );
 
 /** The figures at the right of a batter's or bowler's row. */
-export const StatValues = ({ values }: { values: (string | number)[] }) => (
+export const StatValues = ({
+  values,
+  strongColumn = 0,
+}: {
+  values: (string | number)[];
+  strongColumn?: number;
+}) => (
   <View className="shrink-0 flex-row items-center">
     {values.map((value, index) => (
       <Text
         key={index}
         numberOfLines={1}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
-        className={`text-right text-sm ${widthOf(index, values.length)} ${index === 0 ? "font-semibold text-ink" : "text-muted"}`}
+        className={`text-right text-sm leading-[22px] ${widthOf(index, values.length)} ${index === strongColumn ? "font-semibold text-ink" : "text-muted"}`}
       >
         {value}
       </Text>
@@ -71,6 +93,8 @@ export const bowlerLabel = (bowler: BowlingFigures, overs: string) =>
   `${bowler.player.name}, ${count(bowler.wickets, "wicket")} for ${count(bowler.runs, "run")} in ${overs} overs`;
 
 export const BATTING_COLUMNS = ["R", "B", "4s", "6s", "SR"];
-export const BOWLING_COLUMNS = ["O", "M", "R", "W", "ER"];
-/** Strike rates and economy, with a dash before there is one. */
+export const BOWLING_COLUMNS = ["O", "M", "R", "W", "Econ"];
+/** A strike rate, with a dash before there is one. */
 export const rateText = (rate: number | null) => rate?.toFixed(1) ?? "-";
+/** Economy is shown to two places, as on printed scorecards. */
+export const economyText = (rate: number | null) => rate?.toFixed(2) ?? "-";

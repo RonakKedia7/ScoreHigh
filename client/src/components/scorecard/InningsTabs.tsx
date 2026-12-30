@@ -1,6 +1,13 @@
-import type { MatchState } from "@/domain";
 import Text from "@/components/ui/Text";
-import { Pressable, ScrollView } from "react-native";
+import { formatOvers, type MatchState } from "@/domain";
+import { plainOvers } from "@/utils/scorecardText";
+import { useRef } from "react";
+import {
+  Pressable,
+  ScrollView,
+  View,
+  type ScrollViewInstance,
+} from "react-native";
 
 type InningsTabsProps = {
   state: MatchState;
@@ -8,38 +15,60 @@ type InningsTabsProps = {
   onSelect: (index: number) => void;
 };
 
-const InningsTabs = ({ state, selected, onSelect }: InningsTabsProps) => (
-  <ScrollView
-    horizontal
-    showsHorizontalScrollIndicator={false}
-    className="mt-3"
-    contentContainerStyle={{ paddingHorizontal: 16, gap: 8, flexGrow: 1 }}
-  >
-    {state.innings.map(({ round, battingTeam }, index) => {
+/** One tab an innings, on the green. The open one joins the page below. */
+const InningsTabs = ({ state, selected, onSelect }: InningsTabsProps) => {
+  const scroller = useRef<ScrollViewInstance>(null);
+  // Two share the width. With Super Overs there are more, so they scroll.
+  const scrolls = state.innings.length > 2;
+
+  const tabs = state.innings.map(
+    ({ round, battingTeam, runs, wickets, balls }, index) => {
       const active = index === selected;
+      const name = `${round > 0 ? "SO: " : ""}${state.match.teams[battingTeam].name}`;
+      const score = `${runs}/${wickets} (${plainOvers(formatOvers(balls))})`;
       return (
         <Pressable
           key={index}
           accessibilityRole="tab"
+          accessibilityLabel={`${name}, ${score}`}
           accessibilityState={{ selected: active }}
           onPress={() => onSelect(index)}
-          className={`flex-1 items-center justify-center rounded-control border px-4 py-2.5 ${
-            active ? "border-forest bg-forest" : "border-rule bg-paper"
-          }`}
+          className={`min-h-[58px] items-center justify-center rounded-t-control px-3 py-2 ${
+            scrolls ? "w-[140px]" : "flex-1"
+          } ${active ? "bg-ivory" : "active:opacity-60"}`}
         >
           <Text
             numberOfLines={1}
-            className={`text-base font-semibold ${
-              active ? "text-ivory" : "text-ink"
-            }`}
+            className={`text-sm font-semibold ${active ? "text-ink" : "text-ivory"}`}
           >
-            {state.match.teams[battingTeam].name}
-            {round > 0 ? " (SO)" : ""}
+            {name}
+          </Text>
+          <Text
+            numberOfLines={1}
+            className={`text-sm ${active ? "text-muted" : "text-brassLight"}`}
+          >
+            {score}
           </Text>
         </Pressable>
       );
-    })}
-  </ScrollView>
-);
+    },
+  );
+
+  if (!scrolls) return <View className="flex-row px-4">{tabs}</View>;
+  return (
+    <ScrollView
+      ref={scroller}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ paddingHorizontal: 16 }}
+      // The scorecard opens on the latest innings, which is the last tab.
+      onContentSizeChange={() =>
+        scroller.current?.scrollToEnd({ animated: false })
+      }
+    >
+      {tabs}
+    </ScrollView>
+  );
+};
 
 export default InningsTabs;

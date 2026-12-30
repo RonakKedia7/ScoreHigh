@@ -132,8 +132,9 @@ test("a whole match, from setup to result and back to the list", async () => {
 
   await press("View Scorecard");
   see("Alpha won the toss and chose to bat");
-  await fireEvent.press(screen.getByRole("tab", { name: "Alpha" }));
-  see("Ball Timeline");
+  await fireEvent.press(screen.getByRole("tab", { name: /^Alpha/ }));
+  await press("Show Ball by Ball");
+  see("Ball by Ball");
   await press("Back");
   await press("Back to Matches");
   see("Beta won by 10 wickets");

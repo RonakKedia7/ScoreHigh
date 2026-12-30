@@ -19,7 +19,8 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 ## Rules
 
 - **Text:** always use `ui/Text`, never React Native's own. Add `serif` for
-  titles and team names only. Libre Caslon Text has one weight, so don't make it
+  titles and team names only. Numbers inside them switch to the sans by
+  themselves, because the serif's digits are uneven. Libre Caslon Text has one weight, so don't make it
   bold. Nothing is smaller than 13.
 - **Colour:** green for headers and main actions, red only for wickets, errors,
   final confirmations and a match in progress, brass only for fine details. Use
@@ -41,6 +42,18 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 - Under 720px tall, the score is smaller and the over takes one line.
 - While a name is being entered, the header is one line, to leave room for the
   keyboard.
+
+## Scorecard
+
+- The screen and the PDF take their wording from `client/src/utils/scorecardText.ts`,
+  so they always agree.
+- Names wrap and are never cut short. The dismissal has its own line below.
+- `StatHeader` and `StatValues` draw every batting and bowling table. Runs stand
+  out for batters, wickets for bowlers.
+- A bowler's `wd` and `nb` are the runs given away, so they add up to the
+  innings extras. Runs hit off a no-ball belong to the batter.
+- Ball by ball stays closed until asked for.
+- The PDF can't load the app's fonts, so it uses the phone's own.
 
 ## Components
 

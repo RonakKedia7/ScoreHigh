@@ -1,36 +1,52 @@
-import type { InningsScorecard } from "@/domain";
+import Section from "@/components/ui/Section";
 import Text from "@/components/ui/Text";
+import { count } from "@/domain";
+import type { WicketLine } from "@/utils/scorecardText";
 import { View } from "react-native";
-import CardFrame from "./CardFrame";
 
-const FallOfWickets = ({ card }: { card: InningsScorecard }) => {
-  if (card.fallOfWickets.length === 0) return null;
+/** Each wicket, with a bar for the partnership it ended. */
+const FallOfWickets = ({
+  title,
+  lines,
+}: {
+  title: string;
+  lines: WicketLine[];
+}) => {
+  if (lines.length === 0) return null;
+  const longest = Math.max(1, ...lines.map((line) => line.partnership.runs));
   return (
-    <CardFrame title="Fall of Wickets">
-      <View className="px-5 py-2">
-        {card.fallOfWickets.map((fall) => (
-          <View key={fall.wicket} className="border-b border-rule py-3">
-            <View className="flex-row items-center justify-between">
-              <Text
-                numberOfLines={1}
-                className="flex-1 pr-3 text-sm font-semibold text-ink"
-              >
-                {fall.batter.name}
-              </Text>
-              <Text className="text-sm font-semibold text-muted">
-                {fall.runs}/{fall.wicket}
-              </Text>
-            </View>
-            <View className="mt-1 flex-row items-center justify-between">
-              <Text className="text-xs text-muted">{fall.overs} ov</Text>
-              <Text className="text-xs font-bold text-muted">
-                Partnership {fall.partnership.runs} ({fall.partnership.balls})
-              </Text>
-            </View>
+    <Section title={title}>
+      {lines.map(({ score, batter, overs, partnership }, index) => (
+        <View
+          key={index}
+          accessible
+          accessibilityLabel={`${batter ? `${score}, ${batter}` : "Unbroken partnership"}, ${overs} overs, partnership of ${count(partnership.runs, "run")} from ${count(partnership.balls, "ball")}`}
+          className="border-b border-rule py-2.5"
+        >
+          <View className="flex-row items-baseline gap-3">
+            <Text className="min-w-[56px] text-base font-semibold text-ink">
+              {batter ? score : "–"}
+            </Text>
+            <Text className="flex-1 text-base text-ink">
+              {batter ?? "Unbroken"}
+            </Text>
+            <Text className="text-sm text-muted">{overs} ov</Text>
           </View>
-        ))}
-      </View>
-    </CardFrame>
+          <View className="mt-1.5 flex-row items-center gap-3">
+            <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-cream">
+              <View
+                className={`h-full rounded-full ${batter ? "bg-forest" : "bg-brass"}`}
+                style={{ width: `${(partnership.runs / longest) * 100}%` }}
+              />
+            </View>
+            <Text className="min-w-[64px] text-right text-sm text-muted">
+              <Text className="font-semibold text-ink">{partnership.runs}</Text>{" "}
+              ({partnership.balls})
+            </Text>
+          </View>
+        </View>
+      ))}
+    </Section>
   );
 };
 

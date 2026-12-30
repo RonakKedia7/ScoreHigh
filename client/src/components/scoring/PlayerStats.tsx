@@ -13,6 +13,7 @@ import {
   batterLabel,
   BATTING_COLUMNS,
   bowlerLabel,
+  economyText,
   MAX_FONT_SCALE,
   rateText,
   StatHeader,
@@ -103,7 +104,7 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
           maxFontSizeMultiplier={MAX_FONT_SCALE}
           className="ml-3 text-sm text-muted"
         >
-          Econ {rateText(runRate(bowler.runs, bowler.balls))}
+          Econ {economyText(runRate(bowler.runs, bowler.balls))}
         </Text>
       </View>
     </View>

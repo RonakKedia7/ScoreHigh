@@ -1,14 +1,17 @@
-import BallTimeline from "@/components/scorecard/BallTimeline";
-import BattingCard from "@/components/scorecard/BattingCard";
-import BowlingCard from "@/components/scorecard/BowlingCard";
-import ExtrasCard from "@/components/scorecard/ExtrasCard";
+import BallByBall from "@/components/scorecard/BallByBall";
+import BattingTable from "@/components/scorecard/BattingTable";
+import BowlingTable from "@/components/scorecard/BowlingTable";
 import FallOfWickets from "@/components/scorecard/FallOfWickets";
-import InningsHero from "@/components/scorecard/InningsHero";
 import InningsTabs from "@/components/scorecard/InningsTabs";
-import MatchSummary from "@/components/scorecard/MatchSummary";
 import ScorecardHeader from "@/components/scorecard/ScorecardHeader";
+import EmptyState from "@/components/ui/EmptyState";
 import { inningsScorecard } from "@/domain";
 import { useMatchStore } from "@/stores/useMatchStore";
+import {
+  didNotBatLabel,
+  wicketLines,
+  wicketsTitle,
+} from "@/utils/scorecardText";
 import { Redirect } from "expo-router";
 import { useState } from "react";
 import { ScrollView } from "react-native";
@@ -29,23 +32,34 @@ export default function ScorecardScreen() {
       edges={["left", "right", "bottom"]}
       className="flex-1 bg-ivory"
     >
-      <ScorecardHeader state={state} />
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
-      >
-        <MatchSummary state={state} />
+      <ScorecardHeader state={state}>
         <InningsTabs state={state} selected={selected} onSelect={setPicked} />
+      </ScorecardHeader>
+      <ScrollView
+        // A new innings starts at its top.
+        key={selected}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ padding: 20, paddingBottom: 32 }}
+      >
         {innings && card ? (
           <>
-            <InningsHero card={card} />
-            <BattingCard card={card} />
-            <BowlingCard card={card} />
-            <FallOfWickets card={card} />
-            <ExtrasCard extras={card.extras} />
-            <BallTimeline innings={innings} />
+            <BattingTable
+              card={card}
+              didNotBatLabel={didNotBatLabel(state, innings)}
+            />
+            <BowlingTable state={state} innings={innings} card={card} />
+            <FallOfWickets
+              title={wicketsTitle(card)}
+              lines={wicketLines(innings, card)}
+            />
+            <BallByBall innings={innings} />
           </>
-        ) : null}
+        ) : (
+          <EmptyState
+            title="No innings yet"
+            message="The scorecard fills in once play starts."
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
