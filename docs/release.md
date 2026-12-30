@@ -21,6 +21,10 @@ CI can't check these.
 - [ ] Force-close the app mid-over, mid-wicket (before choosing the next batter) and at the innings break. It continues exactly each time.
 - [ ] Scoring keys, plates and switches vibrate, and stop when that is switched off in Settings.
 - [ ] The score plates, the W stamp after a wicket, the glow for a fifty and the ball for a win play smoothly, and never delay the next tap.
+- [ ] Share a match live from More Options, and open the link on another phone.
+- [ ] Turn on flight mode and score an over with an undo in it. The scoring screen says that it is waiting for internet. Turn flight mode off: it goes back to Live, and the page has the same balls.
+- [ ] Force-close the app while it is waiting, then open it with a connection. The page catches up.
+- [ ] Stop sharing. The link says that sharing was stopped.
 - [ ] Undo from the result back into the last over.
 - [ ] Tap each input, top to bottom: new match, openers, next batter, next bowler, wicket and more options. The page moves up smoothly with the keyboard and the input stays in view. It settles back when the keyboard closes.
 - [ ] On New Match, Start Match sits right on top of the keyboard and can be pressed.
@@ -45,7 +49,7 @@ bunx eas-cli@latest submit --platform all
 You need:
 
 - A [Google Play developer account](https://play.google.com/console/signup) and an [Apple Developer Program](https://developer.apple.com/programs/) membership.
-- A privacy policy page. The app collects nothing and sends nothing: matches stay on the phone. A phone's own cloud backup may include them.
+- A privacy policy page. Matches stay on the phone unless the scorer shares one. A shared match, with its team and player names, is sent to our server and can be seen by anyone with the link, until the scorer stops sharing or deletes the match. There are no accounts, ads or tracking. A phone's own cloud backup may include them.
 - Screenshots and a description.
 
 The app ID `com.ronakkedia.scorehigh` can't be changed once the app is in a store.
@@ -54,6 +58,6 @@ The app ID `com.ronakkedia.scorehigh` can't be changed once the app is in a stor
 
 Old matches must open in every new version:
 
-- To change the tables, add a migration in `client/src/storage/database.ts`. Never edit an old one.
+- To change the tables, add a migration in `client/src/storage/migrations.ts`. Never edit an old one.
 - Never change the meaning of an existing event in `packages/engine/src/events.ts`. Add a new event or an optional field.
 - If a scoring rule changes, matches already saved are recalculated with the new rule.

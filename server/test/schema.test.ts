@@ -3,7 +3,7 @@ import { bat, caught, makeMatch, start } from "@scorehigh/engine/testing";
 import { describe, expect, test } from "vitest";
 import type { z } from "zod";
 import saved from "../../packages/engine/src/__tests__/fixtures/savedMatchV1.json" with { type: "json" };
-import { shareBody, uploadBody, type SharedEvent } from "../src/validation/requests";
+import { shareBody, uploadBody } from "../src/validation/requests";
 
 const upload = (event: unknown) =>
   uploadBody.safeParse({
@@ -22,7 +22,7 @@ test("a match with every kind of event is accepted unchanged", () => {
   for (const event of events) {
     const { success, data } = upload(event);
     expect(success).toBe(true);
-    expect((data!.events[0] as SharedEvent).event).toEqual(event);
+    expect(data!.events[0].event).toEqual(event);
   }
 });
 

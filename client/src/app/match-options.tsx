@@ -16,6 +16,8 @@ import {
 import { batterName } from "@/hooks/useOpenInnings";
 import { useScorer } from "@/hooks/useScorer";
 import { useMatchStore } from "@/stores/useMatchStore";
+import { useSharing } from "@/stores/useSharing";
+import { liveStatusText } from "@/utils/liveStatusText";
 import { confirm } from "@/utils/confirm";
 import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
@@ -29,6 +31,8 @@ export default function MatchOptionsScreen() {
   const router = useRouter();
   const state = useMatchStore((s) => s.current?.state);
   const scorer = useScorer();
+  const canShare = useSharing((s) => s.available);
+  const live = useSharing((s) => (state ? s.byMatch[state.match.id] : undefined));
   const [overs, setOvers] = useState("");
   const [note, setNote] = useState("");
   const [ending, setEnding] = useState(false);
@@ -48,6 +52,22 @@ export default function MatchOptionsScreen() {
       title="More Options"
       footer={scorer.error ? <ErrorBanner message={scorer.error} /> : undefined}
     >
+      {canShare ? (
+        <Section title="Live Score">
+          <View className="-mt-3">
+            <ListRow
+              label={live ? "Live Page" : "Share Live"}
+              hint={
+                live
+                  ? liveStatusText(live.status)
+                  : "Anyone with the link can follow the match"
+              }
+              onPress={() => router.navigate("/share-live")}
+            />
+          </View>
+        </Section>
+      ) : null}
+
       {betweenBalls && innings ? (
         <Section title="Bowler">
           <View className="-mt-3">

@@ -10,9 +10,11 @@
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {
+    "build": "bun build src/index.ts src/display/index.ts --target=browser --outdir=dist",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
-    "check": "bun run typecheck && bun run test"
+    "check": "bun run typecheck && bun run lint && bun run test"
   },
   "devDependencies": {
     "typescript": "~6.0.3",

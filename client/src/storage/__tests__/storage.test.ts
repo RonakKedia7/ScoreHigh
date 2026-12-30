@@ -3,11 +3,9 @@ import { dot, four, makeMatch, play, start } from "@scorehigh/engine/testing";
 import { mkdtempSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { migrate, type Database } from "../database";
+import { migrate, type Database } from "../migrations";
 import { createMatchRepository } from "../matchRepository";
 import { openTestDatabase } from "../testing";
-
-jest.mock("expo-sqlite", () => ({ openDatabaseSync: jest.fn() }));
 
 let folder: string;
 let db: Database;

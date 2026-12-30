@@ -12,11 +12,11 @@ import {
 // a rejected promise on to the error handler by itself.
 
 export const createMatchController = (matches: MatchService) => ({
-  async read(request: Request, response: Response) {
+  read: async (request: Request, response: Response) => {
     response.json(await matches.read(parseShareId(request.params.shareId)));
   },
 
-  async share(request: Request, response: Response) {
+  share: async (request: Request, response: Response) => {
     const { match } = parseBody(shareBody, request.body);
     const { created, revision } = await matches.share(
       parseShareId(request.params.shareId),
@@ -26,7 +26,7 @@ export const createMatchController = (matches: MatchService) => ({
     response.status(created ? 201 : 200).json({ revision });
   },
 
-  async upload(request: Request, response: Response) {
+  upload: async (request: Request, response: Response) => {
     const upload = parseBody(uploadBody, request.body);
     response.json(
       await matches.upload(
@@ -37,7 +37,7 @@ export const createMatchController = (matches: MatchService) => ({
     );
   },
 
-  async remove(request: Request, response: Response) {
+  remove: async (request: Request, response: Response) => {
     await matches.remove(
       parseShareId(request.params.shareId),
       parseKey(request.headers.authorization),

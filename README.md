@@ -9,6 +9,7 @@ A cricket scoring app for Android and iOS, built with Expo and React Native. It 
 - Players are named as play goes on. There is no team sheet to fill in first.
 - Follows the MCC Laws, with settings for free hits, last man stands, bowler limits, wides and no-balls.
 - Super Overs, declarations, penalty runs, reduced overs and early endings.
+- Share a match live. It needs no account, scoring goes on without internet, and missed balls are sent later.
 - Scorecard on screen and as a PDF.
 - Charts for runs per over, both innings compared, and partnerships.
 - Light and dark themes that follow the phone.
@@ -32,7 +33,7 @@ You need [Bun](https://bun.sh) and Node.js 22.13+, 24.3+ or 26+. In the main fol
 | --- | --- |
 | `bun install` | Installs everything, for the app and the server |
 | `bun run app` | Starts the app for Expo Go |
-| `bun run server` | Starts the server with a database of its own |
+| `bun run server` | Starts the live scoring server |
 | `bun run check` | Runs every check |
 
 ## How it works

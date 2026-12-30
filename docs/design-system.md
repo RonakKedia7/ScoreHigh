@@ -90,6 +90,10 @@ background use `logo-on-light.svg`, which has a green rim.
 - While a name is being entered, the header is one line, to leave room for the
   keyboard.
 
+- A shared match has one line below the title: Live, or what it is waiting for. It
+  never covers the score or asks for anything. Trouble with sharing is told there
+  and on the Live Page screen, never in a dialog while someone is scoring.
+
 ## Home, new match and settings
 
 - Home always has a card standing on the ground. It leads with the latest unfinished match and what it needs next. Only one

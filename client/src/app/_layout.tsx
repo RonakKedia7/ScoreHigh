@@ -14,11 +14,12 @@ import Theme from "@/components/ui/Theme";
 import { FONTS } from "@/constants/fonts";
 import { useColors } from "@/hooks/useTheme";
 import { usePreferences } from "@/stores/usePreferences";
+import { useSharing } from "@/stores/useSharing";
 import { useFonts } from "expo-font";
 import { NavigationBar } from "expo-navigation-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
-import { Appearance, Platform } from "react-native";
+import { Appearance, AppState, Platform } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 configureReanimatedLogger({
@@ -52,6 +53,16 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
+
+  // Carries on with shared matches when the app opens or comes back.
+  useEffect(() => {
+    const { wake } = useSharing.getState();
+    wake();
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "active") wake();
+    });
+    return () => listener.remove();
+  }, []);
 
   if (!ready) return null;
 

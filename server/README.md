@@ -6,15 +6,22 @@ The phone stays in charge. It saves every ball itself and sends a copy here when
 
 ## Run it
 
-Run `bun install` in the repository's main folder once. Then, in `server/`:
+Run `bun install` in the repository's main folder once. Then, in `server/`, copy `.env.example` to `.env`:
 
 | Command | What it does |
 | --- | --- |
-| `bun run dev` | Starts a PostgreSQL of its own and the server on port 3000, restarting on changes. The data is kept in `server/.data` |
-| `bun run check` | Type-check and tests, on a real PostgreSQL that is made for the run |
+| `bun run dev` | Starts the server and restarts it on changes |
+| `bun run check` | Type-check, lint and tests, on a real PostgreSQL that is made for the run. They include the app's own uploader, over a connection that drops, loses replies and delivers late |
 | `bun run build` | Makes `dist/index.js` for Node.js |
+| `bun run start` | Runs that build |
 
-There is no database to install. The development one comes with the `embedded-postgres` package.
+| Setting | Needed | What it is |
+| --- | --- | --- |
+| `DATABASE_URL` | Online, yes | The PostgreSQL connection string. Without it, `bun run dev` starts a local database, kept in `server/.data`, from the `embedded-postgres` package |
+| `PORT` | No | 3000 unless set. Render sets its own |
+| `TRUST_PROXY` | On Render | `true` behind a host's proxy, so that rate limits see the visitor's address. `render.yaml` sets it |
+
+The tests never use `.env`. They make a database for the run and delete it.
 
 ## Where things are
 
@@ -68,7 +75,7 @@ You need free accounts at [Neon](https://neon.com) for the database and [Render]
 3. In Render, choose New, then Blueprint, and pick the repository. It reads [`render.yaml`](../render.yaml) and asks for `DATABASE_URL`: paste the connection string.
 4. Open `https://<your service>.onrender.com/health`. It should show `{"ok":true}`.
 
-The tables are made when the server starts. Treat the connection string as a password: it belongs in Render's settings and never in this repository.
+The tables are made when the server starts. Keep development apart from this database: use the local one, or a separate Neon branch with its own connection string. Treat the connection string as a password: it belongs in Render's settings and your own `.env`, never in this repository.
 
 On Render's free plan the server sleeps after 15 minutes without visitors, and the next one waits about a minute.
 

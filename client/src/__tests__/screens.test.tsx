@@ -18,6 +18,7 @@ import type { openTestDatabase } from "@/storage/testing";
 import { useDialog } from "@/stores/useDialog";
 import { recallRules, STANDARD_RULES } from "@/stores/useMatchSetup";
 import { useMatchStore } from "@/stores/useMatchStore";
+import { useSharing } from "@/stores/useSharing";
 import { usePreferences } from "@/stores/usePreferences";
 import { scorecardHtml } from "@/utils/scorecardHtml";
 
@@ -48,6 +49,25 @@ jest.mock("expo-sqlite/kv-store", () => ({
 jest.mock("react-native-keyboard-controller", () =>
   jest.requireActual("react-native-keyboard-controller/jest"),
 );
+const mockSecrets = new Map<string, string>();
+jest.mock("expo-secure-store", () => ({
+  getItem: (name: string) => mockSecrets.get(name) ?? null,
+  setItem: (name: string, value: string) => mockSecrets.set(name, value),
+  deleteItemAsync: async (name: string) => mockSecrets.delete(name),
+}));
+let mockByte = 0;
+jest.mock("expo-crypto", () => ({
+  getRandomBytes: (count: number) =>
+    Uint8Array.from({ length: count }, () => (mockByte = (mockByte + 89) % 256)),
+}));
+const mockCopy = jest.fn(async (_text: string) => true);
+jest.mock("expo-clipboard", () => ({
+  setStringAsync: (text: string) => mockCopy(text),
+}));
+jest.mock("@/sharing/config", () => ({
+  SERVER_URL: "https://server.test",
+  liveLink: (shareId: string) => `https://server.test/v1/matches/${shareId}`,
+}));
 const mockKeepAwake = jest.fn();
 jest.mock("expo-keep-awake", () => ({
   useKeepAwake: () => mockKeepAwake(),
@@ -684,4 +704,99 @@ test("the charts follow the innings and the over that is picked", async () => {
 
   await press("Scorecard");
   see("Partnership");
+});
+
+describe("sharing live", () => {
+  const requests: { method: string; url: string; key: string; body: any }[] = [];
+  let online = true;
+  beforeEach(() => {
+    requests.length = 0;
+    online = true;
+    globalThis.fetch = jest.fn(async (url: string, init: RequestInit) => {
+      if (!online) throw new TypeError("Network request failed");
+      const body = init.body ? JSON.parse(init.body as string) : null;
+      const { Authorization: key } = init.headers as Record<string, string>;
+      requests.push({ method: init.method!, url, key, body });
+      const text = JSON.stringify({ revision: body?.revision ?? 0 });
+      return { ok: true, status: body ? 200 : 204, text: async () => text };
+    }) as unknown as typeof fetch;
+  });
+  /** Lets the requests under way finish. */
+  const settle = () => act(async () => jest.advanceTimersByTimeAsync(0));
+
+  test("a match is shared, followed, and taken down again", async () => {
+    await startScoring();
+    await press("4 runs");
+    await settle();
+    expect(requests).toEqual([]); // nothing leaves the phone before it is shared
+
+    await press("More options");
+    await press("Share Live");
+    expect(screen).toHavePathname("/share-live");
+    await press("Share Live");
+    await settle();
+    see("Live. The page follows every ball.");
+    expect(requests.map(({ method }) => method)).toEqual(["PUT", "POST"]);
+    expect(requests[1].body.events).toHaveLength(2);
+
+    // The sizes and letters that the server accepts.
+    const [, shareId] = requests[0].url.match(/matches\/([\w-]{22})$/)!;
+    expect(requests[0].key).toMatch(/^Bearer [\w-]{43}$/);
+
+    await press("Copy Link");
+    expect(mockCopy).toHaveBeenCalledWith(`https://server.test/v1/matches/${shareId}`);
+    see("Link Copied");
+
+    await press("Back");
+    await press("Back");
+    see("Live");
+    online = false;
+    await press("1 run");
+    await settle();
+    see("Waiting for internet");
+    expect(score()).toBe("5/0");
+    online = true;
+    await press("Undo");
+    await settle();
+    see("Live");
+    expect(requests.at(-1)!.body).toMatchObject({ after: { sequence: 2 }, events: [] });
+
+    await press(/^Live\. Open/);
+    await press("Stop Sharing");
+    await settle();
+    see("Let People Follow");
+    expect(requests.at(-1)!.method).toBe("DELETE");
+    expect(mockSecrets.size).toBe(0);
+  });
+
+  test("deleting a shared match warns about its page and removes it", async () => {
+    await startScoring();
+    const { id } = current().state.match;
+    await act(async () => void useSharing.getState().share(id));
+    await settle();
+    await press("Back to matches");
+    // The match in progress comes first.
+    await fireEvent.press(screen.getAllByRole("button", { name: /^Delete/ })[0]);
+    expect(useDialog.getState().dialog!.message).toMatch(/live page will be removed/);
+    await pressOnly("Delete");
+    await settle();
+    expect(requests.at(-1)!.method).toBe("DELETE");
+    expect(useSharing.getState().byMatch[id]).toBeUndefined();
+  });
+
+  test("a phone that can't keep the key says so, and scoring goes on", async () => {
+    await startScoring();
+    const failing = jest.spyOn(mockSecrets, "set").mockImplementation(() => {
+      throw new Error("locked");
+    });
+    const logged = jest.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => router.navigate("/share-live"));
+    await press("Share Live");
+    see("Couldn't share the match. Please try again.");
+    failing.mockRestore();
+    logged.mockRestore();
+    await press("Back");
+    await press("1 run");
+    expect(score()).toBe("1/0");
+  });
 });

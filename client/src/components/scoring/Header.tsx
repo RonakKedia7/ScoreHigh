@@ -1,5 +1,6 @@
 import Header from "@/components/ui/Header";
 import IconButton from "@/components/ui/IconButton";
+import LiveStrip from "@/components/scoring/LiveStrip";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 
@@ -26,6 +27,7 @@ const ScoringHeader = ({ title, children }: ScoringHeaderProps) => {
         />,
       ]}
     >
+      <LiveStrip />
       {children}
     </Header>
   );

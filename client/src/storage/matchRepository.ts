@@ -1,5 +1,5 @@
 import type { Match, MatchSummary, RecordedEvent } from "@scorehigh/engine";
-import type { Database } from "./database";
+import type { Database } from "./migrations";
 
 export type SavedMatch = { match: Match; events: RecordedEvent[] };
 
@@ -32,6 +32,15 @@ export const createMatchRepository = (db: Database) => {
     if (changes !== 1) throw new Error("This match no longer exists.");
   };
 
+  /** Written with the change itself, so a crash can't lose track of it. */
+  const markForUpload = (matchId: string, unchangedEvents: number) =>
+    db.runSync(
+      `UPDATE shares SET revision = revision + 1, synced = min(synced, ?)
+       WHERE match_id = ? AND stopped = 0`,
+      unchangedEvents,
+      matchId,
+    );
+
   return {
     create(match: Match, summary: MatchSummary): void {
       db.runSync(
@@ -56,6 +65,7 @@ export const createMatchRepository = (db: Database) => {
           JSON.stringify(event),
         );
         updateSummary(matchId, summary, recordedAt);
+        markForUpload(matchId, sequence - 1);
       });
     },
 
@@ -70,6 +80,7 @@ export const createMatchRepository = (db: Database) => {
         );
         if (changes !== 1) throw new Error("That isn't the latest event.");
         updateSummary(last.matchId, summary, at);
+        markForUpload(last.matchId, last.sequence - 1);
       });
     },
 
@@ -113,8 +124,12 @@ export const createMatchRepository = (db: Database) => {
         }));
     },
 
+    /** Its live page, if it has one, is then removed by the uploader. */
     remove(matchId: string): void {
-      db.runSync("DELETE FROM matches WHERE id = ?", matchId);
+      db.withTransactionSync(() => {
+        db.runSync("UPDATE shares SET stopped = 1 WHERE match_id = ?", matchId);
+        db.runSync("DELETE FROM matches WHERE id = ?", matchId);
+      });
     },
   };
 };

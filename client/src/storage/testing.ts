@@ -1,7 +1,7 @@
 /// <reference types="node" />
 
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import type { Database } from "./database";
+import type { Database } from "./migrations";
 
 /** Tests only: the expo-sqlite calls we use, on real SQLite and a real file. */
 export const openTestDatabase = (path: string) => {

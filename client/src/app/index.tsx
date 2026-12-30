@@ -10,6 +10,7 @@ import Text from "@/components/ui/Text";
 import { useSavedMatches } from "@/hooks/useSavedMatches";
 import type { MatchListItem } from "@/storage";
 import { useMatchStore } from "@/stores/useMatchStore";
+import { useSharing } from "@/stores/useSharing";
 import { confirm } from "@/utils/confirm";
 import { matchName } from "@/utils/matchListText";
 import { useRouter } from "expo-router";
@@ -32,7 +33,9 @@ export default function HomeScreen() {
   const handleDelete = (item: MatchListItem) =>
     confirm(
       "Delete match?",
-      `${matchName(item)} will be deleted for good.`,
+      useSharing.getState().byMatch[item.match.id]
+        ? `${matchName(item)} will be deleted for good, and its live page will be removed for everyone.`
+        : `${matchName(item)} will be deleted for good.`,
       "Delete",
       () => remove(item.match.id),
     );

@@ -7,7 +7,7 @@ export const connect = (connectionString: string) => {
     connectionString,
     max: 10,
     connectionTimeoutMillis: 10_000,
-    statement_timeout: 10_000,
+    query_timeout: 15_000,
   });
   // A database that sleeps closes idle connections. The pool opens new ones,
   // but without a listener the error would stop the server.
@@ -25,6 +25,9 @@ export const inTransaction = async <T>(
   let broken: Error | undefined;
   try {
     await client.query("BEGIN");
+    // Set here and not on the connection, because Neon's pooled connections
+    // are shared and don't take settings when they open.
+    await client.query("SET LOCAL statement_timeout = '10s'");
     const result = await work(client);
     await client.query("COMMIT");
     return result;

@@ -11,5 +11,10 @@
     "app": "bun run --cwd client start",
     "server": "bun run --cwd server dev",
     "check": "bun run --filter '*' check"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "eslint": "^9",
+    "typescript-eslint": "^8.79.0"
   }
 }

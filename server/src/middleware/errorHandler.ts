@@ -1,6 +1,8 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { ApiError } from "../errors/ApiError";
 
+type HttpError = Error & { status: number };
+
 /** For addresses that no route has answered. */
 export const notFoundHandler: RequestHandler = () => {
   throw new ApiError("notFound", "There is nothing here.");
@@ -20,10 +22,9 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
   // Express's own errors, such as a body that isn't JSON or is too big.
-  if (error?.status >= 400 && error.status < 500) {
-    response
-      .status(error.status)
-      .json({ code: "invalid", message: error.message });
+  const { status = 500, message } = (error ?? {}) as Partial<HttpError>;
+  if (status >= 400 && status < 500) {
+    response.status(status).json({ code: "invalid", message });
     return;
   }
   // The details are for the log, not for visitors.

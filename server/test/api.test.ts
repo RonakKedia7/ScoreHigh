@@ -3,34 +3,14 @@ import {
   bat, bowled, dot, four, makeMatch, playRandomMatch, seeded, start,
 } from "@scorehigh/engine/testing";
 import { randomBytes } from "node:crypto";
-import type { AddressInfo } from "node:net";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, test } from "vitest";
-import { buildApp } from "../src/app";
 import { migrate } from "../src/database/migrations";
 import { connect } from "../src/database/pool";
 import type { SharedEvent, Upload } from "../src/validation/requests";
+import { serve } from "./serve";
 
 // Real requests, handled by the real app, on a real PostgreSQL.
-
-/** Starts the app on a free port. */
-const serve = async (options: Parameters<typeof buildApp>[0]) => {
-  const server = buildApp(options).listen(0);
-  await new Promise((resolve) => server.once("listening", resolve));
-  const { port } = server.address() as AddressInfo;
-  return {
-    request: async (path: string, init?: RequestInit) => {
-      const response = await fetch(`http://localhost:${port}${path}`, init);
-      const text = await response.text();
-      return {
-        status: response.status,
-        headers: Object.fromEntries(response.headers),
-        body: text ? JSON.parse(text) : null,
-      };
-    },
-    close: () => new Promise((resolve) => server.close(resolve)),
-  };
-};
 
 let app: Awaited<ReturnType<typeof serve>>;
 let pool: pg.Pool;

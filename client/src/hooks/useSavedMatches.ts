@@ -1,5 +1,6 @@
 import { replay } from "@scorehigh/engine";
 import { getMatchRepository, type MatchListItem } from "@/storage";
+import { useSharing } from "@/stores/useSharing";
 import { situationText } from "@scorehigh/engine/display";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -62,6 +63,7 @@ export const useSavedMatches = () => {
   const remove = (matchId: string) => {
     try {
       getMatchRepository().remove(matchId);
+      useSharing.getState().matchChanged(matchId);
       refresh();
     } catch (cause) {
       setError(messageOf(cause));

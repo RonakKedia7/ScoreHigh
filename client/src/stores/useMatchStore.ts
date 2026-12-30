@@ -9,6 +9,7 @@ import {
   type RecordedEvent,
 } from "@scorehigh/engine";
 import { getMatchRepository } from "@/storage";
+import { useSharing } from "@/stores/useSharing";
 import { newId } from "@/utils/newId";
 import { create } from "zustand";
 
@@ -122,6 +123,7 @@ export const useMatchStore = create<MatchStore>((set, get) => {
         return failedTo("save that", error);
       }
       set({ current: { events: [...events, recorded], state: attempt.state } });
+      useSharing.getState().matchChanged(match.id);
       return OK;
     },
 
@@ -139,6 +141,7 @@ export const useMatchStore = create<MatchStore>((set, get) => {
         const at = new Date().toISOString();
         getMatchRepository().removeLast(last, summarise(state), at);
         set({ current: { events, state } });
+        useSharing.getState().matchChanged(match.id);
         return OK;
       } catch (error) {
         return failedTo("undo", error);
