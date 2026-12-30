@@ -22,7 +22,7 @@ Bun is the only package manager for this project; commit `bun.lock` and no other
 | `bun run check` | Runs the three checks below |
 | `bun run typecheck` | TypeScript |
 | `bun run lint` | ESLint |
-| `bun run test` | Jest: scoring baseline and screen rendering |
+| `bun run test` | Jest: scoring engine, storage and screen rendering. Needs Node 22.13 or later for its built-in SQLite |
 | `bunx expo-doctor` | Dependency and config health |
 
 GitHub Actions runs these on every pull request and on `main`, and also bundles the app for both platforms. On `main`, or when started from the Actions tab, it builds an Android test APK you can download from the run.
@@ -33,7 +33,8 @@ GitHub Actions runs these on every pull request and on `main`, and also bundles 
 | --- | --- |
 | `src/app` | Screens and routes |
 | `src/components` | Scoring and scorecard UI |
-| `src/stores` | Match setup and scoring state |
+| `src/stores` | Match setup and scoring state. `useMatchStore` is the new one: it saves every action before showing it |
+| `src/storage` | Saved matches in SQLite. To change the tables, add a migration in `database.ts` and never edit an old one |
 | `src/utils` | Scoring logic and PDF export |
 | `src/types` | Shared types |
-| `src/domain` | Scoring engine: pure TypeScript, no React. Import from `@/domain` only. Calculates everything by replaying match events. The app switches to it in Phase 4. See [scoring rules](../docs/scoring-rules.md) |
+| `src/domain` | Scoring engine: pure TypeScript, no React. Import from `@/domain` only. Calculates everything by replaying match events. Screens switch to it, `src/storage` and `useMatchStore` in Phase 4. See [scoring rules](../docs/scoring-rules.md) |

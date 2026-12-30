@@ -179,3 +179,31 @@ export const resultText = (state: MatchState): string | null => {
       return `${winner} won, match awarded`;
   }
 };
+
+/** Headline figures for the match list. */
+export type MatchSummary = {
+  finished: boolean;
+  result: string | null;
+  innings: {
+    round: number;
+    teamName: string;
+    runs: number;
+    wickets: number;
+    overs: string;
+  }[];
+};
+
+export const summarise = (state: MatchState): MatchSummary => {
+  const result = resultText(state);
+  return {
+    finished: result !== null,
+    result,
+    innings: state.innings.map((innings) => ({
+      round: innings.round,
+      teamName: state.match.teams[innings.battingTeam].name,
+      runs: innings.runs,
+      wickets: innings.wickets,
+      overs: formatOvers(innings.balls),
+    })),
+  };
+};
