@@ -44,8 +44,12 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 - **Touch:** at least 44px for every control.
 - **Pressed states:** use `active:` classes. NativeWind doesn't support a
   `style` function on a `Pressable` that also has a `className`.
-- **Scoring keys:** use `ui/Key`. It sinks when pressed and gives a light
-  vibration, unless that is switched off in Settings.
+- **Things that click:** build them on `ui/Plate`. Its face sinks onto a solid
+  lower edge, so it needs no shadow, and nothing around it moves. It gives a
+  light vibration, unless that is switched off in Settings. There is no sound.
+- **Choices** are plates on a rack, and the picked one stays pressed in. **On and
+  off** are words on a plate that slides in its slot. **Names** are written on a
+  line. **Small numbers** use `ui/Stepper`, which can also be typed in.
 - **Questions:** call `confirm()`. Use `ui/Sheet` for quick choices.
 - **Errors:** put `ErrorBanner` where it can't be scrolled out of view.
 
@@ -79,7 +83,8 @@ background use `logo-on-light.svg`, which has a green rim.
 - Settings is for the phone: appearance, screen and vibration. Match Rules is for
   cricket, and its values are remembered for the next match.
 - Settings for wides and no-balls show only while they count.
-- Use `NumberRow` for a small number in a list of settings.
+- Use `NumberRow` for a small number in a list of settings. Give it the same
+  limits as `whyRulesInvalid`.
 
 ## Scorecard
 
@@ -95,6 +100,6 @@ background use `logo-on-light.svg`, which has a green rim.
 
 ## Components
 
-`Theme`, `Page`, `Header`, `Screen`, `Section`, `Text`, `Button`, `Key`, `IconButton`, `Choices`,
-`Field`, `PlayerField`, `SwitchRow`, `NumberRow`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
+`Theme`, `Page`, `Header`, `Screen`, `Section`, `Text`, `Plate`, `Button`, `Key`, `ToolKey`, `IconButton`, `Choices`,
+`Field`, `PlayerField`, `SwitchRow`, `Stepper`, `NumberRow`, `DoubleRule`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
 `EmptyState`, `LogoMark`, `BrandSplash`, `Badge`, `BallMarker`, `Turf` (the mown stripes).

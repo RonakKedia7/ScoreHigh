@@ -1,5 +1,6 @@
 import { LINE_SCALE } from "@/constants/textScale";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import Plate from "./Plate";
 import Text from "./Text";
 
 type Option<T> = { value: T; label: string };
@@ -12,12 +13,16 @@ type ChoicesProps<T> = {
   columns?: number;
 };
 
+// A shallow tray: its top edge is in shadow.
+const RACK =
+  "gap-1.5 rounded-control border border-rule border-t-[3px] border-t-ruleDark bg-tray p-1.5";
+
 const inRows = <T,>(items: T[], size: number): T[][] =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, row) =>
     items.slice(row * size, (row + 1) * size),
   );
 
-/** Pick one of a few options. */
+/** Pick one of a few: plates on a rack, with the picked one pressed in. */
 const Choices = <T extends string | number | boolean>({
   options,
   value,
@@ -27,14 +32,17 @@ const Choices = <T extends string | number | boolean>({
   const choice = (option: Option<T>) => {
     const selected = option.value === value;
     return (
-      <Pressable
+      <Plate
         key={String(option.value)}
-        accessibilityRole="button"
+        pins
+        down={selected}
+        look={selected ? "green" : "paper"}
         accessibilityState={{ selected }}
         onPress={() => onChange(option.value)}
-        className={`min-h-[48px] items-center justify-center rounded-control border py-2.5 active:opacity-80 ${
-          columns ? "flex-1 px-1" : "min-w-[48px] max-w-full px-4"
-        } ${selected ? "border-forest bg-forest" : "border-ruleDark bg-paper"}`}
+        className={`min-h-[52px] ${
+          columns ? "flex-1" : "min-w-[52px] max-w-full"
+        }`}
+        faceClassName={`pb-2 pt-3 ${columns ? "px-0.5" : "px-4"}`}
       >
         <Text
           numberOfLines={1}
@@ -47,23 +55,25 @@ const Choices = <T extends string | number | boolean>({
         >
           {option.label}
         </Text>
-      </Pressable>
+      </Plate>
     );
   };
 
   if (!columns) {
     return (
-      <View className="flex-row flex-wrap gap-2">{options.map(choice)}</View>
+      <View className={`max-w-full flex-row flex-wrap self-start ${RACK}`}>
+        {options.map(choice)}
+      </View>
     );
   }
   return (
-    <View className="gap-2">
+    <View className={RACK}>
       {inRows(options, columns).map((row, index) => (
-        <View key={index} className="flex-row gap-2">
+        <View key={index} className="flex-row gap-1.5">
           {row.map(choice)}
           {/* Keeps a short last row in line with the others. */}
           {Array.from({ length: columns - row.length }, (_, gap) => (
-            <View key={gap} className="flex-1 border border-transparent px-1" />
+            <View key={gap} className="flex-1" />
           ))}
         </View>
       ))}

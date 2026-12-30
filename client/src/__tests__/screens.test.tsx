@@ -81,6 +81,8 @@ const type = (placeholder: string, text: string) =>
     screen.getAllByPlaceholderText(placeholder).at(-1)!,
     text,
   );
+const toggle = (name: string) =>
+  fireEvent.press(screen.getByRole("switch", { name }));
 const see = (text: string | RegExp) =>
   expect(screen.getAllByText(text).length).toBeGreaterThan(0);
 const pressTimes = async (count: number, name: string) => {
@@ -120,7 +122,7 @@ test("a whole match, from setup to result and back to the list", async () => {
   see("Enter both team names.");
   await type("Team A", "Alpha");
   await type("Team B", "Beta");
-  await type("Or another number", "1");
+  await type("Overs", "1");
   await press("Start Match");
   expect(screen).toHavePathname("/scoring");
 
@@ -213,11 +215,7 @@ test("wickets of each kind, with the next batter and bowler", async () => {
   await press("Run out");
   await press("Noor");
   await press("1");
-  await fireEvent(
-    screen.getByLabelText("Batters had crossed"),
-    "valueChange",
-    true,
-  );
+  await toggle("Batters had crossed");
   await type("New fielder name", "Fin");
   await press("Record Wicket");
   await type("New batter name", "Zed");
@@ -366,10 +364,27 @@ test("home leads with the latest unfinished match and what it needs", async () =
 test("wide and no-ball details show only while they count", async () => {
   await renderRouter("./src/app", { initialUrl: "/match-rules" });
   await fireEvent.changeText(screen.getAllByLabelText("Runs awarded")[1], "");
-  await fireEvent(screen.getByLabelText("Count wides"), "valueChange", false);
+  await toggle("Count wides");
   expect(screen.getAllByLabelText("Runs awarded")).toHaveLength(1);
-  await fireEvent(screen.getByLabelText("Count wides"), "valueChange", true);
+  await toggle("Count wides");
   expect(screen.getAllByLabelText("Runs awarded")[1].props.value).toBe("1");
+});
+
+test("a stepper stays within its limits and can go back to empty", async () => {
+  await renderRouter("./src/app", { initialUrl: "/match-rules" });
+  const limit = () =>
+    screen.getByLabelText("Most overs for one bowler").props.value;
+  await press("Most overs for one bowler, one fewer");
+  expect(limit()).toBe("");
+  await press("Most overs for one bowler, one more");
+  await press("Most overs for one bowler, one more");
+  expect(limit()).toBe("2");
+  await press("Most overs for one bowler, one fewer");
+  await press("Most overs for one bowler, one fewer");
+  expect(limit()).toBe("");
+  for (let i = 0; i < 6; i += 1) await press("Players a side, one more");
+  expect(screen.getByLabelText("Players a side").props.value).toBe("15");
+  await press("Use Standard Rules");
 });
 
 test("match rules are checked, used and remembered", async () => {
@@ -379,11 +394,11 @@ test("match rules are checked, used and remembered", async () => {
   await press("Save Rules");
   see("Overs per bowler must be at least 1.");
   await type("No limit", "2");
-  await fireEvent(screen.getByLabelText("Free hit"), "valueChange", false);
+  await toggle("Free hit");
   await press("Save Rules");
   await type("Team A", "One");
   await type("Team B", "Two");
-  await type("Or another number", "10");
+  await type("Overs", "10");
   await press("Start Match");
   expect(current().state.match.rules).toMatchObject({
     freeHitAfterNoBall: false,
@@ -518,11 +533,7 @@ test("scoring keys vibrate unless that is switched off, which is remembered", as
   expect(mockTap).toHaveBeenCalledTimes(1);
 
   await renderRouter("./src/app", { initialUrl: "/settings" });
-  await fireEvent(
-    screen.getByLabelText("Vibrate on scoring keys"),
-    "valueChange",
-    false,
-  );
+  await toggle("Vibrate when pressed");
   expect(mockKeyValues.get("vibration")).toBe("off");
 
   await renderRouter("./src/app", { initialUrl: "/scoring" });

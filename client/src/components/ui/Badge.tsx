@@ -7,7 +7,7 @@ const Badge = ({ label }: { label: string }) => (
   <View
     accessible
     accessibilityLiveRegion="polite"
-    className="rounded-full border border-brass bg-cream px-3 py-0.5"
+    className="rounded-plate border border-b-2 border-brass bg-paper px-3 py-0.5"
   >
     <Text
       maxFontSizeMultiplier={LINE_SCALE}

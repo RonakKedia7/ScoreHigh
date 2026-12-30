@@ -36,6 +36,7 @@ module.exports = {
     fontWeight: { normal: "400", semibold: "600", bold: "700" },
     borderRadius: {
       none: "0px",
+      plate: "8px",
       control: "10px",
       card: "14px",
       full: "9999px",

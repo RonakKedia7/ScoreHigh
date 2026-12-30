@@ -1,22 +1,19 @@
+import { TIGHT_SCALE } from "@/constants/textScale";
 import { useColors } from "@/hooks/useTheme";
 import { tapFeedback } from "@/utils/haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable } from "react-native";
-import { TIGHT_SCALE } from "@/constants/textScale";
+import Plate, { type PlateLook } from "./Plate";
 import Text from "./Text";
 
-const STYLES = {
-  run: { box: "border-ruleDark bg-paper", text: "text-key text-ink" },
-  boundary: { box: "border-pavilion bg-forest", text: "text-key text-ivory" },
-  wicket: {
-    box: "border-ballDark bg-ball",
-    text: "text-sm min-[340px]:text-base text-ivory",
-  },
+const STYLES: Record<string, { look: PlateLook; text: string }> = {
+  run: { look: "paper", text: "text-key text-ink" },
+  boundary: { look: "green", text: "text-key text-ivory" },
+  wicket: { look: "red", text: "text-sm min-[340px]:text-base text-ivory" },
   extra: {
-    box: "border-ruleDark bg-cream",
+    look: "cream",
     text: "text-sm min-[340px]:text-base text-brassDark",
   },
-  tool: { box: "border-transparent", text: "text-xs text-ink" },
 };
 
 type KeyProps = {
@@ -24,39 +21,64 @@ type KeyProps = {
   /** What a screen reader says, and what tests look for. */
   name: string;
   onPress: () => void;
-  variant?: keyof typeof STYLES;
-  /** Shown above the label. */
-  icon?: keyof typeof Ionicons.glyphMap;
+  variant?: "run" | "boundary" | "wicket" | "extra";
   /** Its size, such as h-16 flex-1. */
   className?: string;
 };
 
-/** A scoring key. It sinks onto its lower edge and gives a light tap. */
+/** A scoring key. */
 const Key = ({
   label,
   name,
   onPress,
   variant = "run",
-  icon,
   className = "",
-}: KeyProps) => {
+}: KeyProps) => (
+  <Plate
+    look={STYLES[variant].look}
+    accessibilityLabel={name}
+    onPress={onPress}
+    className={className}
+    faceClassName="px-0.5"
+  >
+    <Text
+      maxFontSizeMultiplier={TIGHT_SCALE}
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.8}
+      className={`font-semibold ${STYLES[variant].text}`}
+    >
+      {label}
+    </Text>
+  </Plate>
+);
+
+type ToolKeyProps = Omit<KeyProps, "variant"> & {
+  icon: keyof typeof Ionicons.glyphMap;
+};
+
+/** A key beside the scoring ones. It is flat, so the scoring keys stand out. */
+export const ToolKey = ({
+  label,
+  name,
+  icon,
+  onPress,
+  className = "",
+}: ToolKeyProps) => {
   const colors = useColors();
   return (
-    // The border shrinks by as much as the key moves, so nothing else shifts.
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={name}
       onPressIn={tapFeedback}
       onPress={onPress}
-      className={`items-center justify-center rounded-control border border-b-[3px] px-0.5 active:translate-y-[2px] active:border-b active:opacity-80 ${STYLES[variant].box} ${className}`}
+      className={`items-center justify-center rounded-plate active:bg-tray ${className}`}
     >
-      {icon ? <Ionicons name={icon} size={20} color={colors.ink} /> : null}
+      <Ionicons name={icon} size={20} color={colors.ink} />
       <Text
         maxFontSizeMultiplier={TIGHT_SCALE}
         numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        className={`font-semibold ${STYLES[variant].text}`}
+        className="text-xs font-semibold text-ink"
       >
         {label}
       </Text>

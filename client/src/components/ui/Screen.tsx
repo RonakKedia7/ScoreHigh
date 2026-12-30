@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import Page from "./Page";
+import DoubleRule from "./DoubleRule";
 import Header from "./Header";
 
 type ScreenProps = {
@@ -23,7 +24,9 @@ const Screen = ({ title, children, footer }: ScreenProps) => {
           onPress: () =>
             router.canGoBack() ? router.back() : router.replace("/"),
         }}
-      />
+      >
+        <DoubleRule />
+      </Header>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}

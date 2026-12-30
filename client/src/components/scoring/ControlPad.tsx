@@ -1,4 +1,4 @@
-import Key from "@/components/ui/Key";
+import Key, { ToolKey } from "@/components/ui/Key";
 import type { MatchState } from "@/domain";
 import type { Scorer } from "@/hooks/useScorer";
 import { makeDelivery, usualRuns } from "@/utils/deliveries";
@@ -80,32 +80,28 @@ const ControlPad = ({ state, scorer }: ControlPadProps) => {
         ))}
       </Row>
       <Row max="max-h-[56px]">
-        <Key
-          variant="tool"
+        <ToolKey
           icon="arrow-undo-outline"
           label="Undo"
           name="Undo"
           onPress={scorer.undo}
           className="flex-1"
         />
-        <Key
-          variant="tool"
+        <ToolKey
           icon="swap-horizontal"
           label="Swap"
           name="Swap strike"
           onPress={() => scorer.record({ type: "strikeCorrected" })}
           className="flex-1"
         />
-        <Key
-          variant="tool"
+        <ToolKey
           icon="walk-outline"
           label="Retire"
           name="Retire"
           onPress={() => router.navigate("/retire-batsman")}
           className="flex-1"
         />
-        <Key
-          variant="tool"
+        <ToolKey
           icon="create-outline"
           label="Other"
           name="Detailed Ball"

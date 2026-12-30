@@ -17,7 +17,11 @@
     "brass": "#A88637",
     "brassLight": "#DEC381",
     "ball": "#8E2A23",
-    "ballDark": "#651A15"
+    "ballDark": "#651A15",
+    "tray": "#E6DDC3",
+    "edge": "#BFB089",
+    "forestEdge": "#0A2419",
+    "board": "#0A1F17"
   },
   "dark": {
     "page": "#0E1512",
@@ -37,6 +41,10 @@
     "brass": "#A88637",
     "brassLight": "#DEC381",
     "ball": "#A5352D",
-    "ballDark": "#651A15"
+    "ballDark": "#651A15",
+    "tray": "#070B09",
+    "edge": "#36453C",
+    "forestEdge": "#0E3224",
+    "board": "#081812"
   }
 }

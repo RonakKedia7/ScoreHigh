@@ -4,7 +4,7 @@ import ErrorBanner from "@/components/ui/ErrorBanner";
 import NumberRow from "@/components/ui/NumberRow";
 import Screen from "@/components/ui/Screen";
 import SwitchRow from "@/components/ui/SwitchRow";
-import { whyRulesInvalid } from "@/domain";
+import { MAX_OVERS, whyRulesInvalid } from "@/domain";
 import {
   STANDARD_RULES,
   toRules,
@@ -43,7 +43,9 @@ const ExtraRules = ({ name, value, onChange, children }: ExtraRulesProps) => (
             label="Runs awarded"
             value={value.runs}
             onChange={(runs) => onChange({ ...value, runs })}
-            placeholder="1"
+            placeholder="0"
+            min={0}
+            max={10}
           />
           <SwitchRow
             label="Bowl it again"
@@ -101,12 +103,17 @@ export default function MatchRulesScreen() {
             value={form.players}
             onChange={(players) => change({ players })}
             placeholder="11"
+            min={2}
+            max={15}
           />
           <NumberRow
             label="Most overs for one bowler"
             value={form.oversPerBowler}
             onChange={(oversPerBowler) => change({ oversPerBowler })}
             placeholder="No limit"
+            min={1}
+            max={MAX_OVERS}
+            canBeEmpty
           />
           <SwitchRow
             label="Last man stands"

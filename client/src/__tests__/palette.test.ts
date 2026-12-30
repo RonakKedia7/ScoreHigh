@@ -26,6 +26,7 @@ const TEXT_ON: Partial<Record<Name, Name[]>> = {
   pavilion: ["ivory", "brassLight"],
   forest: ["ivory"],
   ball: ["ivory"],
+  board: ["ivory", "brassLight"],
 };
 const PAIRS = Object.entries(TEXT_ON).flatMap(([ground, texts]) =>
   texts.map((text) => [text, ground as Name] as const),

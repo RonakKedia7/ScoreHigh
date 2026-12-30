@@ -2,7 +2,7 @@ import { usePreferences } from "@/stores/usePreferences";
 import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
 
-/** A light tap for a scoring key, unless it's switched off in Settings. */
+/** A light tap for anything that clicks, unless it's switched off in Settings. */
 export const tapFeedback = () => {
   if (!usePreferences.getState().vibration) return;
   // The Android call needs no vibration permission, which the app blocks.

@@ -5,7 +5,9 @@ import ErrorBanner from "@/components/ui/ErrorBanner";
 import Field from "@/components/ui/Field";
 import ListRow from "@/components/ui/ListRow";
 import Screen from "@/components/ui/Screen";
+import Stepper from "@/components/ui/Stepper";
 import Text from "@/components/ui/Text";
+import { MAX_OVERS } from "@/domain";
 import {
   rulesText,
   toMatchSetup,
@@ -85,15 +87,16 @@ export default function NewMatchScreen() {
             value={form.overs.trim()}
             onChange={(overs) => change({ overs })}
           />
-          <Field
-            accessibilityLabel="Overs a side"
-            value={form.overs}
-            onChangeText={(overs) => change({ overs })}
-            placeholder="Or another number"
-            keyboardType="number-pad"
-            returnKeyType="done"
-            maxLength={2}
-          />
+          <View className="items-center">
+            <Stepper
+              label="Overs a side"
+              value={form.overs}
+              onChange={(overs) => change({ overs })}
+              placeholder="Overs"
+              min={1}
+              max={MAX_OVERS}
+            />
+          </View>
         </View>
       </Section>
 

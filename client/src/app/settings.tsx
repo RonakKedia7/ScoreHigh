@@ -45,7 +45,8 @@ export default function SettingsScreen() {
             onChange={preferences.setKeepAwake}
           />
           <SwitchRow
-            label="Vibrate on scoring keys"
+            label="Vibrate when pressed"
+            hint="Scoring keys, plates and switches"
             value={preferences.vibration}
             onChange={preferences.setVibration}
           />

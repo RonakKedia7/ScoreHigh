@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Modal, Pressable, View } from "react-native";
 import Animated, { SlideInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import DoubleRule from "./DoubleRule";
 import Text from "./Text";
 
 type SheetProps = {
@@ -45,7 +46,10 @@ const Sheet = ({ title, hint, onClose, children }: SheetProps) => {
             {hint ? (
               <Text className="mt-1 text-base text-muted">{hint}</Text>
             ) : null}
-            <View className="mt-5">{children}</View>
+            <View className="mt-3">
+              <DoubleRule />
+            </View>
+            <View className="mt-4">{children}</View>
           </View>
         </Animated.View>
       </View>
