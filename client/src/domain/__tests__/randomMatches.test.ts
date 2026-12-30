@@ -2,7 +2,10 @@ import {
   currentInnings,
   matchResult,
   nextStep,
+  partnerships,
   replay,
+  runsPerOver,
+  scoreAfter,
   targetFor,
   tryEvent,
   whyCannotBat,
@@ -47,6 +50,19 @@ const checkFigures = (state: MatchState) => {
     expect(ends.sort()).toEqual(atCrease.sort());
     const partnershipBalls = sum(fallOfWickets.map((w) => w.partnership.balls)) + partnership.balls;
     expect(partnershipBalls).toBe(innings.balls);
+
+    // The charts show the same innings.
+    const chart = runsPerOver(innings);
+    expect(sum(chart.map(({ runs }) => runs))).toBe(innings.runs);
+    expect(sum(chart.map((over) => over.wickets))).toBe(innings.wickets);
+    expect(scoreAfter(innings, overs.length)).toEqual({ runs: innings.runs, wickets: innings.wickets });
+    const latest = innings.timeline.at(-1)!;
+    expect([latest.runs, latest.balls]).toEqual([innings.runs, innings.balls]);
+    // Penalty runs before or after the innings belong to no partnership.
+    const outsidePlay = innings.timeline[0].runs + innings.penaltiesAfterEnd;
+    const stands = partnerships(innings);
+    expect(sum(stands.map(({ runs }) => runs)) + outsidePlay).toBe(innings.runs);
+    expect(stands.every(({ names }) => names.length > 0)).toBe(true);
   }
 };
 

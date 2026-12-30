@@ -122,7 +122,7 @@ describe("retirement", () => {
     const events = [start(), four, retire("hurt"), batterIn(), bat(2), bowled, batterIn("S"), six];
     const state = innings(events);
     expect(state.batters[0]).toMatchObject({ runs: 10, balls: 2, status: "batting" });
-    expect(state.fallOfWickets[0].partnership).toEqual({ runs: 6, balls: 3 });
+    expect(state.fallOfWickets[0].partnership).toEqual({ runs: 6, balls: 3, batterIds: ["S", "N", "X"] });
     expect(state.wickets).toBe(1);
   });
 
@@ -132,7 +132,7 @@ describe("retirement", () => {
     const state = innings([...events, batterIn("S")]);
     expect(state.wickets).toBe(1);
     expect(state.fallOfWickets).toHaveLength(1);
-    expect(state.fallOfWickets[0].partnership).toEqual({ runs: 6, balls: 3 });
+    expect(state.fallOfWickets[0].partnership).toEqual({ runs: 6, balls: 3, batterIds: ["S", "N", "X"] });
   });
 
   test("the non-striker can retire at the end of an over", () => {

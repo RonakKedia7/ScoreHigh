@@ -10,6 +10,7 @@ import ScoreBoard from "@/components/scoring/ScoreBoard";
 import BookPage from "@/components/ui/BookPage";
 import Button from "@/components/ui/Button";
 import ErrorBanner from "@/components/ui/ErrorBanner";
+import FormScroll from "@/components/ui/FormScroll";
 import { Laurels } from "@/components/ui/Moments";
 import Text from "@/components/ui/Text";
 import {
@@ -26,7 +27,7 @@ import { inningsTitle } from "@/utils/inningsText";
 import { usePreferences } from "@/stores/usePreferences";
 import { useKeepAwake } from "expo-keep-awake";
 import { Redirect } from "expo-router";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import Page from "@/components/ui/Page";
 
 /** Keeps the screen on for as long as it is drawn. */
@@ -129,36 +130,28 @@ export default function ScoringScreen() {
       {step.type === "ball" ? (
         <LiveScoring state={state} scorer={scorer} />
       ) : (
-        <KeyboardAvoidingView
-          className="flex-1"
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-        >
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ flexGrow: 1 }}
-          >
-            {midInnings && innings ? <OverStrip innings={innings} /> : null}
-            <BookPage>
-              <ErrorBanner message={scorer.error} />
-              {/* A new key clears half-filled inputs once the match moves on. */}
-              <StepPanel
-                key={events.length}
-                state={state}
-                scorer={scorer}
-                step={step}
+        // Clear enough to see the button below the last name as well.
+        <FormScroll clearance={100}>
+          {midInnings && innings ? <OverStrip innings={innings} /> : null}
+          <BookPage>
+            <ErrorBanner message={scorer.error} />
+            {/* A new key clears half-filled inputs once the match moves on. */}
+            <StepPanel
+              key={events.length}
+              state={state}
+              scorer={scorer}
+              step={step}
+            />
+            {events.length > 0 ? (
+              <Button
+                label="Undo Last Action"
+                variant="quiet"
+                className="mt-2"
+                onPress={scorer.undo}
               />
-              {events.length > 0 ? (
-                <Button
-                  label="Undo Last Action"
-                  variant="quiet"
-                  className="mt-2"
-                  onPress={scorer.undo}
-                />
-              ) : null}
-            </BookPage>
-          </ScrollView>
-        </KeyboardAvoidingView>
+            ) : null}
+          </BookPage>
+        </FormScroll>
       )}
     </Page>
   );

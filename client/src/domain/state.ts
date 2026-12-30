@@ -41,7 +41,9 @@ export type Innings = {
   bowlers: BowlerInnings[];
   overs: Over[];
   fallOfWickets: FallOfWicket[];
-  partnership: { runs: number; balls: number };
+  partnership: Partnership;
+  /** The total each time it could change, for the charts. */
+  timeline: TimelinePoint[];
   /** Null while a new batter is awaited, or with last man stands. */
   strikerId: string | null;
   nonStrikerId: string | null;
@@ -110,7 +112,27 @@ export type FallOfWicket = {
   batter: PlayerRef;
   runs: number;
   balls: number;
-  partnership: { runs: number; balls: number };
+  /** The over it fell in, from 1. */
+  over: number;
+  partnership: Partnership;
+};
+
+export type Partnership = {
+  runs: number;
+  balls: number;
+  /**
+   * Usually two. More if someone retired hurt, because that ends no
+   * partnership, and one with last man stands.
+   */
+  batterIds: string[];
+};
+
+/** The innings total after a ball or penalty runs. */
+export type TimelinePoint = {
+  /** The over it happened in, from 1. */
+  over: number;
+  balls: number;
+  runs: number;
 };
 
 export const otherTeam = (team: TeamId): TeamId =>

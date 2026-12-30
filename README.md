@@ -10,6 +10,7 @@ A cricket scoring app for Android and iOS, built with Expo and React Native. It 
 - Follows the MCC Laws, with settings for free hits, last man stands, bowler limits, wides and no-balls.
 - Super Overs, declarations, penalty runs, reduced overs and early endings.
 - Scorecard on screen and as a PDF.
+- Charts for runs per over, both innings compared, and partnerships.
 - Light and dark themes that follow the phone.
 
 ## Where things are

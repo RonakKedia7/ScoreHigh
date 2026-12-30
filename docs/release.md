@@ -22,7 +22,9 @@ CI can't check these.
 - [ ] Scoring keys, plates and switches vibrate, and stop when that is switched off in Settings.
 - [ ] The score plates, the W stamp after a wicket, the glow for a fifty and the ball for a win play smoothly, and never delay the next tap.
 - [ ] Undo from the result back into the last over.
-- [ ] Nothing is hidden by the keyboard when entering names.
+- [ ] Tap each input, top to bottom: new match, openers, next batter, next bowler, wicket and more options. The page moves up smoothly with the keyboard and the input stays in view. It settles back when the keyboard closes.
+- [ ] On New Match, Start Match sits right on top of the keyboard and can be pressed.
+- [ ] Tap and scroll the charts. The figures above each chart follow the over that was tapped.
 - [ ] Set the phone's text size to its largest. Text grows a little, then stops, and every screen keeps its shape.
 - [ ] With TalkBack or VoiceOver on, score an over.
 - [ ] Print or save the scorecard as a PDF.

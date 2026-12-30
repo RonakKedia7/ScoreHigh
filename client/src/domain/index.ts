@@ -1,5 +1,6 @@
 /** The scoring engine. Code outside this folder should import only from here. */
 export { ScoringError } from "./applyEvent";
+export * from "./charts";
 export { possibleWickets, type WicketChoice } from "./delivery";
 export { canSendBatter, whyCannotBat, whyCannotBowl } from "./eligibility";
 export { MAX_OVERS, replay, tryEvent, whyRulesInvalid } from "./engine";

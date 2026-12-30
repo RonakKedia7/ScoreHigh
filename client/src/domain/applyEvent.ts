@@ -28,6 +28,7 @@ import {
   type BowlerInnings,
   type Innings,
   type MatchState,
+  type Partnership,
 } from "./state";
 
 /** The event isn't allowed now. The message is written for the scorer. */
@@ -190,7 +191,8 @@ const startInnings = (state: MatchState, event: InningsStarted) => {
     bowlers: [],
     overs: [],
     fallOfWickets: [],
-    partnership: { runs: 0, balls: 0 },
+    partnership: { runs: 0, balls: 0, batterIds: [] },
+    timeline: [],
     strikerId: null,
     nonStrikerId: null,
     battingAlone: false,
@@ -204,7 +206,15 @@ const startInnings = (state: MatchState, event: InningsStarted) => {
   putBatterIn(state, innings, event.striker);
   putBatterIn(state, innings, event.nonStriker);
   startOver(state, innings, event.bowler);
+  addToTimeline(innings);
 };
+
+const addToTimeline = (innings: Innings) =>
+  innings.timeline.push({
+    over: innings.overs.length,
+    balls: innings.balls,
+    runs: innings.runs,
+  });
 
 const startOver = (state: MatchState, innings: Innings, bowler: PlayerRef) => {
   const overIndex = innings.overs.length;
@@ -337,6 +347,13 @@ const putBatterIn = (
   }
   if (innings.strikerId === null) innings.strikerId = player.id;
   else innings.nonStrikerId = player.id;
+  addPartners(innings.partnership, [player.id]);
+};
+
+const addPartners = (partnership: Partnership, ids: string[]) => {
+  for (const id of ids) {
+    if (!partnership.batterIds.includes(id)) partnership.batterIds.push(id);
+  }
 };
 
 /** A returning batter is no longer out, so that wicket never fell. */
@@ -346,8 +363,12 @@ const cancelRetiredOut = (innings: Innings, batter: BatterInnings) => {
   );
   const [removed] = innings.fallOfWickets.splice(index, 1);
   const next = innings.fallOfWickets[index]?.partnership ?? innings.partnership;
-  next.runs += removed.partnership.runs;
-  next.balls += removed.partnership.balls;
+  const { runs, balls, batterIds } = removed.partnership;
+  next.runs += runs;
+  next.balls += balls;
+  const joinedLater = next.batterIds;
+  next.batterIds = [...batterIds];
+  addPartners(next, joinedLater);
   innings.wickets -= 1;
 };
 
@@ -357,9 +378,13 @@ const wicketFalls = (innings: Innings, batter: BatterInnings) => {
     batter: batter.player,
     runs: innings.runs,
     balls: innings.balls,
+    over: innings.overs.length,
     partnership: innings.partnership,
   });
-  innings.partnership = { runs: 0, balls: 0 };
+  const stillIn = [innings.strikerId, innings.nonStrikerId].filter(
+    (id) => id !== null && id !== batter.player.id,
+  ) as string[];
+  innings.partnership = { runs: 0, balls: 0, batterIds: stillIn };
 };
 
 const BOWLER_CREDITED: RecordedDismissal[] = [
@@ -411,7 +436,14 @@ const retireBatter = (
 ) => {
   const batter = batterAt(innings, position);
   batter.status = reason === "hurt" ? "retiredHurt" : "retiredOut";
+  const { partnership } = innings;
   if (reason === "out") wicketFalls(innings, batter);
+  else if (partnership.runs === 0 && partnership.balls === 0) {
+    // They left before anything happened, so they had no part in it.
+    partnership.batterIds = partnership.batterIds.filter(
+      (id) => id !== batter.player.id,
+    );
+  }
   leaveCrease(innings, batter);
 };
 
@@ -494,6 +526,7 @@ const bowlDelivery = (
     wicket: wicket !== null,
     freeHit: innings.freeHit,
   });
+  addToTimeline(innings);
   innings.freeHit =
     rules.freeHitAfterNoBall &&
     (delivery.kind === "noBall" ||
@@ -570,4 +603,5 @@ const awardPenalty = (state: MatchState, team: TeamId) => {
   else innings.partnership.runs += PENALTY_RUNS;
   innings.runs += PENALTY_RUNS;
   innings.extras.penalties += PENALTY_RUNS;
+  addToTimeline(innings);
 };

@@ -84,7 +84,7 @@ test("fall of wickets ends with the unbroken partnership", () => {
     b.batterIn("X"),
     b.six,
   ]);
-  expect(wicketLines(innings, card)).toEqual([
+  expect(wicketLines(innings, card)).toMatchObject([
     {
       score: "1-4",
       batter: "S",

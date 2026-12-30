@@ -25,7 +25,8 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
   is Inter. Numbers stay in Inter by themselves, in headings too. Only the
   semibold of Barlow is bundled, so don't set another weight. Nothing is smaller than 13.
 - **Colour:** green for headers and main actions, red only for wickets, errors,
-  final confirmations and a match in progress, brass only for fine details. Use
+  final confirmations and a match in progress, brass only for fine details and the
+  second side in charts. Use
   `brassDark` for text. `palette.test.ts` checks that every text colour is
   readable.
 - **Themes:** `ui/Theme` gives every colour class its light or dark value, so
@@ -41,6 +42,9 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 - **Moments:** `ui/Moments` has the red stamp for a wicket, the glow for a fifty or
   hundred and the ball for a win. They play once, take no touches and end as a
   still picture. `utils/milestones` works out landmarks from the last ball.
+- **Keyboard:** put inputs in `ui/Screen` or `ui/FormScroll`, never in a plain
+  `ScrollView`. They move the page up with the keyboard until the line being
+  written on is in view. A `Screen`'s footer rides on top of the keyboard.
 - **Screen edges:** use `ui/Page`, not `SafeAreaView`, which adds its padding
   only after the screen has appeared and makes it jump.
 - **Opening a screen:** use `router.navigate`, not `push`, so a double tap opens
@@ -118,8 +122,21 @@ background use `logo-on-light.svg`, which has a green rim.
 - Ball by ball stays closed until asked for.
 - The PDF can't load the app's fonts, so it uses the phone's own.
 
+## Charts
+
+- They share the scorecard screen, behind the Scorecard and Charts choice. Their
+  figures come from `client/src/domain/charts.ts`, and always add up to the total.
+- The side that batted first is `leaf` and the other is `brass`, in every chart.
+  Those two stay apart for colour-blind readers in both themes, so check any
+  replacement. Red dots are wickets.
+- Tap an over to read its figures above the chart. A screen reader changes the
+  over by swiping up or down.
+- `ChartFrame` draws the axes. Its numbers are SVG text, the one exception to
+  using `ui/Text`.
+- An innings of one over, such as a Super Over, has no runs per over chart.
+
 ## Components
 
-`Theme`, `Page`, `BookPage`, `Header`, `Screen`, `Section`, `Text`, `Plate`, `Rack`, `NumberPlates`, `Button`, `Key`, `ToolKey`, `IconButton`, `Choices`,
+`Theme`, `Page`, `BookPage`, `Header`, `Screen`, `FormScroll`, `Section`, `Text`, `Plate`, `Rack`, `NumberPlates`, `Button`, `Key`, `ToolKey`, `IconButton`, `Choices`,
 `Field`, `PlayerField`, `SwitchRow`, `Stepper`, `NumberRow`, `DoubleRule`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
 `EmptyState`, `LogoMark`, `BrandSplash`, `Moments`, `Badge`, `BallMarker`, `Turf` (the mown stripes).

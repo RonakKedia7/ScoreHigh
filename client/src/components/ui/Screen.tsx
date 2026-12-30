@@ -1,9 +1,12 @@
 import { useRouter } from "expo-router";
-import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { useState, type ReactNode } from "react";
+import { View } from "react-native";
+import { KeyboardStickyView } from "react-native-keyboard-controller";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Page from "./Page";
 import BookPage from "./BookPage";
 import DoubleRule from "./DoubleRule";
+import FormScroll from "./FormScroll";
 import Header from "./Header";
 
 type ScreenProps = {
@@ -16,6 +19,8 @@ type ScreenProps = {
 /** A titled page with a back button that keeps inputs above the keyboard. */
 const Screen = ({ title, children, footer }: ScreenProps) => {
   const router = useRouter();
+  const { bottom } = useSafeAreaInsets();
+  const [footerHeight, setFooterHeight] = useState(0);
   return (
     <Page>
       <Header
@@ -28,23 +33,22 @@ const Screen = ({ title, children, footer }: ScreenProps) => {
       >
         <DoubleRule />
       </Header>
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ flexGrow: 1 }}
-        >
-          <BookPage>{children}</BookPage>
-        </ScrollView>
-        {footer ? (
-          <View className="border-t border-rule bg-page px-5 py-3">
+      <FormScroll clearance={(footer ? footerHeight : 0) + 24}>
+        <BookPage>{children}</BookPage>
+      </FormScroll>
+      {footer ? (
+        // Rides up on the keyboard, less the edge that Page already keeps clear.
+        <KeyboardStickyView offset={{ closed: 0, opened: bottom }}>
+          <View
+            className="border-t border-rule bg-page px-5 py-3"
+            onLayout={({ nativeEvent }) =>
+              setFooterHeight(nativeEvent.layout.height)
+            }
+          >
             {footer}
           </View>
-        ) : null}
-      </KeyboardAvoidingView>
+        </KeyboardStickyView>
+      ) : null}
     </Page>
   );
 };

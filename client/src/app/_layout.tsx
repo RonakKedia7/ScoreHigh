@@ -19,6 +19,7 @@ import { NavigationBar } from "expo-navigation-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
 import { Appearance, Platform } from "react-native";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
@@ -58,22 +59,24 @@ export default function RootLayout() {
     <Theme>
       <StatusBar style="light" />
       <NavigationBar style="auto" />
-      <ThemeProvider
-        value={{
-          ...DefaultTheme,
-          colors: { ...DefaultTheme.colors, background: page },
-        }}
-      >
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: page },
-            // Both slide and never fade: a fade shows the window through both
-            // screens, which looks like a blink.
-            animation: Platform.OS === "ios" ? "default" : "ios_from_right",
+      <KeyboardProvider>
+        <ThemeProvider
+          value={{
+            ...DefaultTheme,
+            colors: { ...DefaultTheme.colors, background: page },
           }}
-        />
-      </ThemeProvider>
+        >
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: page },
+              // Both slide and never fade: a fade shows the window through both
+              // screens, which looks like a blink.
+              animation: Platform.OS === "ios" ? "default" : "ios_from_right",
+            }}
+          />
+        </ThemeProvider>
+      </KeyboardProvider>
       <DialogHost />
       <BrandSplash />
     </Theme>

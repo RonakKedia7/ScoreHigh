@@ -5,6 +5,7 @@ import {
   renderRouter,
   screen,
 } from "expo-router/testing-library";
+import { router } from "expo-router";
 import { mkdtempSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -44,6 +45,9 @@ jest.mock("expo-sqlite/kv-store", () => ({
     setItemSync: (key: string, value: string) => mockKeyValues.set(key, value),
   },
 }));
+jest.mock("react-native-keyboard-controller", () =>
+  jest.requireActual("react-native-keyboard-controller/jest"),
+);
 const mockKeepAwake = jest.fn();
 jest.mock("expo-keep-awake", () => ({
   useKeepAwake: () => mockKeepAwake(),
@@ -646,4 +650,38 @@ test("closing the print window isn't an error, but a failure is", async () => {
   await press("Print or save as PDF");
   see("Couldn't open printing");
   await press("Close");
+});
+
+test("the charts follow the innings and the over that is picked", async () => {
+  await startScoring({ oversPerInnings: 2 });
+  await press("4 runs");
+  await pressTimes(5, "0 runs");
+  await type("New bowler name", "Cy");
+  await press(/Start Over|Start Bowling|Next Over/);
+
+  await act(async () => router.navigate("/scorecard"));
+  await press("Charts");
+  const read = (label: string) =>
+    screen.getByLabelText(label).props.accessibilityValue.text;
+  // The second over has a bowler but no ball yet.
+  expect(read("Runs per over")).toBe("Over 1, 4 runs");
+  expect(read("Run progress")).toMatch(/^Over 1, .* 4\/0$/);
+
+  await act(async () => router.back());
+  await press("1 run");
+  await act(async () => router.navigate("/scorecard"));
+  await press("Charts");
+  see("Runs per Over");
+  see("Run Progress"); // nothing to compare with yet
+  see("Sam & Noor");
+
+  const chart = screen.getByLabelText("Runs per over");
+  expect(read("Runs per over")).toBe("Over 2, 1 run");
+  await fireEvent(chart, "accessibilityAction", {
+    nativeEvent: { actionName: "decrement" },
+  });
+  expect(read("Runs per over")).toBe("Over 1, 4 runs");
+
+  await press("Scorecard");
+  see("Partnership");
 });

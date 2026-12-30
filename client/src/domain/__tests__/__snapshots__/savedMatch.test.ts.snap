@@ -124,9 +124,14 @@ exports[`a match saved by version 1.0 opens with the same figures 1`] = `
             "id": "S",
             "name": "S",
           },
+          "over": 1,
           "overs": "0.3",
           "partnership": {
             "balls": 3,
+            "batterIds": [
+              "S",
+              "N",
+            ],
             "runs": 14,
           },
           "runs": 14,
@@ -138,9 +143,14 @@ exports[`a match saved by version 1.0 opens with the same figures 1`] = `
             "id": "X",
             "name": "X",
           },
+          "over": 2,
           "overs": "1.1",
           "partnership": {
             "balls": 4,
+            "batterIds": [
+              "N",
+              "X",
+            ],
             "runs": 0,
           },
           "runs": 14,
@@ -152,9 +162,14 @@ exports[`a match saved by version 1.0 opens with the same figures 1`] = `
             "id": "T",
             "name": "T",
           },
+          "over": 2,
           "overs": "1.1",
           "partnership": {
             "balls": 0,
+            "batterIds": [
+              "N",
+              "T",
+            ],
             "runs": 0,
           },
           "runs": 14,
@@ -252,9 +267,14 @@ exports[`a match saved by version 1.0 opens with the same figures 1`] = `
             "id": "C",
             "name": "C",
           },
+          "over": 2,
           "overs": "1.3",
           "partnership": {
             "balls": 9,
+            "batterIds": [
+              "B",
+              "C",
+            ],
             "runs": 9,
           },
           "runs": 14,
