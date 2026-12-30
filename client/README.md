@@ -36,3 +36,4 @@ GitHub Actions runs these on every pull request and on `main`, and also bundles 
 | `src/stores` | Match setup and scoring state |
 | `src/utils` | Scoring logic and PDF export |
 | `src/types` | Shared types |
+| `src/domain` | New match and event model, not used by the app yet. See [scoring rules](../docs/scoring-rules.md) |
