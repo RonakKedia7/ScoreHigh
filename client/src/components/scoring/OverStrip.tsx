@@ -13,14 +13,16 @@ import Animated, {
 } from "react-native-reanimated";
 
 const BALLS_IN_OVER = 6;
+const BOX = { flexGrow: 1, minWidth: 39 };
 
-/** The latest over ball by ball, with a gap for each ball still to come. */
+/** The latest over ball by ball, with an empty box for each ball still to come. */
 const OverStrip = ({ innings }: { innings: Innings }) => {
   const short = useShortScreen();
   const scroller = useRef<ScrollViewInstance>(null);
   const over = innings.overs.at(-1)!;
-  // Short phones have no room for these beside the balls already bowled.
-  const toCome = short ? 0 : Math.max(0, BALLS_IN_OVER - over.balls);
+  // A short phone has no room for these beside the free hit badge.
+  const toCome =
+    short && innings.freeHit ? 0 : Math.max(0, BALLS_IN_OVER - over.balls);
   const earlier = innings.overs.slice(0, -1).slice(-3).map(overRuns);
 
   const freeHit = innings.freeHit ? <Badge label="Free hit" /> : null;
@@ -58,12 +60,17 @@ const OverStrip = ({ innings }: { innings: Innings }) => {
           onContentSizeChange={() =>
             scroller.current?.scrollToEnd({ animated: false })
           }
-          contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}
+          // Boxes fill the line, until there are too many for it.
+          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20 }}
         >
           {/* Each new ball pops in. Those already there stay still. */}
           <LayoutAnimationConfig skipEntering>
             {over.deliveries.map((ball, index) => (
-              <Animated.View key={index} entering={ZoomIn.duration(140)}>
+              <Animated.View
+                key={index}
+                entering={ZoomIn.duration(140)}
+                style={BOX}
+              >
                 <BallMarker ball={ball} />
               </Animated.View>
             ))}
@@ -71,7 +78,8 @@ const OverStrip = ({ innings }: { innings: Innings }) => {
           {Array.from({ length: toCome }, (_, index) => (
             <View
               key={`to-come-${index}`}
-              className="size-9 rounded-full border border-dashed border-brass"
+              className="-ml-px h-10 border border-ruleDark"
+              style={BOX}
             />
           ))}
         </ScrollView>

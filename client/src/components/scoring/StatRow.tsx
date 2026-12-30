@@ -10,28 +10,28 @@ type StatHeaderProps = {
   headingTitle?: boolean;
   /** The column that stands out: runs for batters, wickets for bowlers. */
   strongColumn?: number;
-  /** The band behind it, if it has one. */
-  className?: string;
 };
 
 /** Rates need more room than counts. */
 const widthOf = (index: number, columns: number) =>
   index === columns - 1 ? "w-[52px]" : index === 0 ? "w-9" : "w-7";
 
+// Columns are ruled from top to bottom, as in a scorebook.
+const COLUMN = "border-l border-rule text-center";
+
 export const StatHeader = ({
   title,
   columns,
   headingTitle = false,
   strongColumn = 0,
-  className = "",
 }: StatHeaderProps) => (
-  <View className={`flex-row items-center justify-between ${className}`}>
+  <View className="flex-row items-stretch justify-between border-b border-ink">
     {headingTitle ? (
       <Text
         heading
         accessibilityRole="header"
         maxFontSizeMultiplier={LINE_SCALE}
-        className="shrink text-lg text-ink"
+        className="shrink pb-1.5 text-lg text-ink"
       >
         {title}
       </Text>
@@ -43,12 +43,12 @@ export const StatHeader = ({
         {title}
       </Text>
     )}
-    <View className="shrink-0 flex-row">
+    <View className="shrink-0 flex-row items-stretch">
       {columns.map((column, index) => (
         <Text
           key={column}
           maxFontSizeMultiplier={TIGHT_SCALE}
-          className={`text-right text-xs ${index === strongColumn ? "font-semibold text-ink" : "text-muted"} ${widthOf(index, columns.length)}`}
+          className={`text-xs ${headingTitle ? "pt-1.5" : ""} ${COLUMN} ${index === strongColumn ? "font-semibold text-ink" : "text-muted"} ${widthOf(index, columns.length)}`}
         >
           {column}
         </Text>
@@ -61,17 +61,20 @@ export const StatHeader = ({
 export const StatValues = ({
   values,
   strongColumn = 0,
+  dense = false,
 }: {
   values: (string | number)[];
   strongColumn?: number;
+  /** For the live screen, where every line counts. */
+  dense?: boolean;
 }) => (
-  <View className="shrink-0 flex-row items-center">
+  <View className="shrink-0 flex-row items-stretch self-stretch">
     {values.map((value, index) => (
       <Text
         key={index}
         numberOfLines={1}
         maxFontSizeMultiplier={TIGHT_SCALE}
-        className={`text-right text-sm leading-[22px] ${widthOf(index, values.length)} ${index === strongColumn ? "font-semibold text-ink" : "text-muted"}`}
+        className={`text-sm ${dense ? "py-1.5" : "py-2.5 leading-[22px]"} ${COLUMN} ${widthOf(index, values.length)} ${index === strongColumn ? "font-semibold text-ink" : "text-muted"}`}
       >
         {value}
       </Text>

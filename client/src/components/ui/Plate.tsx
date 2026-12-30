@@ -17,6 +17,8 @@ type PlateProps = Omit<PressableProps, "children" | "style"> & {
   down?: boolean;
   /** The two pins that a number plate hangs from. */
   pins?: boolean;
+  /** A thicker edge and a longer press, for the scoring keys. */
+  deep?: boolean;
   /** Its size and place, such as h-16 flex-1. */
   className?: string;
   /** Its padding. */
@@ -32,6 +34,7 @@ const Plate = ({
   look = "paper",
   down = false,
   pins = false,
+  deep = false,
   className = "",
   faceClassName = "",
   children,
@@ -44,7 +47,7 @@ const Plate = ({
       accessibilityRole="button"
       onPressIn={tapFeedback}
       {...props}
-      className={`pb-1 ${className}`}
+      className={`${deep ? "pb-1.5" : "pb-1"} ${className}`}
     >
       {({ pressed }) => (
         <>
@@ -53,7 +56,11 @@ const Plate = ({
           />
           <View
             className={`grow items-center justify-center rounded-plate border ${face} ${faceClassName} ${
-              pressed || down ? "translate-y-1" : "translate-y-0"
+              pressed || down
+                ? deep
+                  ? "translate-y-1.5"
+                  : "translate-y-1"
+                : "translate-y-0"
             }`}
           >
             {pins ? (

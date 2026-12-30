@@ -35,6 +35,7 @@ const Key = ({
   className = "",
 }: KeyProps) => (
   <Plate
+    deep
     look={STYLES[variant].look}
     accessibilityLabel={name}
     onPress={onPress}
@@ -72,7 +73,7 @@ export const ToolKey = ({
       accessibilityLabel={name}
       onPressIn={tapFeedback}
       onPress={onPress}
-      className={`items-center justify-center rounded-plate active:bg-tray ${className}`}
+      className={`items-center justify-center rounded-plate active:bg-cream ${className}`}
     >
       <Ionicons name={icon} size={20} color={colors.ink} />
       <Text

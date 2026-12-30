@@ -46,7 +46,7 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
               batter,
               onStrike ? "on strike" : "not on strike",
             )}
-            className="min-h-[34px] flex-row items-center"
+            className="flex-row items-center border-b border-rule"
           >
             <View className="w-5">
               {onStrike ? (
@@ -63,6 +63,7 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
               {player.name}
             </Text>
             <StatValues
+              dense
               values={[
                 runs,
                 balls,
@@ -76,7 +77,7 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
       })}
       <Text
         maxFontSizeMultiplier={LINE_SCALE}
-        className="pb-2 pl-5 text-sm text-muted"
+        className="py-1.5 pl-5 text-sm text-muted"
       >
         Partnership{" "}
         <Text className="font-semibold text-ink">{partnership.runs}</Text> (

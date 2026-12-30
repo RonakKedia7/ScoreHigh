@@ -34,9 +34,9 @@ const InningsTabs = ({ state, selected, onSelect }: InningsTabsProps) => {
           accessibilityLabel={`${name}, ${score}`}
           accessibilityState={{ selected: active }}
           onPress={() => onSelect(index)}
-          className={`min-h-[58px] items-center justify-center rounded-t-control px-3 py-2 ${
+          className={`min-h-[58px] items-center justify-center rounded-t-control border-t-[3px] px-3 py-2 ${
             scrolls ? "w-[140px]" : "flex-1"
-          } ${active ? "bg-page" : "active:opacity-60"}`}
+          } ${active ? "border-brass bg-page" : "border-forest bg-forest/60 active:bg-forest"}`}
         >
           <Text
             numberOfLines={1}
@@ -57,13 +57,13 @@ const InningsTabs = ({ state, selected, onSelect }: InningsTabsProps) => {
     },
   );
 
-  if (!scrolls) return <View className="flex-row px-4">{tabs}</View>;
+  if (!scrolls) return <View className="flex-row gap-1.5 px-4">{tabs}</View>;
   return (
     <ScrollView
       ref={scroller}
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ paddingHorizontal: 16 }}
+      contentContainerStyle={{ gap: 6, paddingHorizontal: 16 }}
       // The scorecard opens on the latest innings, which is the last tab.
       onContentSizeChange={() =>
         scroller.current?.scrollToEnd({ animated: false })

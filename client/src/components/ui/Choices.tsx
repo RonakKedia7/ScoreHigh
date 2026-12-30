@@ -1,6 +1,7 @@
 import { LINE_SCALE } from "@/constants/textScale";
 import { View } from "react-native";
 import Plate from "./Plate";
+import Rack from "./Rack";
 import Text from "./Text";
 
 type Option<T> = { value: T; label: string };
@@ -12,10 +13,6 @@ type ChoicesProps<T> = {
   /** Equal widths, this many to a row. Without it, options wrap to fit. */
   columns?: number;
 };
-
-// A shallow tray: its top edge is in shadow.
-const RACK =
-  "gap-1.5 rounded-control border border-rule border-t-[3px] border-t-ruleDark bg-tray p-1.5";
 
 const inRows = <T,>(items: T[], size: number): T[][] =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, row) =>
@@ -61,13 +58,13 @@ const Choices = <T extends string | number | boolean>({
 
   if (!columns) {
     return (
-      <View className={`max-w-full flex-row flex-wrap self-start ${RACK}`}>
+      <Rack className="max-w-full flex-row flex-wrap self-start">
         {options.map(choice)}
-      </View>
+      </Rack>
     );
   }
   return (
-    <View className={RACK}>
+    <Rack>
       {inRows(options, columns).map((row, index) => (
         <View key={index} className="flex-row gap-1.5">
           {row.map(choice)}
@@ -77,7 +74,7 @@ const Choices = <T extends string | number | boolean>({
           ))}
         </View>
       ))}
-    </View>
+    </Rack>
   );
 };
 

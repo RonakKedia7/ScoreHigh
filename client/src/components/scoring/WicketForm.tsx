@@ -1,3 +1,4 @@
+import BatterSlip from "@/components/scoring/BatterSlip";
 import Button from "@/components/ui/Button";
 import Screen from "@/components/ui/Screen";
 import Section from "@/components/ui/Section";
@@ -192,6 +193,10 @@ const WicketForm = ({
 
   const striker = batterName(innings, innings.strikerId);
   const nonStriker = batterName(innings, innings.nonStrikerId);
+  const nonStrikerOut = running && out === "nonStriker";
+  const outId = nonStrikerOut ? innings.nonStrikerId : innings.strikerId;
+  const leaving = innings.batters.find(({ player }) => player.id === outId);
+  const bowler = innings.bowlers.find(({ player }) => player.id === bowlerId)!;
 
   return (
     <Screen
@@ -207,6 +212,18 @@ const WicketForm = ({
         </>
       }
     >
+      {leaving ? (
+        <BatterSlip
+          name={leaving.player.name}
+          note={
+            nonStrikerOut
+              ? "At the bowler's end"
+              : `Facing ${bowler.player.name}`
+          }
+          runs={leaving.runs}
+          balls={leaving.balls}
+        />
+      ) : null}
       {innings.freeHit ? (
         <Text className="mb-4 text-sm font-bold text-brassDark">
           Free hit: only the ways of being out off a no-ball count.

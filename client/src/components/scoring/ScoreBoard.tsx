@@ -1,5 +1,7 @@
 import Text from "@/components/ui/Text";
-import { LINE_SCALE, TIGHT_SCALE } from "@/constants/textScale";
+import NumberPlates from "@/components/ui/NumberPlates";
+import { LIGHT } from "@/constants/colors";
+import { LINE_SCALE } from "@/constants/textScale";
 import {
   count,
   formatOvers,
@@ -8,7 +10,7 @@ import {
   type MatchState,
 } from "@/domain";
 import { chaseOf } from "@/utils/inningsText";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { useShortScreen } from "@/hooks/useShortScreen";
 
 const rate = (runs: number, balls: number) =>
@@ -31,6 +33,9 @@ const Figure = ({ label, value }: { label: string; value: string }) => (
   </View>
 );
 
+/** Room kept beside the score for the overs and run rates. */
+const FIGURES_WIDTH = 118;
+
 type ScoreBoardProps = {
   state: MatchState;
   innings: Innings;
@@ -41,13 +46,15 @@ type ScoreBoardProps = {
 /** The match situation, on the green of the header. */
 const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
   const short = useShortScreen();
+  const { width, fontScale } = useWindowDimensions();
+  const figures = FIGURES_WIDTH * Math.min(Math.max(fontScale, 1), LINE_SCALE);
   const team = state.match.teams[innings.battingTeam].name;
   const { runs, wickets, balls, maxOvers } = innings;
   const spoken = `${runs} for ${wickets} after ${formatOvers(balls)} overs`;
 
   if (compact) {
     return (
-      <View className="flex-row items-baseline justify-between gap-3 px-5 pb-3">
+      <View className="flex-row items-center justify-between gap-3 px-5 pb-3">
         <Text
           heading
           numberOfLines={1}
@@ -56,50 +63,53 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
         >
           {team}
         </Text>
-        <Text
-          accessibilityLabel={spoken}
-          maxFontSizeMultiplier={LINE_SCALE}
-          className="text-xl font-semibold text-ivory"
-        >
-          {runs}/{wickets}
-          <Text className="text-base text-brassLight">
-            {" "}
+        <View className="flex-row items-center gap-2">
+          <NumberPlates
+            size="small"
+            value={`${runs}/${wickets}`}
+            label={spoken}
+            slashColor={LIGHT.ivory}
+          />
+          <Text
+            maxFontSizeMultiplier={LINE_SCALE}
+            className="text-base text-brassLight"
+          >
             ({formatOvers(balls)})
           </Text>
-        </Text>
+        </View>
       </View>
     );
   }
 
   const chase = chaseOf(state, innings);
+  const overs = (
+    <Figure label="Overs" value={`${formatOvers(balls)}/${maxOvers}`} />
+  );
 
   return (
     <View className="px-5 pb-3">
-      <Text
-        heading
-        numberOfLines={1}
-        maxFontSizeMultiplier={LINE_SCALE}
-        className="text-xl text-ivory"
-      >
-        {team}
-      </Text>
-      <View className="flex-row items-center justify-between">
-        <View
-          accessible
-          accessibilityLiveRegion="polite"
-          accessibilityLabel={spoken}
+      <View className="flex-row items-center justify-between gap-3">
+        <Text
+          heading
+          numberOfLines={1}
+          maxFontSizeMultiplier={LINE_SCALE}
+          className="shrink text-xl text-ivory"
         >
-          <Text
-            maxFontSizeMultiplier={TIGHT_SCALE}
-            className={`font-semibold text-ivory ${
-              short ? "text-score-sm" : "text-score"
-            }`}
-          >
-            {runs}/{wickets}
-          </Text>
-        </View>
+          {team}
+        </Text>
+        {/* A chase has one more figure, so the overs move up a line. */}
+        {chase ? overs : null}
+      </View>
+      <View className="mt-1 flex-row items-center justify-between">
+        <NumberPlates
+          size={short ? "medium" : "large"}
+          value={`${runs}/${wickets}`}
+          label={spoken}
+          maxWidth={width - 40 - figures}
+          slashColor={LIGHT.ivory}
+        />
         <View>
-          <Figure label="Overs" value={`${formatOvers(balls)}/${maxOvers}`} />
+          {chase ? null : overs}
           <Figure label="CRR" value={rate(runs, balls)} />
           {chase ? (
             <Figure label="RRR" value={rate(chase.needed, chase.ballsLeft)} />
@@ -107,7 +117,7 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
         </View>
       </View>
       {chase ? (
-        <View className="mt-1.5 flex-row justify-between gap-3 border-t border-brass pt-2">
+        <View className="mt-2 flex-row justify-between gap-3 border-t border-brass pt-1.5">
           <Text
             maxFontSizeMultiplier={LINE_SCALE}
             className="shrink text-base font-semibold text-ivory"

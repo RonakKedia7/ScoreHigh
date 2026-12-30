@@ -15,7 +15,8 @@ const EXTRAS: Record<ExtraKind, { label: string; name: string }> = {
 };
 
 // Keys share the space left on the screen, but never get too small to hit.
-const MIN_HEIGHT = 4 * 48 + 3 * 8 + 20;
+const MIN_HEIGHT = 4 * 48 + 3 * 8 + 23;
+const MAX_HEIGHT = 2 * 92 + 68 + 56 + 3 * 8 + 23;
 
 const Row = ({ max, children }: { max: string; children: ReactNode }) => (
   <View className={`min-h-[48px] flex-1 flex-row gap-2 ${max}`}>
@@ -54,61 +55,66 @@ const ControlPad = ({ state, scorer }: ControlPadProps) => {
 
   return (
     <View
-      className="justify-end gap-2 px-4 pb-2 pt-3"
+      className="justify-end"
       style={{ flexGrow: 1, flexShrink: 0, minHeight: MIN_HEIGHT }}
     >
-      <Row max="max-h-[88px]">{[0, 1, 2, 3].map(runKey)}</Row>
-      <Row max="max-h-[88px]">
-        {[4, 6, 5].map(runKey)}
-        <Key
-          variant="wicket"
-          label="Wicket"
-          name="Wicket"
-          onPress={() => router.navigate("/wicket")}
-          className="flex-1"
-        />
-      </Row>
-      <Row max="max-h-[64px]">
-        {extras.map((kind) => (
+      <View
+        className="gap-2 border-t-[3px] border-t-ruleDark bg-tray px-4 pb-2 pt-3"
+        style={{ flex: 1, maxHeight: MAX_HEIGHT }}
+      >
+        <Row max="max-h-[92px]">{[0, 1, 2, 3].map(runKey)}</Row>
+        <Row max="max-h-[92px]">
+          {[4, 6, 5].map(runKey)}
           <Key
-            key={kind}
-            variant="extra"
-            {...EXTRAS[kind]}
-            onPress={() => setExtra(kind)}
+            variant="wicket"
+            label="Wicket"
+            name="Wicket"
+            onPress={() => router.navigate("/wicket")}
             className="flex-1"
           />
-        ))}
-      </Row>
-      <Row max="max-h-[56px]">
-        <ToolKey
-          icon="arrow-undo-outline"
-          label="Undo"
-          name="Undo"
-          onPress={scorer.undo}
-          className="flex-1"
-        />
-        <ToolKey
-          icon="swap-horizontal"
-          label="Swap"
-          name="Swap strike"
-          onPress={() => scorer.record({ type: "strikeCorrected" })}
-          className="flex-1"
-        />
-        <ToolKey
-          icon="walk-outline"
-          label="Retire"
-          name="Retire"
-          onPress={() => router.navigate("/retire-batsman")}
-          className="flex-1"
-        />
-        <ToolKey
-          icon="create-outline"
-          label="Other"
-          name="Detailed Ball"
-          onPress={() => router.navigate("/detailed-ball")}
-          className="flex-1"
-        />
-      </Row>
+        </Row>
+        <Row max="max-h-[68px]">
+          {extras.map((kind) => (
+            <Key
+              key={kind}
+              variant="extra"
+              {...EXTRAS[kind]}
+              onPress={() => setExtra(kind)}
+              className="flex-1"
+            />
+          ))}
+        </Row>
+        <Row max="max-h-[56px]">
+          <ToolKey
+            icon="arrow-undo-outline"
+            label="Undo"
+            name="Undo"
+            onPress={scorer.undo}
+            className="flex-1"
+          />
+          <ToolKey
+            icon="swap-horizontal"
+            label="Swap"
+            name="Swap strike"
+            onPress={() => scorer.record({ type: "strikeCorrected" })}
+            className="flex-1"
+          />
+          <ToolKey
+            icon="walk-outline"
+            label="Retire"
+            name="Retire"
+            onPress={() => router.navigate("/retire-batsman")}
+            className="flex-1"
+          />
+          <ToolKey
+            icon="create-outline"
+            label="Other"
+            name="Detailed Ball"
+            onPress={() => router.navigate("/detailed-ball")}
+            className="flex-1"
+          />
+        </Row>
+      </View>
 
       {extra ? (
         <ExtrasSheet

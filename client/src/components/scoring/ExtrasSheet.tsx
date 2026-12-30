@@ -4,6 +4,7 @@ import type { Delivery } from "@/domain";
 import { makeDelivery, usualRuns, type RunsFrom } from "@/utils/deliveries";
 import { useState } from "react";
 import Key from "@/components/ui/Key";
+import Rack from "@/components/ui/Rack";
 import Sheet from "@/components/ui/Sheet";
 import { View } from "react-native";
 
@@ -68,7 +69,7 @@ const ExtrasSheet = ({ kind, penalty, onPick, onClose }: ExtrasSheetProps) => {
         </View>
       ) : null}
 
-      <View className="flex-row flex-wrap gap-2">
+      <Rack className="flex-row flex-wrap">
         {options.map((runs) => (
           <Key
             key={runs}
@@ -78,7 +79,7 @@ const ExtrasSheet = ({ kind, penalty, onPick, onClose }: ExtrasSheetProps) => {
             className="h-16 min-w-[22%] flex-1"
           />
         ))}
-      </View>
+      </Rack>
 
       <Button
         label="Cancel"

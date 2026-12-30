@@ -47,7 +47,7 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 - **Things that click:** build them on `ui/Plate`. Its face sinks onto a solid
   lower edge, so it needs no shadow, and nothing around it moves. It gives a
   light vibration, unless that is switched off in Settings. There is no sound.
-- **Choices** are plates on a rack, and the picked one stays pressed in. **On and
+- **Choices** are plates on a `Rack`, and the picked one stays pressed in. **On and
   off** are words on a plate that slides in its slot. **Names** are written on a
   line. **Small numbers** use `ui/Stepper`, which can also be typed in.
 - **Questions:** call `confirm()`. Use `ui/Sheet` for quick choices.
@@ -67,6 +67,11 @@ background use `logo-on-light.svg`, which has a green rim.
 
 ## Live scoring screen
 
+- The score is `ui/NumberPlates`, and only the digits that change drop in. Plates
+  get narrower for a long score, never shorter, so nothing below them moves.
+- An over is a row of joined boxes, with an empty one for each ball to come. A dot
+  ball is a dot, and a six has a brass line under it.
+- The keys are plates with a deeper edge, on one tray across the screen.
 - The score sits on the green header, then the players, the over and the keys.
 - The keys are fixed at the bottom. They shrink to 48px before the player
   figures start to scroll.
@@ -90,8 +95,12 @@ background use `logo-on-light.svg`, which has a green rim.
 
 - The screen and the PDF take their wording from `client/src/utils/scorecardText.ts`,
   so they always agree.
-- Names wrap and are never cut short. The dismissal has its own line below.
-- `StatHeader` and `StatValues` draw every batting and bowling table. Runs stand
+- Each innings is a `BookPage`, with the double red line of a scorebook's margin.
+  The PDF has the same line.
+- Names wrap and are never cut short. The dismissal is below the name, in the same
+  column, so the ruled lines run unbroken.
+- `StatHeader` and `StatValues` draw every batting and bowling table, with ruled
+  columns. Runs stand
   out for batters, wickets for bowlers.
 - A bowler's `wd` and `nb` are the runs given away, so they add up to the
   innings extras. Runs hit off a no-ball belong to the batter.
@@ -100,6 +109,6 @@ background use `logo-on-light.svg`, which has a green rim.
 
 ## Components
 
-`Theme`, `Page`, `Header`, `Screen`, `Section`, `Text`, `Plate`, `Button`, `Key`, `ToolKey`, `IconButton`, `Choices`,
+`Theme`, `Page`, `Header`, `Screen`, `Section`, `Text`, `Plate`, `Rack`, `NumberPlates`, `Button`, `Key`, `ToolKey`, `IconButton`, `Choices`,
 `Field`, `PlayerField`, `SwitchRow`, `Stepper`, `NumberRow`, `DoubleRule`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
 `EmptyState`, `LogoMark`, `BrandSplash`, `Badge`, `BallMarker`, `Turf` (the mown stripes).

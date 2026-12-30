@@ -1,7 +1,6 @@
 import { LIGHT } from "@/constants/colors";
 import { LOGO_SVG } from "@/constants/logo";
 import {
-  ballLabel,
   count,
   inningsScorecard,
   resultText,
@@ -10,6 +9,7 @@ import {
   type MatchState,
   type ScoredDelivery,
 } from "@/domain";
+import { ballMark } from "./ballText";
 import { overRuns } from "./inningsText";
 import {
   bowlerExtrasText,
@@ -49,6 +49,10 @@ const table = (title: string, columns: string[], rows: string) => `
     <tbody>${rows}</tbody>
   </table>`;
 
+/** Each digit on its own plate, as on the scoreboard. */
+const plates = (score: string) =>
+  score.replace(/\d/g, (digit) => `<span class="plate">${digit}</span>`);
+
 const ballClass = ({ delivery, wicket }: ScoredDelivery) => {
   if (wicket) return "ball wicket";
   const { kind, runs } = delivery;
@@ -58,7 +62,9 @@ const ballClass = ({ delivery, wicket }: ScoredDelivery) => {
   ) {
     return "ball extra";
   }
-  if (runs && runs.ran === 0 && runs.boundary > 0) return "ball boundary";
+  if (runs && runs.ran === 0 && runs.boundary > 0) {
+    return `ball boundary${runs.boundary === 6 ? " six" : ""}`;
+  }
   return "ball";
 };
 
@@ -81,7 +87,7 @@ const inningsHtml = (state: MatchState, innings: Innings) => {
       <td class="figure strong">${card.extras.total}</td></tr>
     <tr class="total"><td colspan="4"><span class="strong">Total</span>
       <span class="muted">${oversText(card.overs)}, run rate ${(card.runRate ?? 0).toFixed(2)}${card.target === null ? "" : `, target ${card.target}`}</span></td>
-      <td class="figure score" colspan="2">${card.runs}/${card.wickets}</td></tr>`;
+      <td class="score" colspan="2">${plates(`${card.runs}/${card.wickets}`)}</td></tr>`;
 
   const bowling = card.bowling
     .map((bowler) => {
@@ -111,7 +117,7 @@ const inningsHtml = (state: MatchState, innings: Innings) => {
         ${over.deliveries
           .map(
             (ball) =>
-              `<span class="${ballClass(ball)}">${ballLabel(ball)}</span>`,
+              `<span class="${ballClass(ball)}">${ballMark(ball)}</span>`,
           )
           .join("")}
       </div>`,
@@ -186,8 +192,12 @@ header {
 header svg { float: right; height: 58px; margin-left: 16px; width: 58px; }
 h1 { color: ${LIGHT.ivory}; font-size: 26px; line-height: 1.25; }
 .result { color: ${LIGHT.ivory}; font-size: 15px; font-weight: 600; margin: 4px 0; }
-section { padding-top: 24px; }
-section { break-inside: avoid; }
+section {
+  border-left: 4px double ${LIGHT.margin};
+  break-inside: avoid;
+  margin-top: 24px;
+  padding-left: 12px;
+}
 .main { break-inside: auto; }
 section + .main { break-before: page; }
 h2 {
@@ -207,12 +217,34 @@ th.figure { color: ${LIGHT.muted}; font-size: 12px; font-weight: 400; }
 .title { font-size: 16px; }
 td { border-bottom: 1px solid ${LIGHT.rule}; padding: 6px 0; vertical-align: top; }
 tr { break-inside: avoid; }
-.figure { padding-left: 10px; text-align: right; white-space: nowrap; }
+.figure {
+  border-left: 1px solid ${LIGHT.rule};
+  min-width: 42px;
+  padding-left: 8px;
+  padding-right: 8px;
+  text-align: center;
+  white-space: nowrap;
+}
 .strong { font-weight: 600; }
 .muted, .note { color: ${LIGHT.muted}; }
 .note { display: block; font-size: 12px; }
-.total td { background: ${LIGHT.cream}; padding: 8px 6px; vertical-align: middle; }
-.score { font-size: 19px; font-weight: 700; }
+.total td {
+  border-bottom: 2px solid ${LIGHT.ink};
+  border-top: 1px solid ${LIGHT.ink};
+  padding: 8px 0;
+  vertical-align: middle;
+}
+.score { font-size: 19px; font-weight: 700; text-align: right; white-space: nowrap; }
+.plate {
+  background: ${LIGHT.board};
+  border-radius: 3px;
+  color: ${LIGHT.ivory};
+  display: inline-block;
+  line-height: 26px;
+  margin: 0 1px;
+  text-align: center;
+  width: 19px;
+}
 p { padding-top: 8px; }
 .overs { font-size: 0; }
 .over {
@@ -229,18 +261,18 @@ p { padding-top: 8px; }
 .runs { color: ${LIGHT.muted}; float: right; }
 .ball {
   border: 1px solid ${LIGHT.ruleDark};
-  border-radius: 12px;
   display: inline-block;
   font-size: 11px;
   font-weight: 600;
   line-height: 20px;
-  margin: 0 4px 3px 0;
+  margin: 0 -1px 3px 0;
   min-width: 22px;
   padding: 0 5px;
   text-align: center;
 }
-.boundary { background: ${LIGHT.forest}; border-color: ${LIGHT.forest}; color: ${LIGHT.ivory}; }
-.wicket { background: ${LIGHT.ball}; border-color: ${LIGHT.ball}; color: ${LIGHT.ivory}; }
-.extra { background: ${LIGHT.cream}; border-color: ${LIGHT.brass}; color: ${LIGHT.brassDark}; }
+.boundary { background: ${LIGHT.forest}; color: ${LIGHT.ivory}; }
+.six { box-shadow: inset 0 -2px 0 ${LIGHT.brass}; }
+.wicket { background: ${LIGHT.ball}; color: ${LIGHT.ivory}; }
+.extra { background: ${LIGHT.cream}; color: ${LIGHT.brassDark}; }
 footer { color: ${LIGHT.muted}; font-size: 11px; padding-top: 24px; text-align: center; }
 `;

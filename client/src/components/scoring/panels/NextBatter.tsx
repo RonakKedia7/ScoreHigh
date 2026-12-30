@@ -1,3 +1,4 @@
+import BatterSlip from "@/components/scoring/BatterSlip";
 import Button from "@/components/ui/Button";
 import Section from "@/components/ui/Section";
 import PlayerField from "@/components/ui/PlayerField";
@@ -75,25 +76,13 @@ const NextBatter = ({ state, innings, scorer }: NextBatterProps) => {
   return (
     <View>
       {lastOut ? (
-        <View
-          accessible
-          className="mb-6 flex-row items-center justify-between gap-3"
-        >
-          <View className="flex-1">
-            <Text className="text-base font-semibold text-ink">
-              {lastOut.player.name}
-            </Text>
-            <Text className="text-sm text-danger">
-              {batterStatusText(lastOut)}
-            </Text>
-          </View>
-          <Text className="text-lg font-semibold text-ink">
-            {lastOut.runs}{" "}
-            <Text className="text-base font-normal text-muted">
-              ({lastOut.balls})
-            </Text>
-          </Text>
-        </View>
+        <BatterSlip
+          out
+          name={lastOut.player.name}
+          note={batterStatusText(lastOut)}
+          runs={lastOut.runs}
+          balls={lastOut.balls}
+        />
       ) : null}
       {someoneLeft ? (
         <>

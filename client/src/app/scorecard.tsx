@@ -1,5 +1,6 @@
 import BallByBall from "@/components/scorecard/BallByBall";
 import BattingTable from "@/components/scorecard/BattingTable";
+import BookPage from "@/components/scorecard/BookPage";
 import BowlingTable from "@/components/scorecard/BowlingTable";
 import FallOfWickets from "@/components/scorecard/FallOfWickets";
 import InningsTabs from "@/components/scorecard/InningsTabs";
@@ -36,27 +37,29 @@ export default function ScorecardScreen() {
         // A new innings starts at its top.
         key={selected}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 20, paddingBottom: 32 }}
+        contentContainerStyle={{ flexGrow: 1 }}
       >
-        {innings && card ? (
-          <>
-            <BattingTable
-              card={card}
-              didNotBatLabel={didNotBatLabel(state, innings)}
+        <BookPage>
+          {innings && card ? (
+            <>
+              <BattingTable
+                card={card}
+                didNotBatLabel={didNotBatLabel(state, innings)}
+              />
+              <BowlingTable state={state} innings={innings} card={card} />
+              <FallOfWickets
+                title={wicketsTitle(card)}
+                lines={wicketLines(innings, card)}
+              />
+              <BallByBall innings={innings} />
+            </>
+          ) : (
+            <EmptyState
+              title="No innings yet"
+              message="The scorecard fills in once play starts."
             />
-            <BowlingTable state={state} innings={innings} card={card} />
-            <FallOfWickets
-              title={wicketsTitle(card)}
-              lines={wicketLines(innings, card)}
-            />
-            <BallByBall innings={innings} />
-          </>
-        ) : (
-          <EmptyState
-            title="No innings yet"
-            message="The scorecard fills in once play starts."
-          />
-        )}
+          )}
+        </BookPage>
       </ScrollView>
     </Page>
   );

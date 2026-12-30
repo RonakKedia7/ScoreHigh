@@ -21,7 +21,8 @@
     "tray": "#E6DDC3",
     "edge": "#BFB089",
     "forestEdge": "#0A2419",
-    "board": "#0A1F17"
+    "board": "#0A1F17",
+    "margin": "#C9857F"
   },
   "dark": {
     "page": "#0E1512",
@@ -45,6 +46,7 @@
     "tray": "#070B09",
     "edge": "#36453C",
     "forestEdge": "#0E3224",
-    "board": "#081812"
+    "board": "#081812",
+    "margin": "#7C4A45"
   }
 }

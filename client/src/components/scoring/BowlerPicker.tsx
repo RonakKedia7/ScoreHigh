@@ -1,5 +1,6 @@
 import Button from "@/components/ui/Button";
-import ListRow from "@/components/ui/ListRow";
+import Plate from "@/components/ui/Plate";
+import Rack from "@/components/ui/Rack";
 import Section from "@/components/ui/Section";
 import Field from "@/components/ui/Field";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/domain";
 import { NO_CHOICE, resolvePlayer } from "@/utils/players";
 import { useState } from "react";
+import Text from "@/components/ui/Text";
 import { View } from "react-native";
 
 type BowlerPickerProps = {
@@ -53,17 +55,25 @@ const BowlerPicker = ({
     <View>
       {available.length > 0 ? (
         <Section title={title}>
-          <View className="-mt-3">
+          <Rack>
             {available.map((player) => (
-              <ListRow
+              <Plate
                 key={player.id}
-                label={player.name}
-                name={`Bowl ${player.name}`}
-                value={figuresOf(player.id)}
+                accessibilityLabel={`Bowl ${player.name}`}
+                accessibilityHint={figuresOf(player.id)}
                 onPress={() => onPick(player)}
-              />
+                className="min-h-[54px]"
+                faceClassName="flex-row justify-between gap-3 px-4 py-2"
+              >
+                <Text className="flex-1 text-base font-semibold text-ink">
+                  {player.name}
+                </Text>
+                <Text className="text-base text-muted">
+                  {figuresOf(player.id)}
+                </Text>
+              </Plate>
             ))}
-          </View>
+          </Rack>
         </Section>
       ) : null}
       {canAdd ? (

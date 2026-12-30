@@ -555,7 +555,10 @@ test("the live screen shows the over, the partnership and the chase", async () =
   await press("Add & Start Over");
   see("2nd over: 0 runs");
   see("Before: 6");
-  await pressTimes(6, "0 runs");
+  await press("0 runs");
+  // A dot ball is a dot, as in a scorebook.
+  see("•");
+  await pressTimes(5, "0 runs");
 
   see("Sam");
   see("5* (8)");

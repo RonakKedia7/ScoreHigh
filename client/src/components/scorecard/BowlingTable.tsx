@@ -23,7 +23,6 @@ const BowlingTable = ({ state, innings, card }: BowlingTableProps) => (
       headingTitle
       columns={BOWLING_COLUMNS}
       strongColumn={3}
-      className="border-b border-ink pb-1.5"
     />
     {card.bowling.map((bowler) => {
       const extras = bowlerExtrasText(state, innings, bowler.player.id);
@@ -37,9 +36,9 @@ const BowlingTable = ({ state, innings, card }: BowlingTableProps) => (
           ]
             .filter(Boolean)
             .join(", ")}
-          className="flex-row items-start border-b border-rule py-2.5"
+          className="flex-row items-stretch border-b border-rule"
         >
-          <View className="flex-1 pr-2">
+          <View className="flex-1 py-2.5 pr-2">
             <Text className="text-base font-semibold text-ink">
               {bowler.player.name}
             </Text>
