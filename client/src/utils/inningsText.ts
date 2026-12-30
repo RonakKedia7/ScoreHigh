@@ -1,5 +1,10 @@
 import {
   count,
+  currentInnings,
+  inningsEnd,
+  nextStep,
+  targetFor,
+  tossText,
   type Innings,
   type InningsScorecard,
   type MatchState,
@@ -40,3 +45,28 @@ export const bestBowler = ({ bowling }: InningsScorecard) =>
 
 export const overText = (innings: Innings): string =>
   `${ordinal(innings.overs.length)} over: ${count(overRuns(innings.overs.at(-1)!), "run")}`;
+
+/** What the side batting still needs, or null unless it is chasing. */
+export const chaseOf = (state: MatchState, innings: Innings) => {
+  const target = targetFor(state, innings);
+  if (target === null || inningsEnd(state, innings)) return null;
+  return {
+    target,
+    needed: target - innings.runs,
+    ballsLeft: innings.maxOvers * 6 - innings.balls,
+  };
+};
+
+/** Where an unfinished match stands, in one line. */
+export const situationText = (state: MatchState): string => {
+  const step = nextStep(state);
+  if (step.type === "decideTie") return "Scores level";
+  if (step.type === "startInnings" && state.innings.length > 0) {
+    return step.round > 0 ? "Super Over" : "Innings break";
+  }
+  const innings = currentInnings(state);
+  const chase = innings && chaseOf(state, innings);
+  if (!chase) return tossText(state.match);
+  const team = state.match.teams[innings.battingTeam].name;
+  return `${team} need ${chase.needed} from ${count(chase.ballsLeft, "ball")}`;
+};

@@ -43,6 +43,15 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 - While a name is being entered, the header is one line, to leave room for the
   keyboard.
 
+## Home, new match and settings
+
+- Home leads with the latest unfinished match and what it needs next. Only one
+  button is green: Continue Scoring if there is a match, otherwise New Match.
+- Setting up a match is one page. The rules open on their own screen, and their
+  row sums them up in a line.
+- Settings for wides and no-balls show only while they count.
+- Use `NumberRow` for a small number in a list of settings.
+
 ## Scorecard
 
 - The screen and the PDF take their wording from `client/src/utils/scorecardText.ts`,
@@ -58,5 +67,5 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 ## Components
 
 `Header`, `Screen`, `Section`, `Text`, `Button`, `Key`, `IconButton`, `Choices`,
-`Field`, `PlayerField`, `SwitchRow`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
+`Field`, `PlayerField`, `SwitchRow`, `NumberRow`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
 `EmptyState`, `Badge`, `BallMarker`, `Turf` (the mown stripes).

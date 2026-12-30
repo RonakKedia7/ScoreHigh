@@ -2,12 +2,11 @@ import Text from "@/components/ui/Text";
 import {
   count,
   formatOvers,
-  inningsEnd,
   runRate,
-  targetFor,
   type Innings,
   type MatchState,
 } from "@/domain";
+import { chaseOf } from "@/utils/inningsText";
 import { View } from "react-native";
 import { useShortScreen } from "@/hooks/useShortScreen";
 import { MAX_FONT_SCALE } from "./StatRow";
@@ -66,10 +65,7 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
     );
   }
 
-  const target = targetFor(state, innings);
-  const chasing = target !== null && !inningsEnd(state, innings);
-  const needed = (target ?? 0) - runs;
-  const ballsLeft = maxOvers * 6 - balls;
+  const chase = chaseOf(state, innings);
 
   return (
     <View className="px-5 pb-3">
@@ -94,17 +90,19 @@ const ScoreBoard = ({ state, innings, compact = false }: ScoreBoardProps) => {
         <View>
           <Figure label="Overs" value={`${formatOvers(balls)}/${maxOvers}`} />
           <Figure label="CRR" value={rate(runs, balls)} />
-          {chasing ? (
-            <Figure label="RRR" value={rate(needed, ballsLeft)} />
+          {chase ? (
+            <Figure label="RRR" value={rate(chase.needed, chase.ballsLeft)} />
           ) : null}
         </View>
       </View>
-      {chasing ? (
+      {chase ? (
         <View className="mt-1.5 flex-row justify-between border-t border-brass pt-2">
           <Text className="text-base font-semibold text-ivory">
-            Need {needed} from {count(ballsLeft, "ball")}
+            Need {chase.needed} from {count(chase.ballsLeft, "ball")}
           </Text>
-          <Text className="text-base text-brassLight">Target {target}</Text>
+          <Text className="text-base text-brassLight">
+            Target {chase.target}
+          </Text>
         </View>
       ) : null}
     </View>

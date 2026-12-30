@@ -110,7 +110,7 @@ test("a whole match, from setup to result and back to the list", async () => {
   see("Enter both team names.");
   await type("Team A", "Alpha");
   await type("Team B", "Beta");
-  await type("20", "1");
+  await type("Or another number", "1");
   await press("Start Match");
   expect(screen).toHavePathname("/scoring");
 
@@ -147,7 +147,9 @@ test("an unfinished match continues from the list", async () => {
   await press("2 runs");
   await act(async () => useMatchStore.getState().closeMatch());
   await renderRouter("./src/app", { initialUrl: "/" });
-  await press(/^A vs B/);
+  see("In progress");
+  see("A won the toss and chose to bat");
+  await press("Continue Scoring");
   expect(screen).toHavePathname("/scoring");
   expect(score()).toBe("2/0");
   await press("1 run");
@@ -332,9 +334,37 @@ test("last man stands", async () => {
   see("Innings Break");
 });
 
+test("home leads with the latest unfinished match and what it needs", async () => {
+  await startScoring({ oversPerInnings: 1 });
+  await press("4 runs");
+  await pressTimes(5, "0 runs");
+  await openers("Bo", "Bea", "Noor");
+  await press("2 runs");
+  await renderRouter("./src/app", { initialUrl: "/" });
+  see("B need 3 from 5 balls");
+  see("Also in Progress");
+  await press("Continue Scoring");
+  await press("4 runs");
+  await press("Back to Matches");
+  see("Completed Matches");
+  expect(
+    screen.getAllByRole("button", { name: /^A vs B, B won by 10 wickets/ })
+      .length,
+  ).toBeGreaterThan(0);
+});
+
+test("wide and no-ball details show only while they count", async () => {
+  await renderRouter("./src/app", { initialUrl: "/advanced-settings" });
+  await fireEvent.changeText(screen.getAllByLabelText("Runs awarded")[1], "");
+  await fireEvent(screen.getByLabelText("Count wides"), "valueChange", false);
+  expect(screen.getAllByLabelText("Runs awarded")).toHaveLength(1);
+  await fireEvent(screen.getByLabelText("Count wides"), "valueChange", true);
+  expect(screen.getAllByLabelText("Runs awarded")[1].props.value).toBe("1");
+});
+
 test("settings are checked and used", async () => {
   await renderRouter("./src/app", { initialUrl: "/new-match" });
-  await press("Settings");
+  await press("Match Rules");
   await type("No limit", "0");
   await press("Save Settings");
   see("Overs per bowler must be at least 1.");
@@ -343,7 +373,7 @@ test("settings are checked and used", async () => {
   await press("Save Settings");
   await type("Team A", "One");
   await type("Team B", "Two");
-  await type("20", "10");
+  await type("Or another number", "10");
   await press("Start Match");
   expect(current().state.match.rules).toMatchObject({
     freeHitAfterNoBall: false,
@@ -392,8 +422,8 @@ test("a crash offers a way back, and the match is still there", async () => {
   );
   see("Something went wrong");
   await press("Back to Matches");
-  see("Matches");
-  await fireEvent.press(screen.getAllByRole("button", { name: /^A vs B/ })[0]);
+  see("ScoreHigh");
+  await press("Continue Scoring");
   expect(score()).toBe("2/0");
 });
 

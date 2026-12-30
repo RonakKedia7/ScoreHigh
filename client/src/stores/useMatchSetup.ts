@@ -1,4 +1,5 @@
 import {
+  count,
   DEFAULT_RULES,
   whyRulesInvalid,
   type Match,
@@ -86,6 +87,25 @@ export const toMatchSetup = (
   toss: { wonBy: form.tossWonBy, decision: form.decision },
   rules: toRules(form),
 });
+
+const isStandard = (extra: ExtraForm, rules: MatchRules["wide"]) =>
+  JSON.stringify(extra) === JSON.stringify(extraForm(rules));
+
+/** The rules in one line, such as "11 a side, free hits". */
+export const rulesText = (form: MatchSetupForm): string =>
+  [
+    `${form.players.trim() || "?"} a side`,
+    form.noBall.enabled && form.freeHit ? "free hits" : "no free hits",
+    form.oversPerBowler.trim() &&
+      `${count(Number(form.oversPerBowler), "over")} a bowler`,
+    form.lastManStands && "last man stands",
+    !(
+      isStandard(form.wide, DEFAULT_RULES.wide) &&
+      isStandard(form.noBall, DEFAULT_RULES.noBall)
+    ) && "own rules for extras",
+  ]
+    .filter(Boolean)
+    .join(", ");
 
 type MatchSetupStore = {
   form: MatchSetupForm;

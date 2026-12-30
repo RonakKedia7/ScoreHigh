@@ -1,7 +1,7 @@
 import Button from "@/components/ui/Button";
 import Section from "@/components/ui/Section";
 import ErrorBanner from "@/components/ui/ErrorBanner";
-import Field from "@/components/ui/Field";
+import NumberRow from "@/components/ui/NumberRow";
 import Screen from "@/components/ui/Screen";
 import SwitchRow from "@/components/ui/SwitchRow";
 import { whyRulesInvalid } from "@/domain";
@@ -12,38 +12,48 @@ import {
 } from "@/stores/useMatchSetup";
 import { usePreferences } from "@/stores/usePreferences";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Text from "@/components/ui/Text";
 import { View } from "react-native";
 
-type ExtraCardProps = {
-  title: string;
+type ExtraRulesProps = {
+  name: string;
   value: MatchSetupForm["wide"];
   onChange: (value: MatchSetupForm["wide"]) => void;
+  /** More settings that only matter while it is on. */
+  children?: ReactNode;
 };
 
-const ExtraCard = ({ title, value, onChange }: ExtraCardProps) => (
-  <Section title={title}>
-    <SwitchRow
-      label="Enable"
-      value={value.enabled}
-      onChange={(enabled) => onChange({ ...value, enabled })}
-    />
-    <SwitchRow
-      label="Re-ball"
-      hint="Bowled again, so it doesn't count in the over"
-      value={!value.countsAsBall}
-      onChange={(reBall) => onChange({ ...value, countsAsBall: !reBall })}
-    />
-    <Text className="mb-2 mt-2 text-base font-normal text-ink">Runs</Text>
-    <Field
-      accessibilityLabel={`${title} runs`}
-      value={value.runs}
-      onChangeText={(runs) => onChange({ ...value, runs })}
-      placeholder="1"
-      keyboardType="number-pad"
-      maxLength={2}
-    />
+/** A wide's or no-ball's rules. The details show only while it is on. */
+const ExtraRules = ({ name, value, onChange, children }: ExtraRulesProps) => (
+  <Section title={`${name}s`}>
+    <View className="gap-2">
+      <SwitchRow
+        label={`Count ${name.toLowerCase()}s`}
+        value={value.enabled}
+        // An unfinished number would be refused after it is out of sight.
+        onChange={(enabled) =>
+          onChange({ ...value, enabled, runs: value.runs.trim() || "1" })
+        }
+      />
+      {value.enabled ? (
+        <>
+          <NumberRow
+            label="Runs awarded"
+            value={value.runs}
+            onChange={(runs) => onChange({ ...value, runs })}
+            placeholder="1"
+          />
+          <SwitchRow
+            label="Bowl it again"
+            hint="It doesn't count in the over"
+            value={!value.countsAsBall}
+            onChange={(again) => onChange({ ...value, countsAsBall: !again })}
+          />
+          {children}
+        </>
+      ) : null}
+    </View>
   </Section>
 );
 
@@ -79,24 +89,24 @@ export default function AdvancedSettingsScreen() {
         </>
       }
     >
-      <Section title="Players Per Team">
-        <Field
-          accessibilityLabel="Players per team"
-          value={form.players}
-          onChangeText={(players) => change({ players })}
-          placeholder="11"
-          keyboardType="number-pad"
-          maxLength={2}
-        />
-      </Section>
+      <Text className="mb-6 text-sm text-muted">
+        Rules apply to the next match you start. A match in progress keeps its
+        own.
+      </Text>
 
-      <Section title="Match Rules">
+      <Section title="Teams">
         <View className="gap-2">
-          <SwitchRow
-            label="Free hit"
-            hint="The ball after a no-ball"
-            value={form.freeHit}
-            onChange={(freeHit) => change({ freeHit })}
+          <NumberRow
+            label="Players a side"
+            value={form.players}
+            onChange={(players) => change({ players })}
+            placeholder="11"
+          />
+          <NumberRow
+            label="Most overs for one bowler"
+            value={form.oversPerBowler}
+            onChange={(oversPerBowler) => change({ oversPerBowler })}
+            placeholder="No limit"
           />
           <SwitchRow
             label="Last man stands"
@@ -105,26 +115,22 @@ export default function AdvancedSettingsScreen() {
             onChange={(lastManStands) => change({ lastManStands })}
           />
         </View>
-        <Text className="mb-2 mt-4 text-base font-normal text-ink">
-          Maximum overs per bowler
-        </Text>
-        <Field
-          accessibilityLabel="Maximum overs per bowler"
-          value={form.oversPerBowler}
-          onChangeText={(oversPerBowler) => change({ oversPerBowler })}
-          placeholder="No limit"
-          keyboardType="number-pad"
-          maxLength={2}
-        />
       </Section>
 
-      <ExtraCard
-        title="No Ball"
+      <ExtraRules
+        name="No-ball"
         value={form.noBall}
         onChange={(noBall) => change({ noBall })}
-      />
-      <ExtraCard
-        title="Wide Ball"
+      >
+        <SwitchRow
+          label="Free hit"
+          hint="On the ball after a no-ball"
+          value={form.freeHit}
+          onChange={(freeHit) => change({ freeHit })}
+        />
+      </ExtraRules>
+      <ExtraRules
+        name="Wide"
         value={form.wide}
         onChange={(wide) => change({ wide })}
       />
@@ -132,7 +138,7 @@ export default function AdvancedSettingsScreen() {
       <Section title="This Phone">
         <SwitchRow
           label="Vibrate on scoring keys"
-          hint="Saved for every match"
+          hint="Remembered on this phone"
           value={vibration}
           onChange={setVibration}
         />

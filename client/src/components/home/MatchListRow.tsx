@@ -1,8 +1,11 @@
-import { Colors } from "@/constants/colors";
-import type { MatchListItem } from "@/storage";
-import { Ionicons } from "@expo/vector-icons";
+import IconButton from "@/components/ui/IconButton";
 import Text from "@/components/ui/Text";
+import { Colors } from "@/constants/colors";
+import { count } from "@/domain";
+import type { MatchListItem } from "@/storage";
+import { inningsLines, matchDate, matchName } from "@/utils/matchListText";
 import { Pressable, View } from "react-native";
+import InningsLines from "./InningsLines";
 
 type MatchListRowProps = {
   item: MatchListItem;
@@ -11,45 +14,34 @@ type MatchListRowProps = {
 };
 
 const MatchListRow = ({ item, onOpen, onDelete }: MatchListRowProps) => {
-  const { match, summary } = item;
-  const { teamA, teamB } = match.teams;
-  const date = new Date(match.createdAt).toLocaleDateString();
+  const { finished, result } = item.summary;
+  const status = result ?? "In progress";
+  const details = `${matchDate(item)} · ${count(item.match.rules.oversPerInnings, "over")}`;
   return (
-    <View className="mb-3 flex-row items-center rounded-card border border-rule bg-paper">
+    <View className="mx-5 border-b border-rule">
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={`${matchName(item)}, ${status}, ${details}`}
         onPress={onOpen}
-        className="active:opacity-80 flex-1 py-4 pl-4"
+        className="py-3.5 active:opacity-60"
       >
-        <Text numberOfLines={1} className="text-lg font-semibold text-ink">
-          {teamA.name} vs {teamB.name}
-        </Text>
-        {summary.innings.map((innings, index) => (
-          <Text key={index} className="mt-1 text-sm text-muted">
-            {innings.round > 0 ? "Super Over: " : ""}
-            {innings.teamName} {innings.runs}/{innings.wickets} ({innings.overs}
-            )
-          </Text>
-        ))}
+        <InningsLines lines={inningsLines(item)} />
         <Text
-          className={`mt-2 text-xs font-bold ${
-            summary.finished ? "text-forest" : "text-ball"
-          }`}
+          className={`mt-2 pr-10 text-sm font-semibold ${finished ? "text-forest" : "text-ball"}`}
         >
-          {summary.result ?? "In progress, tap to continue"}
+          {status}
         </Text>
-        <Text className="mt-1 text-xs text-muted">
-          {date} · {match.rules.oversPerInnings} overs
-        </Text>
+        <Text className="text-sm text-muted">{details}</Text>
       </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Delete ${teamA.name} vs ${teamB.name}`}
-        onPress={onDelete}
-        className="active:opacity-60 size-14 items-center justify-center"
-      >
-        <Ionicons name="trash-outline" size={20} color={Colors.muted} />
-      </Pressable>
+      {/* Over the row's empty corner, so the scores reach the edge. */}
+      <View className="absolute -right-3 bottom-1">
+        <IconButton
+          icon="trash-outline"
+          color={Colors.muted}
+          label={`Delete ${matchName(item)}`}
+          onPress={onDelete}
+        />
+      </View>
     </View>
   );
 };

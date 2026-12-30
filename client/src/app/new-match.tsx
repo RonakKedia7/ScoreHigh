@@ -3,8 +3,11 @@ import Section from "@/components/ui/Section";
 import Choices from "@/components/ui/Choices";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Field from "@/components/ui/Field";
+import ListRow from "@/components/ui/ListRow";
 import Screen from "@/components/ui/Screen";
+import Text from "@/components/ui/Text";
 import {
+  rulesText,
   toMatchSetup,
   useMatchSetup,
   whySetupInvalid,
@@ -35,25 +38,20 @@ export default function NewMatchScreen() {
     router.replace("/scoring");
   };
 
+  const names = {
+    teamA: form.teamA.trim() || "Team A",
+    teamB: form.teamB.trim() || "Team B",
+  };
+  const other = form.tossWonBy === "teamA" ? "teamB" : "teamA";
+  const battingFirst = form.decision === "bat" ? form.tossWonBy : other;
+
   return (
     <Screen
-      title="Create Match"
+      title="New Match"
       footer={
         <>
           <ErrorBanner message={error} />
-          <View className="flex-row gap-3">
-            <Button
-              label="Settings"
-              variant="plain"
-              className="flex-1"
-              onPress={() => router.push("/advanced-settings")}
-            />
-            <Button
-              label="Start Match"
-              className="flex-1"
-              onPress={handleStart}
-            />
-          </View>
+          <Button label="Start Match" onPress={handleStart} />
         </>
       }
     >
@@ -63,30 +61,54 @@ export default function NewMatchScreen() {
             value={form.teamA}
             onChangeText={(teamA) => change({ teamA })}
             placeholder="Team A"
+            autoCapitalize="words"
             maxLength={30}
           />
           <Field
             value={form.teamB}
             onChangeText={(teamB) => change({ teamB })}
             placeholder="Team B"
+            autoCapitalize="words"
             maxLength={30}
           />
         </View>
       </Section>
 
-      <Section title="Toss Winner">
+      <Section title="Overs a Side">
+        <View className="gap-3">
+          <Choices
+            columns={4}
+            options={["5", "10", "20", "50"].map((overs) => ({
+              value: overs,
+              label: overs,
+            }))}
+            value={form.overs.trim()}
+            onChange={(overs) => change({ overs })}
+          />
+          <Field
+            accessibilityLabel="Overs a side"
+            value={form.overs}
+            onChangeText={(overs) => change({ overs })}
+            placeholder="Or another number"
+            keyboardType="number-pad"
+            returnKeyType="done"
+            maxLength={2}
+          />
+        </View>
+      </Section>
+
+      <Section title="Toss">
+        <Text className="mb-2 text-base text-ink">Won by</Text>
         <Choices
           columns={2}
           options={[
-            { value: "teamA", label: form.teamA.trim() || "Team A" },
-            { value: "teamB", label: form.teamB.trim() || "Team B" },
+            { value: "teamA", label: names.teamA },
+            { value: "teamB", label: names.teamB },
           ]}
           value={form.tossWonBy}
           onChange={(tossWonBy) => change({ tossWonBy })}
         />
-      </Section>
-
-      <Section title="Decision">
+        <Text className="mb-2 mt-4 text-base text-ink">Chose to</Text>
         <Choices
           columns={2}
           options={[
@@ -96,16 +118,16 @@ export default function NewMatchScreen() {
           value={form.decision}
           onChange={(decision) => change({ decision })}
         />
+        <Text className="mt-3 text-sm text-muted">
+          {names[battingFirst]} will bat first.
+        </Text>
       </Section>
 
-      <Section title="Total Overs">
-        <Field
-          value={form.overs}
-          onChangeText={(overs) => change({ overs })}
-          placeholder="20"
-          keyboardType="number-pad"
-          returnKeyType="done"
-          maxLength={2}
+      <Section>
+        <ListRow
+          label="Match Rules"
+          hint={rulesText(form)}
+          onPress={() => router.push("/advanced-settings")}
         />
       </Section>
     </Screen>
