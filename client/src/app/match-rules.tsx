@@ -28,7 +28,7 @@ type ExtraRulesProps = {
 /** A wide's or no-ball's rules. The details show only while it is on. */
 const ExtraRules = ({ name, value, onChange, children }: ExtraRulesProps) => (
   <Section title={`${name}s`}>
-    <View className="gap-2">
+    <View className="-mt-3">
       <SwitchRow
         label={`Count ${name.toLowerCase()}s`}
         value={value.enabled}
@@ -97,7 +97,7 @@ export default function MatchRulesScreen() {
       </Text>
 
       <Section title="Teams">
-        <View className="gap-2">
+        <View className="-mt-3">
           <NumberRow
             label="Players a side"
             value={form.players}

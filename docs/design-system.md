@@ -50,6 +50,8 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 - **Choices** are plates on a `Rack`, and the picked one stays pressed in. **On and
   off** are words on a plate that slides in its slot. **Names** are written on a
   line. **Small numbers** use `ui/Stepper`, which can also be typed in.
+- **Pages:** `ui/Screen` puts its content on a `BookPage`, with the red margin of a
+  scorebook. Rows of settings are ruled off by themselves.
 - **Questions:** call `confirm()`. Use `ui/Sheet` for quick choices.
 - **Errors:** put `ErrorBanner` where it can't be scrolled out of view.
 
@@ -83,6 +85,10 @@ background use `logo-on-light.svg`, which has a green rim.
 
 - Home always has a card standing on the ground. It leads with the latest unfinished match and what it needs next. Only one
   button is green: Continue Scoring if there is a match, otherwise New Match.
+- A saved match is a `ScorePanel`, a small scoreboard that is green in both themes.
+  With no match in progress, the board shows 0/0.
+- `TossCoin` picks the toss winner at once and only hides it until the coin lands,
+  so starting early is safe. Picking a team by hand always wins.
 - Setting up a match is one page. The rules open on their own screen, and their
   row sums them up in a line.
 - Settings is for the phone: appearance, screen and vibration. Match Rules is for
@@ -95,7 +101,7 @@ background use `logo-on-light.svg`, which has a green rim.
 
 - The screen and the PDF take their wording from `client/src/utils/scorecardText.ts`,
   so they always agree.
-- Each innings is a `BookPage`, with the double red line of a scorebook's margin.
+- Each innings is on a `BookPage`, with the double red line of a scorebook's margin.
   The PDF has the same line.
 - Names wrap and are never cut short. The dismissal is below the name, in the same
   column, so the ruled lines run unbroken.
@@ -109,6 +115,6 @@ background use `logo-on-light.svg`, which has a green rim.
 
 ## Components
 
-`Theme`, `Page`, `Header`, `Screen`, `Section`, `Text`, `Plate`, `Rack`, `NumberPlates`, `Button`, `Key`, `ToolKey`, `IconButton`, `Choices`,
+`Theme`, `Page`, `BookPage`, `Header`, `Screen`, `Section`, `Text`, `Plate`, `Rack`, `NumberPlates`, `Button`, `Key`, `ToolKey`, `IconButton`, `Choices`,
 `Field`, `PlayerField`, `SwitchRow`, `Stepper`, `NumberRow`, `DoubleRule`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
 `EmptyState`, `LogoMark`, `BrandSplash`, `Badge`, `BallMarker`, `Turf` (the mown stripes).

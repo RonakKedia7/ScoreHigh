@@ -15,6 +15,8 @@ import { confirm } from "@/utils/confirm";
 import { matchName } from "@/utils/matchListText";
 import { useRouter } from "expo-router";
 import { SectionList, View } from "react-native";
+import NumberPlates from "@/components/ui/NumberPlates";
+import { LIGHT } from "@/constants/colors";
 import Page from "@/components/ui/Page";
 
 export default function HomeScreen() {
@@ -88,7 +90,20 @@ export default function HomeScreen() {
                       onDelete={() => handleDelete(featured.item)}
                     />
                   ) : (
-                    <View className="py-3">
+                    <View>
+                      {/* A board with nothing on it yet. */}
+                      <View
+                        accessibilityElementsHidden
+                        importantForAccessibility="no-hide-descendants"
+                        className="mb-4 items-center rounded-control border border-brass bg-pavilion py-4"
+                      >
+                        <NumberPlates
+                          size="medium"
+                          value="0/0"
+                          label=""
+                          slashColor={LIGHT.ivory}
+                        />
+                      </View>
                       <Text heading className="text-xl text-ink">
                         {sections.length > 0
                           ? "No match in progress"
@@ -109,7 +124,7 @@ export default function HomeScreen() {
           <Text
             heading
             accessibilityRole="header"
-            className="mx-5 mt-7 border-b border-ink pb-1.5 text-lg text-ink"
+            className="mx-4 mt-7 border-b border-ink pb-1.5 text-lg text-ink"
           >
             {section.title}
           </Text>

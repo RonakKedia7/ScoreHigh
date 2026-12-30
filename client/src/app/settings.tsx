@@ -37,7 +37,7 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="While Scoring">
-        <View className="gap-2">
+        <View className="-mt-3">
           <SwitchRow
             label="Keep the screen on"
             hint="So the phone doesn't lock between balls"

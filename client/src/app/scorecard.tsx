@@ -1,6 +1,6 @@
 import BallByBall from "@/components/scorecard/BallByBall";
 import BattingTable from "@/components/scorecard/BattingTable";
-import BookPage from "@/components/scorecard/BookPage";
+import BookPage from "@/components/ui/BookPage";
 import BowlingTable from "@/components/scorecard/BowlingTable";
 import FallOfWickets from "@/components/scorecard/FallOfWickets";
 import InningsTabs from "@/components/scorecard/InningsTabs";

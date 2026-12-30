@@ -5,7 +5,7 @@ import { count } from "@/domain";
 import type { MatchListItem } from "@/storage";
 import { inningsLines, matchDate, matchName } from "@/utils/matchListText";
 import { Pressable, View } from "react-native";
-import InningsLines from "./InningsLines";
+import ScorePanel from "./ScorePanel";
 
 type MatchListRowProps = {
   item: MatchListItem;
@@ -19,14 +19,14 @@ const MatchListRow = ({ item, onOpen, onDelete }: MatchListRowProps) => {
   const status = result ?? "In progress";
   const details = `${matchDate(item)} · ${count(item.match.rules.oversPerInnings, "over")}`;
   return (
-    <View className="mx-5 border-b border-rule">
+    <View className="mx-4 border-b border-rule">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${matchName(item)}, ${status}, ${details}`}
         onPress={onOpen}
         className="py-3.5 active:opacity-60"
       >
-        <InningsLines lines={inningsLines(item)} />
+        <ScorePanel lines={inningsLines(item)} />
         <Text
           className={`mt-2 pr-10 text-sm font-semibold ${finished ? "text-leaf" : "text-danger"}`}
         >

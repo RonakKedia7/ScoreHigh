@@ -1,3 +1,4 @@
+import TossCoin from "@/components/setup/TossCoin";
 import Button from "@/components/ui/Button";
 import Section from "@/components/ui/Section";
 import Choices from "@/components/ui/Choices";
@@ -25,6 +26,9 @@ export default function NewMatchScreen() {
   const { form, update, resetMatch } = useMatchSetup();
   const startMatch = useMatchStore((s) => s.startMatch);
   const [error, setError] = useState<string | null>(null);
+
+  /** Hides the winner until the coin lands. */
+  const [flipping, setFlipping] = useState(false);
 
   const change = (changes: Partial<MatchSetupForm>) => {
     setError(null);
@@ -62,14 +66,16 @@ export default function NewMatchScreen() {
           <Field
             value={form.teamA}
             onChangeText={(teamA) => change({ teamA })}
-            placeholder="Team A"
+            label="Team A"
+            placeholder="Name"
             autoCapitalize="words"
             maxLength={30}
           />
           <Field
             value={form.teamB}
             onChangeText={(teamB) => change({ teamB })}
-            placeholder="Team B"
+            label="Team B"
+            placeholder="Name"
             autoCapitalize="words"
             maxLength={30}
           />
@@ -101,15 +107,28 @@ export default function NewMatchScreen() {
       </Section>
 
       <Section title="Toss">
-        <Text className="mb-2 text-base text-ink">Won by</Text>
+        <TossCoin
+          onFlip={(first) => {
+            setFlipping(true);
+            change({ tossWonBy: first ? "teamA" : "teamB" });
+          }}
+          onLand={() => setFlipping(false)}
+        />
+        <Text className="mb-2 mt-4 text-base text-ink">Won by</Text>
         <Choices
-          columns={2}
+          // Long names get a line each, so they aren't cut short.
+          columns={
+            Math.max(names.teamA.length, names.teamB.length) > 14 ? 1 : 2
+          }
           options={[
             { value: "teamA", label: names.teamA },
             { value: "teamB", label: names.teamB },
           ]}
-          value={form.tossWonBy}
-          onChange={(tossWonBy) => change({ tossWonBy })}
+          value={flipping ? null : form.tossWonBy}
+          onChange={(tossWonBy) => {
+            setFlipping(false);
+            change({ tossWonBy });
+          }}
         />
         <Text className="mb-2 mt-4 text-base text-ink">Chose to</Text>
         <Choices
@@ -121,8 +140,13 @@ export default function NewMatchScreen() {
           value={form.decision}
           onChange={(decision) => change({ decision })}
         />
-        <Text className="mt-3 text-sm text-muted">
-          {names[battingFirst]} will bat first.
+        <Text
+          accessibilityLiveRegion="polite"
+          className="mt-4 text-base font-semibold text-leaf"
+        >
+          {flipping
+            ? "The coin is in the air..."
+            : `${names[battingFirst]} will bat first.`}
         </Text>
       </Section>
 

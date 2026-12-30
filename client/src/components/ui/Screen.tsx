@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import Page from "./Page";
+import BookPage from "./BookPage";
 import DoubleRule from "./DoubleRule";
 import Header from "./Header";
 
@@ -34,9 +35,9 @@ const Screen = ({ title, children, footer }: ScreenProps) => {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ padding: 20, paddingBottom: 32 }}
+          contentContainerStyle={{ flexGrow: 1 }}
         >
-          {children}
+          <BookPage>{children}</BookPage>
         </ScrollView>
         {footer ? (
           <View className="border-t border-rule bg-page px-5 py-3">

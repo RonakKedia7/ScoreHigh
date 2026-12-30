@@ -36,7 +36,7 @@ const SwitchRow = ({ label, hint, value, onChange }: SwitchRowProps) => {
       accessibilityState={{ checked: value }}
       onPressIn={tapFeedback}
       onPress={() => onChange(!value)}
-      className="min-h-[56px] flex-row items-center justify-between gap-3 py-1 active:opacity-80"
+      className="min-h-[56px] flex-row items-center justify-between gap-3 border-b border-rule py-2 active:opacity-80"
     >
       <View className="flex-1">
         <Text className="text-base text-ink">{label}</Text>

@@ -81,6 +81,9 @@ const type = (placeholder: string, text: string) =>
     screen.getAllByPlaceholderText(placeholder).at(-1)!,
     text,
   );
+/** For a field with its own label. */
+const fill = (label: string, text: string) =>
+  fireEvent.changeText(screen.getAllByLabelText(label).at(-1)!, text);
 const toggle = (name: string) =>
   fireEvent.press(screen.getByRole("switch", { name }));
 const see = (text: string | RegExp) =>
@@ -120,8 +123,8 @@ test("a whole match, from setup to result and back to the list", async () => {
   await press("New Match");
   await press("Start Match");
   see("Enter both team names.");
-  await type("Team A", "Alpha");
-  await type("Team B", "Beta");
+  await fill("Team A", "Alpha");
+  await fill("Team B", "Beta");
   await type("Overs", "1");
   await press("Start Match");
   expect(screen).toHavePathname("/scoring");
@@ -361,6 +364,21 @@ test("home leads with the latest unfinished match and what it needs", async () =
   ).toBeGreaterThan(0);
 });
 
+test("the coin picks the toss winner, unless someone else does", async () => {
+  const random = jest.spyOn(Math, "random").mockReturnValue(0.9);
+  await renderRouter("./src/app", { initialUrl: "/new-match" });
+  await fill("Team A", "Alpha");
+  await fill("Team B", "Beta");
+  see("Alpha will bat first.");
+  await press("Flip the coin");
+  see("The coin is in the air...");
+  await act(async () => jest.advanceTimersByTime(700));
+  see("Beta will bat first.");
+  await press("Alpha");
+  see("Alpha will bat first.");
+  random.mockRestore();
+});
+
 test("wide and no-ball details show only while they count", async () => {
   await renderRouter("./src/app", { initialUrl: "/match-rules" });
   await fireEvent.changeText(screen.getAllByLabelText("Runs awarded")[1], "");
@@ -396,8 +414,8 @@ test("match rules are checked, used and remembered", async () => {
   await type("No limit", "2");
   await toggle("Free hit");
   await press("Save Rules");
-  await type("Team A", "One");
-  await type("Team B", "Two");
+  await fill("Team A", "One");
+  await fill("Team B", "Two");
   await type("Overs", "10");
   await press("Start Match");
   expect(current().state.match.rules).toMatchObject({

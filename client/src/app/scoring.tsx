@@ -7,6 +7,7 @@ import NextBowler from "@/components/scoring/panels/NextBowler";
 import StartInnings from "@/components/scoring/panels/StartInnings";
 import PlayerStats from "@/components/scoring/PlayerStats";
 import ScoreBoard from "@/components/scoring/ScoreBoard";
+import BookPage from "@/components/ui/BookPage";
 import Button from "@/components/ui/Button";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Text from "@/components/ui/Text";
@@ -130,10 +131,10 @@ export default function ScoringScreen() {
           <ScrollView
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 24 }}
+            contentContainerStyle={{ flexGrow: 1 }}
           >
             {midInnings && innings ? <OverStrip innings={innings} /> : null}
-            <View className="px-5 pt-5">
+            <BookPage>
               <ErrorBanner message={scorer.error} />
               {/* A new key clears half-filled inputs once the match moves on. */}
               <StepPanel
@@ -150,7 +151,7 @@ export default function ScoringScreen() {
                   onPress={scorer.undo}
                 />
               ) : null}
-            </View>
+            </BookPage>
           </ScrollView>
         </KeyboardAvoidingView>
       )}
