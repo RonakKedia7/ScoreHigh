@@ -1,84 +1,49 @@
-import { FlashList } from "@shopify/flash-list";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useState } from "react";
-
-import ScorecardHeader from "@/components/scorecard/ScorecardHeader";
-import MatchSummary from "@/components/scorecard/MatchSummary";
+import BallTimeline from "@/components/scorecard/BallTimeline";
+import BattingCard from "@/components/scorecard/BattingCard";
+import BowlingCard from "@/components/scorecard/BowlingCard";
+import ExtrasCard from "@/components/scorecard/ExtrasCard";
+import FallOfWickets from "@/components/scorecard/FallOfWickets";
+import InningsHero from "@/components/scorecard/InningsHero";
 import InningsTabs from "@/components/scorecard/InningsTabs";
-import InningsScorecard from "@/components/scorecard/InningsScorecard";
-import { useScoringStore } from "@/stores/useScoringStore";
-import {
-  selectInningsScorecard,
-  selectMatchResult,
-} from "@/stores/selectors/scorecardSelectors";
+import MatchSummary from "@/components/scorecard/MatchSummary";
+import ScorecardHeader from "@/components/scorecard/ScorecardHeader";
+import { inningsScorecard } from "@/domain";
+import { useMatchStore } from "@/stores/useMatchStore";
+import { Redirect } from "expo-router";
+import { useState } from "react";
+import { ScrollView } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-const ScorecardScreen = () => {
-  const scoringState = useScoringStore();
-  const [selectedInnings, setSelectedInnings] = useState(0);
+export default function ScorecardScreen() {
+  const state = useMatchStore((s) => s.current?.state);
+  // Opens on the innings being played, until another is picked.
+  const [picked, setPicked] = useState<number | null>(null);
+  if (!state) return <Redirect href="/" />;
 
-  const innings1Scorecard = selectInningsScorecard(scoringState, 1);
-  const innings2Scorecard = selectInningsScorecard(scoringState, 2);
-  const matchResult = selectMatchResult(scoringState);
-
-  const inningsList = [innings1Scorecard, innings2Scorecard].filter(
-    (inn): inn is NonNullable<typeof inn> => inn !== null,
-  );
-
-  if (inningsList.length === 0) return null;
-
-  const currentInningsData = inningsList[selectedInnings];
-
-  const matchForSummary = {
-    id: "current",
-    teamA: scoringState.teamA.name,
-    teamB: scoringState.teamB.name,
-    tossWonBy: "", // not used in summary
-    optedTo: "", // not used in summary
-    matchRules: scoringState.matchRules,
-    maxOvers: scoringState.maxOvers,
-    innings: inningsList,
-    startTime: new Date().toISOString(),
-    endTime: undefined,
-    result: matchResult,
-  };
-
-  const data = [
-    { type: "header" },
-    { type: "summary" },
-    { type: "tabs" },
-    { type: "innings" },
-  ];
+  const selected = picked ?? state.innings.length - 1;
+  const innings = state.innings.at(selected);
+  const card = innings && inningsScorecard(state, innings);
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <FlashList
-        data={data}
+      <ScorecardHeader state={state} />
+      <ScrollView
         showsVerticalScrollIndicator={false}
-        keyExtractor={(item, index) => item.type + index}
-        renderItem={({ item }) => {
-          switch (item.type) {
-            case "header":
-              return <ScorecardHeader />;
-            case "summary":
-              return <MatchSummary match={matchForSummary} />;
-            case "tabs":
-              return (
-                <InningsTabs
-                  match={matchForSummary}
-                  innings={inningsList}
-                  selectedInnings={selectedInnings}
-                  onSelect={setSelectedInnings}
-                />
-              );
-            case "innings":
-              return <InningsScorecard innings={currentInningsData} />;
-            default:
-              return null;
-          }
-        }}
-      />
+        contentContainerStyle={{ paddingBottom: 24 }}
+      >
+        <MatchSummary state={state} />
+        <InningsTabs state={state} selected={selected} onSelect={setPicked} />
+        {innings && card ? (
+          <>
+            <InningsHero card={card} />
+            <BattingCard card={card} />
+            <BowlingCard card={card} />
+            <FallOfWickets card={card} />
+            <ExtrasCard extras={card.extras} />
+            <BallTimeline innings={innings} />
+          </>
+        ) : null}
+      </ScrollView>
     </SafeAreaView>
   );
-};
-
-export default ScorecardScreen;
+}

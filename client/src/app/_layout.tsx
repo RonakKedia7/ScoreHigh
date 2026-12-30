@@ -25,45 +25,7 @@ export default function RootLayout() {
           },
           animation: "none",
         }}
-      >
-        <Stack.Screen
-          name="index"
-          options={{
-            animation: "none",
-            presentation: "card",
-          }}
-        />
-        <Stack.Screen
-          name="advanced-settings"
-          options={{
-            animation: "none",
-          }}
-        />
-        <Stack.Screen
-          name="opening-players"
-          options={{
-            animation: "none",
-          }}
-        />
-        <Stack.Screen
-          name="scoring"
-          options={{
-            animation: "none",
-          }}
-        />
-        <Stack.Screen
-          name="new-bowler"
-          options={{
-            animation: "none",
-          }}
-        />
-        <Stack.Screen
-          name="wicket"
-          options={{
-            animation: "none",
-          }}
-        />
-      </Stack>
+      />
     </View>
   );
 }

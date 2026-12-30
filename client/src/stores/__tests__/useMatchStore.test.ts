@@ -85,7 +85,7 @@ test("a double tap is ignored, but the same ball later counts", () => {
   const clock = jest.spyOn(Date, "now").mockReturnValue(now + 5000);
   expect(record(dot).ok).toBe(true);
   clock.mockReturnValue(now + 5150);
-  expect(record(dot)).toEqual({ ok: false, reason: "Ignored a double tap." });
+  expect(record(dot)).toMatchObject({ ok: false, ignored: true });
   expect(record(four).ok).toBe(true);
   clock.mockReturnValue(now + 6000);
   expect(record(four).ok).toBe(true);

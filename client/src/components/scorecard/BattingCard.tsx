@@ -1,110 +1,61 @@
-import { BattingScorecardEntry, InningsScorecard } from "@/types/scorecard";
-import { View, Text } from "react-native";
+import {
+  BATTING_COLUMNS,
+  rateText,
+  StatHeader,
+  StatValues,
+} from "@/components/scoring/StatRow";
+import type { InningsScorecard } from "@/domain";
+import { Text, View } from "react-native";
+import CardFrame from "./CardFrame";
 
-const BattingCard = ({ innings }: { innings: InningsScorecard }) => {
-  return (
-    <View className="mx-4 mt-4 bg-surface rounded-card border border-border-light overflow-hidden">
-      {/* HEADER */}
-      <View className="flex-row items-center justify-between px-5 py-3 bg-surfaceSecondary border-b border-border-light">
-        <Text className="text-text-secondary text-[11px] font-black tracking-[1px] uppercase">
-          Batting
-        </Text>
-
-        <View className="flex-row shrink-0">
-          {["R", "B", "4s", "6s", "SR"].map((item, index) => (
+const BattingCard = ({ card }: { card: InningsScorecard }) => (
+  <CardFrame>
+    <StatHeader title="Batting" columns={BATTING_COLUMNS} />
+    {card.batting.map((batter) => {
+      const isOut = batter.status === "out" || batter.status === "retiredOut";
+      return (
+        <View
+          key={batter.player.id}
+          className={`flex-row items-center border-b border-border-light px-5 py-4 ${
+            isOut ? "bg-surfaceSecondary/40" : ""
+          }`}
+        >
+          <View className="flex-1 pr-3">
             <Text
-              key={item}
-              className={`text-center text-text-tertiary text-[11px] font-black ${
-                index === 4 ? "w-12" : "w-8"
+              numberOfLines={1}
+              className={`text-[15px] font-bold ${
+                isOut ? "text-text-secondary" : "text-text-primary"
               }`}
             >
-              {item}
+              {batter.player.name}
             </Text>
-          ))}
-        </View>
-      </View>
-
-      {/* BATTERS */}
-      {innings.batsmen.map((player: BattingScorecardEntry, index: number) => {
-        const isOut = !!player.dismissal;
-        const isDidNotBat = !isOut && player.runs === 0 && player.balls === 0;
-
-        // Determine dismissal display text
-        let dismissalText = player.dismissal || "not out";
-        if (isDidNotBat) dismissalText = "did not bat";
-
-        // Determine text color
-        let nameTextColor = "text-text-primary";
-        let statsTextColor = "text-text-primary";
-        if (isOut) nameTextColor = "text-text-tertiary line-through";
-        else if (isDidNotBat) nameTextColor = "text-text-tertiary";
-        else nameTextColor = "text-text-primary";
-
-        if (isOut) statsTextColor = "text-text-tertiary";
-        else if (isDidNotBat) statsTextColor = "text-text-tertiary";
-        else statsTextColor = "text-text-primary";
-
-        return (
-          <View
-            key={player.playerId}
-            className={`flex-row items-center px-5 py-4 ${
-              index !== innings.batsmen.length - 1
-                ? "border-b border-border-light"
-                : ""
-            } ${isOut ? "bg-surfaceSecondary/40" : isDidNotBat ? "bg-surface/40" : "bg-surface"}`}
-          >
-            {/* PLAYER INFO */}
-            <View className="flex-1 pr-3">
-              <Text
-                numberOfLines={1}
-                className={`text-[15px] font-bold ${nameTextColor}`}
-              >
-                {player.name}
-              </Text>
-
-              <Text
-                numberOfLines={1}
-                className={`text-xs mt-1 ${
-                  isOut || isDidNotBat
-                    ? "text-text-tertiary"
-                    : "text-text-secondary"
-                }`}
-              >
-                {dismissalText}
-              </Text>
-            </View>
-
-            {/* STATS */}
-            <View className="flex-row shrink-0 items-center">
-              <Text
-                className={`w-8 text-center font-black text-sm ${statsTextColor}`}
-              >
-                {player.runs}
-              </Text>
-
-              <Text className={`w-8 text-center text-sm ${statsTextColor}`}>
-                {player.balls}
-              </Text>
-
-              <Text className={`w-8 text-center text-sm ${statsTextColor}`}>
-                {player.fours}
-              </Text>
-
-              <Text className={`w-8 text-center text-sm ${statsTextColor}`}>
-                {player.sixes}
-              </Text>
-
-              <Text
-                className={`w-12 text-center font-bold text-sm ${statsTextColor}`}
-              >
-                {player.strikeRate.toFixed(1)}
-              </Text>
-            </View>
+            <Text
+              numberOfLines={2}
+              className={`mt-1 text-xs ${
+                isOut ? "text-text-tertiary" : "text-primary"
+              }`}
+            >
+              {batter.statusText}
+            </Text>
           </View>
-        );
-      })}
-    </View>
-  );
-};
+          <StatValues
+            values={[
+              batter.runs,
+              batter.balls,
+              batter.fours,
+              batter.sixes,
+              rateText(batter.strikeRate),
+            ]}
+          />
+        </View>
+      );
+    })}
+    {card.didNotBat.length > 0 ? (
+      <Text className="px-5 py-3 text-xs text-text-tertiary">
+        Did not bat: {card.didNotBat.map(({ name }) => name).join(", ")}
+      </Text>
+    ) : null}
+  </CardFrame>
+);
 
 export default BattingCard;

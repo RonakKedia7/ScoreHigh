@@ -1,5 +1,5 @@
 import type { Fielder } from "./events";
-import type { PlayerRef } from "./match";
+import type { Match, PlayerRef } from "./match";
 import { matchResult, targetFor } from "./progress";
 import type {
   BatterInnings,
@@ -179,6 +179,9 @@ export const resultText = (state: MatchState): string | null => {
       return `${winner} won, match awarded`;
   }
 };
+
+export const tossText = ({ teams, toss }: Match): string =>
+  `${teams[toss.wonBy].name} won the toss and chose to ${toss.decision}`;
 
 /** Headline figures for the match list. */
 export type MatchSummary = {

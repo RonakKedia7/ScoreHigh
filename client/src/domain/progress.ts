@@ -128,3 +128,21 @@ export const nextStep = (state: MatchState): NextStep => {
   if (innings.overs.at(-1)!.balls >= 6) return { type: "newOver" };
   return { type: "ball" };
 };
+
+/** The innings being played, or null between innings and after the match. */
+export const inningsInPlay = (state: MatchState): Innings | null => {
+  const { type } = nextStep(state);
+  return type === "newBatter" || type === "newOver" || type === "ball"
+    ? currentInnings(state)
+    : null;
+};
+
+/** Only the side batting first can declare (Law 15.1). */
+export const canDeclare = (state: MatchState): boolean =>
+  state.innings.length === 1 && inningsInPlay(state) !== null;
+
+/** Overs can be cut only until the first innings ends. */
+export const canReduceOvers = (state: MatchState): boolean =>
+  state.oversPerInnings > 1 &&
+  (canDeclare(state) ||
+    (state.innings.length === 0 && nextStep(state).type === "startInnings"));

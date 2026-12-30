@@ -1,45 +1,26 @@
-import { InningsScorecard } from "@/types/scorecard";
-import { View, Text } from "react-native";
+import type { InningsScorecard } from "@/domain";
+import { Text, View } from "react-native";
+import CardFrame from "./CardFrame";
 
-const ExtrasCard = ({ innings }: { innings: InningsScorecard }) => {
-  const extras = innings.extras;
-
-  const total = extras.wides + extras.noBalls + extras.byes + extras.legByes;
-
+const ExtrasCard = ({ extras }: { extras: InningsScorecard["extras"] }) => {
+  const rows = [
+    ["Wides", extras.wides],
+    ["No Balls", extras.noBalls],
+    ["Byes", extras.byes],
+    ["Leg Byes", extras.legByes],
+    ["Penalties", extras.penalties],
+  ];
   return (
-    <View className="mx-4 mt-4 bg-surface rounded-card border border-border-light overflow-hidden">
-      {/* HEADER */}
-      <View className="flex-row items-center justify-between px-5 py-3 bg-surfaceSecondary border-b border-border-light">
-        <Text className="text-text-secondary text-[11px] font-black tracking-[1px] uppercase">
-          Extras
-        </Text>
-
-        <Text className="text-text-primary text-lg font-black">{total}</Text>
-      </View>
-
-      {/* ROWS */}
+    <CardFrame title="Extras" value={extras.total}>
       <View className="px-5 py-3">
-        <View className="flex-row justify-between py-2">
-          <Text className="text-text-secondary text-sm">Wides</Text>
-          <Text className="text-text-primary font-black">{extras.wides}</Text>
-        </View>
-
-        <View className="flex-row justify-between py-2">
-          <Text className="text-text-secondary text-sm">No Balls</Text>
-          <Text className="text-text-primary font-black">{extras.noBalls}</Text>
-        </View>
-
-        <View className="flex-row justify-between py-2">
-          <Text className="text-text-secondary text-sm">Byes</Text>
-          <Text className="text-text-primary font-black">{extras.byes}</Text>
-        </View>
-
-        <View className="flex-row justify-between py-2">
-          <Text className="text-text-secondary text-sm">Leg Byes</Text>
-          <Text className="text-text-primary font-black">{extras.legByes}</Text>
-        </View>
+        {rows.map(([label, runs]) => (
+          <View key={label} className="flex-row justify-between py-2">
+            <Text className="text-sm text-text-secondary">{label}</Text>
+            <Text className="font-black text-text-primary">{runs}</Text>
+          </View>
+        ))}
       </View>
-    </View>
+    </CardFrame>
   );
 };
 

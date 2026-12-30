@@ -1,72 +1,46 @@
-import { View, Pressable, Text } from "react-native";
-import { MatchScorecard } from "@/types/scorecard";
+import type { MatchState } from "@/domain";
+import { Pressable, ScrollView, Text } from "react-native";
 
-const InningsTabs = ({
-  match,
-  innings,
-  selectedInnings,
-  onSelect,
-}: {
-  match: MatchScorecard;
-  innings: MatchScorecard["innings"];
-  selectedInnings: number;
+type InningsTabsProps = {
+  state: MatchState;
+  selected: number;
   onSelect: (index: number) => void;
-}) => {
-  return (
-    <View className="flex-row mx-4 mt-3 gap-2">
-      {/* FIRST INNINGS */}
-      <Pressable
-        onPress={() => onSelect(0)}
-        className={`flex-1 rounded-2xl border items-center justify-center py-2.5 ${
-          selectedInnings === 0
-            ? "bg-primary border-primary"
-            : "bg-surface border-border-light"
-        }`}
-      >
-        <Text
-          className={`text-[15px] font-black tracking-wide ${
-            selectedInnings === 0 ? "text-text-inverse" : "text-text-primary"
-          }`}
-        >
-          {innings[0]?.battingTeamName ?? "1st Innings"}
-        </Text>
-      </Pressable>
-
-      {/* SECOND INNINGS */}
-      <Pressable
-        onPress={() => innings[1] && onSelect(1)}
-        disabled={!innings[1]}
-        className={`flex-1 rounded-2xl border items-center justify-center py-2.5 ${
-          selectedInnings === 1
-            ? "bg-primary border-primary"
-            : !innings[1]
-              ? "bg-surface border-border-light opacity-50"
-              : "bg-surface border-border-light"
-        }`}
-      >
-        <Text
-          className={`text-[15px] font-black tracking-wide ${
-            selectedInnings === 1
-              ? "text-text-inverse"
-              : !innings[1]
-                ? "text-text-tertiary"
-                : "text-text-primary"
-          }`}
-        >
-          {(innings[1]?.battingTeamName ??
-          innings[0]?.battingTeamName === match.teamA)
-            ? match.teamB
-            : match.teamA}
-        </Text>
-
-        {!innings[1] && (
-          <Text className="text-[10px] text-text-tertiary mt-0.5">
-            Yet to start
-          </Text>
-        )}
-      </Pressable>
-    </View>
-  );
 };
+
+const InningsTabs = ({ state, selected, onSelect }: InningsTabsProps) => (
+  <ScrollView
+    horizontal
+    showsHorizontalScrollIndicator={false}
+    className="mt-3"
+    contentContainerStyle={{ paddingHorizontal: 16, gap: 8, flexGrow: 1 }}
+  >
+    {state.innings.map(({ round, battingTeam }, index) => {
+      const active = index === selected;
+      return (
+        <Pressable
+          key={index}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: active }}
+          onPress={() => onSelect(index)}
+          className={`flex-1 items-center justify-center rounded-2xl border px-4 py-2.5 ${
+            active
+              ? "border-primary bg-primary"
+              : "border-border-light bg-surface"
+          }`}
+        >
+          <Text
+            numberOfLines={1}
+            className={`text-[15px] font-black tracking-wide ${
+              active ? "text-text-inverse" : "text-text-primary"
+            }`}
+          >
+            {state.match.teams[battingTeam].name}
+            {round > 0 ? " (SO)" : ""}
+          </Text>
+        </Pressable>
+      );
+    })}
+  </ScrollView>
+);
 
 export default InningsTabs;

@@ -1,265 +1,132 @@
-import { useRouter } from "expo-router";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import ErrorBanner from "@/components/ui/ErrorBanner";
+import Field from "@/components/ui/Field";
+import Screen from "@/components/ui/Screen";
+import SwitchRow from "@/components/ui/SwitchRow";
+import { whyRulesInvalid } from "@/domain";
 import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useInitialMatchSetup } from "@/stores/useInitialMatchSetup";
-import { Ionicons } from "@expo/vector-icons";
+  toRules,
+  useMatchSetup,
+  type MatchSetupForm,
+} from "@/stores/useMatchSetup";
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Colors } from "@/constants/colors";
+import { Text, View } from "react-native";
 
-const AdvancedSettingsScreen = () => {
+type ExtraCardProps = {
+  title: string;
+  value: MatchSetupForm["wide"];
+  onChange: (value: MatchSetupForm["wide"]) => void;
+};
+
+const ExtraCard = ({ title, value, onChange }: ExtraCardProps) => (
+  <Card title={title}>
+    <SwitchRow
+      label="Enable"
+      value={value.enabled}
+      onChange={(enabled) => onChange({ ...value, enabled })}
+    />
+    <SwitchRow
+      label="Re-ball"
+      hint="Bowled again, so it doesn't count in the over"
+      value={!value.countsAsBall}
+      onChange={(reBall) => onChange({ ...value, countsAsBall: !reBall })}
+    />
+    <Text className="mb-2 mt-2 text-base font-medium text-text-primary">
+      Runs
+    </Text>
+    <Field
+      accessibilityLabel={`${title} runs`}
+      value={value.runs}
+      onChangeText={(runs) => onChange({ ...value, runs })}
+      placeholder="1"
+      keyboardType="number-pad"
+      maxLength={2}
+    />
+  </Card>
+);
+
+export default function AdvancedSettingsScreen() {
   const router = useRouter();
-  const [error, setError] = useState("");
+  const { form, update } = useMatchSetup();
+  const [error, setError] = useState<string | null>(null);
 
-  const {
-    matchRules,
-    setPlayersPerTeam,
-    toggleNoBall,
-    setNoBallReBall,
-    setNoBallRuns,
-    toggleWide,
-    setWideReBall,
-    setWideRuns,
-  } = useInitialMatchSetup();
+  const change = (changes: Partial<MatchSetupForm>) => {
+    setError(null);
+    update(changes);
+  };
 
-  const handleSaveSettings = () => {
-    if (!matchRules.playersPerTeam) {
-      setError("Please enter players per team");
-      return;
-    }
-    if (Number(matchRules.playersPerTeam) < 2) {
-      setError("Players per team must be at least 2");
-      return;
-    }
-    if (Number(matchRules.playersPerTeam) > 15) {
-      setError("Players per team cannot exceed 15");
-      return;
-    }
-    if (matchRules.noBall.enabled) {
-      if (Number(matchRules.noBall.runs) < 0) {
-        setError("No ball runs cannot be negative");
-        return;
-      }
-      if (Number(matchRules.noBall.runs) > 10) {
-        setError("No ball runs are too high");
-        return;
-      }
-    }
-    if (matchRules.wide.enabled) {
-      if (Number(matchRules.wide.runs) < 0) {
-        setError("Wide ball runs cannot be negative");
-        return;
-      }
-      if (Number(matchRules.wide.runs) > 10) {
-        setError("Wide ball runs are too high");
-        return;
-      }
-    }
-    setError("");
-    router.push("/");
+  const handleDone = () => {
+    // Overs may not be entered yet. If so, check everything else.
+    const rules = toRules(form);
+    const problem = whyRulesInvalid(
+      form.overs.trim() ? rules : { ...rules, oversPerInnings: 1 },
+    );
+    if (problem) return setError(problem);
+    if (router.canGoBack()) router.back();
+    else router.replace("/new-match");
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={20}
-      >
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            padding: 20,
-            paddingBottom: 80,
-          }}
-        >
-          {/* HEADER */}
-          <View className="mb-4 flex-row items-center justify-between">
-            <Pressable
-              onPress={() => router.back()}
-              className="rounded-xl p-3"
-              style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-            >
-              <Ionicons
-                name="arrow-back"
-                size={24}
-                color={Colors.text.primary}
-              />
-            </Pressable>
+    <Screen
+      title="Settings"
+      footer={
+        <>
+          <ErrorBanner message={error} />
+          <Button label="Save Settings" onPress={handleDone} />
+        </>
+      }
+    >
+      <Card title="Players Per Team">
+        <Field
+          accessibilityLabel="Players per team"
+          value={form.players}
+          onChangeText={(players) => change({ players })}
+          placeholder="11"
+          keyboardType="number-pad"
+          maxLength={2}
+        />
+      </Card>
 
-            <Text className="text-2xl font-extrabold tracking-tight text-text-primary">
-              Settings
-            </Text>
+      <Card title="Match Rules">
+        <View className="gap-2">
+          <SwitchRow
+            label="Free hit"
+            hint="The ball after a no-ball"
+            value={form.freeHit}
+            onChange={(freeHit) => change({ freeHit })}
+          />
+          <SwitchRow
+            label="Last man stands"
+            hint="The last batter carries on alone"
+            value={form.lastManStands}
+            onChange={(lastManStands) => change({ lastManStands })}
+          />
+        </View>
+        <Text className="mb-2 mt-4 text-base font-medium text-text-primary">
+          Maximum overs per bowler
+        </Text>
+        <Field
+          accessibilityLabel="Maximum overs per bowler"
+          value={form.oversPerBowler}
+          onChangeText={(oversPerBowler) => change({ oversPerBowler })}
+          placeholder="No limit"
+          keyboardType="number-pad"
+          maxLength={2}
+        />
+      </Card>
 
-            <View className="w-[60px]" />
-          </View>
-
-          {/* PLAYERS PER TEAM */}
-          <View className="mb-4 rounded-2xl border border-border-light bg-surface p-5 shadow-card">
-            <Text className="mb-3 text-lg font-bold text-text-primary">
-              Players Per Team
-            </Text>
-
-            <TextInput
-              value={String(matchRules.playersPerTeam)}
-              onChangeText={(text) => {
-                setError("");
-                setPlayersPerTeam(text);
-              }}
-              placeholder="11"
-              placeholderTextColor={Colors.placeholder}
-              keyboardType="numeric"
-              className="rounded-xl border border-border-light bg-background px-4 py-3 text-base text-text-primary"
-              style={{ fontSize: 16 }}
-              cursorColor={Colors.primary.DEFAULT}
-              selectionColor={Colors.primary.DEFAULT}
-            />
-          </View>
-
-          {/* NO BALL */}
-          <View className="mb-4 rounded-2xl border border-border-light bg-surface p-5 shadow-card">
-            <Text className="mb-4 text-lg font-bold text-text-primary">
-              No Ball
-            </Text>
-
-            <View className="flex-row items-center justify-between mb-4">
-              <View className="flex-row items-center">
-                <Text className="text-base font-medium text-text-primary">
-                  Enable
-                </Text>
-                <Switch
-                  value={matchRules.noBall.enabled}
-                  onValueChange={toggleNoBall}
-                  trackColor={{
-                    false: Colors.border.DEFAULT,
-                    true: Colors.primary.DEFAULT,
-                  }}
-                  thumbColor={Colors.text.primary}
-                />
-              </View>
-
-              <View className="flex-row items-center">
-                <Text className="text-base font-medium text-text-primary">
-                  Re-ball
-                </Text>
-                <Switch
-                  value={matchRules.noBall.reBall}
-                  onValueChange={setNoBallReBall}
-                  trackColor={{
-                    false: Colors.border.DEFAULT,
-                    true: Colors.primary.DEFAULT,
-                  }}
-                  thumbColor={Colors.text.primary}
-                />
-              </View>
-            </View>
-
-            <Text className="mb-2 text-base font-medium text-text-primary">
-              Runs
-            </Text>
-            <TextInput
-              value={String(matchRules.noBall.runs)}
-              onChangeText={(text) => {
-                setError("");
-                setNoBallRuns(text);
-              }}
-              placeholder="1"
-              placeholderTextColor={Colors.placeholder}
-              keyboardType="numeric"
-              className="rounded-xl border border-border-light bg-background px-4 py-3 text-base text-text-primary"
-              style={{ fontSize: 16 }}
-              cursorColor={Colors.primary.DEFAULT}
-              selectionColor={Colors.primary.DEFAULT}
-            />
-          </View>
-
-          {/* WIDE BALL */}
-          <View className="mb-6 rounded-2xl border border-border-light bg-surface p-5 shadow-card">
-            <Text className="mb-4 text-lg font-bold text-text-primary">
-              Wide Ball
-            </Text>
-
-            <View className="flex-row items-center justify-between mb-4">
-              <View className="flex-row items-center">
-                <Text className="text-base font-medium text-text-primary">
-                  Enable
-                </Text>
-                <Switch
-                  value={matchRules.wide.enabled}
-                  onValueChange={toggleWide}
-                  trackColor={{
-                    false: Colors.border.DEFAULT,
-                    true: Colors.primary.DEFAULT,
-                  }}
-                  thumbColor={Colors.text.primary}
-                />
-              </View>
-
-              <View className="flex-row items-center">
-                <Text className="text-base font-medium text-text-primary">
-                  Re-ball
-                </Text>
-                <Switch
-                  value={matchRules.wide.reBall}
-                  onValueChange={setWideReBall}
-                  trackColor={{
-                    false: Colors.border.DEFAULT,
-                    true: Colors.primary.DEFAULT,
-                  }}
-                  thumbColor={Colors.text.primary}
-                />
-              </View>
-            </View>
-
-            <Text className="mb-2 text-base font-medium text-text-primary">
-              Runs
-            </Text>
-            <TextInput
-              value={String(matchRules.wide.runs)}
-              onChangeText={(text) => {
-                setError("");
-                setWideRuns(text);
-              }}
-              placeholder="1"
-              placeholderTextColor={Colors.placeholder}
-              keyboardType="numeric"
-              className="rounded-xl border border-border-light bg-background px-4 py-3 text-base text-text-primary"
-              style={{ fontSize: 16 }}
-              cursorColor={Colors.primary.DEFAULT}
-              selectionColor={Colors.primary.DEFAULT}
-            />
-          </View>
-
-          {/* ERROR */}
-          {error ? (
-            <View className="mb-5 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3">
-              <Text className="text-sm font-semibold text-danger">{error}</Text>
-            </View>
-          ) : null}
-
-          {/* SAVE BUTTON */}
-          <Pressable
-            onPress={handleSaveSettings}
-            className="items-center rounded-xl bg-primary py-4 shadow-card"
-            style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
-          >
-            <Text className="text-base font-bold text-text-inverse">
-              Save Settings
-            </Text>
-          </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <ExtraCard
+        title="No Ball"
+        value={form.noBall}
+        onChange={(noBall) => change({ noBall })}
+      />
+      <ExtraCard
+        title="Wide Ball"
+        value={form.wide}
+        onChange={(wide) => change({ wide })}
+      />
+    </Screen>
   );
-};
-
-export default AdvancedSettingsScreen;
+}

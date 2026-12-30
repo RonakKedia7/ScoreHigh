@@ -1,59 +1,343 @@
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { mkdtempSync, rmSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { Alert } from "react-native";
 
-import { useInitialMatchSetup } from "@/stores/useInitialMatchSetup";
-import { useScoringStore } from "@/stores/useScoringStore";
+import { resultText, type MatchRules } from "@/domain";
+import { makeMatch } from "@/domain/testing/builders";
+import type { openTestDatabase } from "@/storage/testing";
+import { useMatchStore } from "@/stores/useMatchStore";
+import { scorecardHtml } from "@/utils/scorecardHtml";
+
+// Scores matches by pressing the real buttons, saving to a real database file.
 
 jest.mock("@/global.css", () => ({}));
+let mockPath: string;
+let mockClose: () => void;
+jest.mock("expo-sqlite", () => ({
+  openDatabaseSync: () => {
+    const { openTestDatabase: open } = jest.requireActual<{
+      openTestDatabase: typeof openTestDatabase;
+    }>("@/storage/testing");
+    const { db, close } = open(mockPath);
+    mockClose = close;
+    return db;
+  },
+}));
 
-// Mounts the real routes so an SDK or dependency change that breaks
-// rendering or navigation fails here rather than on a device.
+const folder = mkdtempSync(join(tmpdir(), "scorehigh-"));
+mockPath = join(folder, "scorehigh.db");
+afterAll(() => {
+  mockClose();
+  rmSync(folder, { recursive: true });
+});
 
-const startMatch = () => {
-  useInitialMatchSetup.setState({ teamA: "Alpha", teamB: "Beta", overs: "5" });
-  useScoringStore.getState().resetScoringStore();
-  useScoringStore.getState().initializeMatch({
-    teamAName: "Alpha",
-    teamBName: "Beta",
-    battingTeam: "teamA",
-    strikerName: "Striker",
-    nonStrikerName: "NonStriker",
-    bowlerName: "Bowler",
-    matchRules: useInitialMatchSetup.getState().matchRules,
-    maxOvers: 5,
+beforeEach(() => {
+  // Say yes to every confirmation.
+  jest.spyOn(Alert, "alert").mockImplementation((_title, _message, buttons) => {
+    buttons?.at(-1)?.onPress?.();
   });
+});
+afterEach(() => jest.restoreAllMocks());
+
+/** renderRouter freezes the clock, so move it on or presses are double taps. */
+const press = async (name: string | RegExp) => {
+  jest.setSystemTime(Date.now() + 1000);
+  await fireEvent.press(screen.getAllByRole("button", { name }).at(-1)!);
+};
+const type = (placeholder: string, text: string) =>
+  fireEvent.changeText(screen.getAllByPlaceholderText(placeholder).at(-1)!, text);
+const see = (text: string | RegExp) =>
+  expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+const pressTimes = async (count: number, name: string) => {
+  for (let i = 0; i < count; i += 1) await press(name);
 };
 
-beforeEach(startMatch);
+const current = () => useMatchStore.getState().current!;
+const innings = () => current().state.innings.at(-1)!;
+const score = () => `${innings().runs}/${innings().wickets}`;
+
+const openers = async (striker: string, nonStriker: string, bowler: string) => {
+  await type("Striker name", striker);
+  await type("Non-striker name", nonStriker);
+  await type("Bowler name", bowler);
+  await press("Start Innings");
+};
+
+/** Opens the scoring screen on a new match with the openers in. */
+const startScoring = async (rules: Partial<MatchRules> = {}) => {
+  const { teams, toss, rules: all } = makeMatch({ oversPerInnings: 2, ...rules });
+  await act(async () => {
+    useMatchStore.getState().startMatch({ teams, toss, rules: all });
+  });
+  await renderRouter("./src/app", { initialUrl: "/scoring" });
+  await openers("Sam", "Noor", "Bo");
+};
+
+test("a whole match, from setup to result and back to the list", async () => {
+  await renderRouter("./src/app", { initialUrl: "/" });
+  see(/No matches yet/);
+  await press("New Match");
+  await press("Start Match");
+  see("Enter both team names.");
+  await type("Team A", "Alpha");
+  await type("Team B", "Beta");
+  await type("20", "1");
+  await press("Start Match");
+  expect(screen).toHavePathname("/scoring");
+
+  await openers("Sam", "Sam", "Bo");
+  see("Sam is already batting.");
+  await openers("Sam", "Noor", "Bo");
+  await press("4 runs");
+  await press("1 run");
+  await pressTimes(4, "0 runs");
+  expect(score()).toBe("5/0");
+
+  see("Innings Break");
+  see("Beta need 6 to win from 1 over");
+  await press("Undo Last Action");
+  await press("0 runs");
+  await openers("Bo", "Bea", "Noor");
+  await press("6 runs");
+  see("Beta won by 10 wickets");
+
+  await press("View Scorecard");
+  see("Alpha won the toss and chose to bat");
+  await fireEvent.press(screen.getByRole("tab", { name: "Alpha" }));
+  see("Ball Timeline");
+  await press("Back");
+  await press("Back to Matches");
+  see("Beta won by 10 wickets");
+  await press("Delete Alpha vs Beta");
+  see(/No matches yet/);
+});
+
+test("an unfinished match continues from the list", async () => {
+  await startScoring();
+  await press("2 runs");
+  await act(async () => useMatchStore.getState().closeMatch());
+  await renderRouter("./src/app", { initialUrl: "/" });
+  await press(/^A vs B/);
+  expect(screen).toHavePathname("/scoring");
+  expect(score()).toBe("2/0");
+  await press("1 run");
+  expect(score()).toBe("3/0");
+});
+
+test("the extras buttons", async () => {
+  await startScoring();
+  await press("Wide");
+  await press("Wide 4");
+  expect(innings().extras.wides).toBe(5);
+  await press("No ball");
+  await press("No Ball 6");
+  expect(innings().batters[0].sixes).toBe(1);
+  see("FREE HIT");
+  await press("No ball");
+  await press("Leg byes");
+  await press("No Ball 2");
+  expect(innings().extras).toMatchObject({ noBalls: 2, legByes: 2 });
+  await press("Bye");
+  await press("Bye 1");
+  await press("Leg bye");
+  await press("Leg Bye 4");
+  expect(innings().extras).toMatchObject({ byes: 1, legByes: 6 });
+  await pressTimes(5, "Undo");
+  expect(score()).toBe("0/0");
+});
+
+test("wickets of each kind, with the next batter and bowler", async () => {
+  await startScoring();
+  await press("Wicket");
+  await press("Record Wicket");
+  expect(screen).toHavePathname("/scoring");
+  see("Next Batter");
+  await type("New batter name", "sam");
+  await press("Send In");
+  see("Sam is already out.");
+  await type("New batter name", "Xi");
+  await press("Send In");
+
+  await press("Wicket");
+  await press("Caught");
+  await press("Record Wicket");
+  see("Choose who took the catch.");
+  await press("Bo (bowler)");
+  await press("Record Wicket");
+  await type("New batter name", "Yas");
+  await press("Send In");
+
+  await press("Wicket");
+  await press("Run out");
+  await press("Noor");
+  await press("1");
+  await fireEvent(screen.getByLabelText("Batters had crossed"), "valueChange", true);
+  await type("New fielder name", "Fin");
+  await press("Record Wicket");
+  await type("New batter name", "Zed");
+  await press("Send In");
+
+  await press("Wicket");
+  await press("Wide");
+  await press("Stumped");
+  await type("New fielder name", "Kit");
+  await press("Record Wicket");
+  await type("New batter name", "Ada");
+  await press("Send In");
+  expect(score()).toBe("2/4");
+
+  await pressTimes(3, "0 runs");
+  see("Next Bowler");
+  expect(screen.queryByRole("button", { name: "Bowl Bo" })).toBeNull();
+  await press("Bowl Kit");
+  await press("Scorecard");
+  see("b Bo");
+  see("c & b Bo");
+  see("run out (Fin)");
+  see("st Kit b Bo");
+});
+
+test("retiring, and coming back", async () => {
+  await startScoring({ playersPerSide: 3 });
+  await press("Retire");
+  await press("Noor");
+  await press("Retire Batter");
+  await type("New batter name", "Xi");
+  await press("Send In");
+  await press("Wicket");
+  await press("Record Wicket");
+  await press("Noor (retired hurt)");
+  await press("Send In");
+  expect(innings().strikerId).toBe(innings().batters[1].player.id);
+  expect(score()).toBe("0/1");
+});
+
+test("more options during an innings", async () => {
+  await startScoring({ oversPerInnings: 5 });
+  await press("More options");
+  await press("To B");
+  await press("More options");
+  await type("New number of overs", "9");
+  await press("Reduce Overs");
+  see("Enter fewer than 5 overs.");
+  await type("New number of overs", "3");
+  await press("Reduce Overs");
+  expect(current().state.oversPerInnings).toBe(3);
+
+  await press("More options");
+  await press("Detailed Ball");
+  // The first 4 is runs ran, and the second is the boundary.
+  await fireEvent.press(screen.getAllByRole("button", { name: "4" })[0]);
+  await press("Record 4 runs");
+  expect(innings().batters[0]).toMatchObject({ runs: 4, fours: 0 });
+
+  await press("More options");
+  await press("Change Bowler Mid-over");
+  await type("New bowler name", "Cy");
+  await press("Add & Bowl");
+  expect(screen).toHavePathname("/scoring");
+  see("Cy");
+
+  await press("More options");
+  await press("Non-striker Run Out by Bowler");
+  await type("New batter name", "Tim");
+  await press("Timed Out");
+  expect(score()).toBe("4/2");
+  await type("New batter name", "Xi");
+  await press("Send In");
+  await press("Swap strike");
+
+  await press("More options");
+  await press("Declare Innings");
+  see("Innings Break");
+  see("B need 5 to win from 3 overs");
+  await openers("Bo", "Bea", "Sam");
+  expect(innings().runs).toBe(5); // the penalty won it before a ball
+  expect(resultText(current().state)).toBe("B won by 10 wickets");
+});
+
+test("a tie, a Super Over and ending early", async () => {
+  await startScoring({ oversPerInnings: 1, playersPerSide: 2 });
+  await pressTimes(6, "0 runs");
+  // Team A has both its names, so its bowler is picked from the list.
+  await type("Striker name", "Bo");
+  await type("Non-striker name", "Bea");
+  await press("Sam");
+  await press("Start Innings");
+  await pressTimes(6, "0 runs");
+  see("Scores Level");
+  await press("Super Over");
+  see("Super Over");
+  // The first "Bo" is under Striker. Picking it leaves only Bea below.
+  await fireEvent.press(screen.getAllByRole("button", { name: "Bo" })[0]);
+  await press("Bea");
+  await press("Noor");
+  await press("Start Innings");
+  await press("2 runs");
+  await press("More options");
+  await type("Reason, such as rain", "Bad light");
+  await press("No Result");
+  see("No result");
+  see("Bad light");
+  await press("Undo Last Action");
+  await press("1 run");
+  expect(score()).toBe("3/0");
+});
+
+test("last man stands", async () => {
+  await startScoring({ playersPerSide: 2, lastManStands: true });
+  await press("Wicket");
+  await press("Record Wicket");
+  expect(innings().battingAlone).toBe(true);
+  await press("1 run");
+  await press("Swap strike");
+  see("Only one batter is left.");
+  await press("Wicket");
+  await press("Record Wicket");
+  see("Innings Break");
+});
+
+test("settings are checked and used", async () => {
+  await renderRouter("./src/app", { initialUrl: "/new-match" });
+  await press("Settings");
+  await type("No limit", "0");
+  await press("Save Settings");
+  see("Overs per bowler must be at least 1.");
+  await type("No limit", "2");
+  await fireEvent(screen.getByLabelText("Free hit"), "valueChange", false);
+  await press("Save Settings");
+  await type("Team A", "One");
+  await type("Team B", "Two");
+  await type("20", "10");
+  await press("Start Match");
+  expect(current().state.match.rules).toMatchObject({
+    freeHitAfterNoBall: false,
+    maxOversPerBowler: 2,
+    oversPerInnings: 10,
+    wide: { enabled: true, penaltyRuns: 1, countsAsBall: false },
+  });
+});
 
 test.each([
-  ["/", "Create Match"],
-  ["/advanced-settings", "Settings"],
-  ["/opening-players", "Select Opening Players"],
-  ["/scoring", "THIS OVER"],
-  ["/new-bowler", "New Bowler"],
-  ["/wicket", "Runs Before Wicket"],
-  ["/retire-batsman?type=hurt", "Retire Hurt"],
-  ["/scorecard", "Scorecard"],
-])("renders %s", async (initialUrl, text) => {
+  "/scoring", "/wicket", "/retire-batsman", "/match-options",
+  "/detailed-ball", "/replace-bowler", "/scorecard",
+])("%s goes home when no match is open", async (initialUrl) => {
+  await act(async () => useMatchStore.getState().closeMatch());
   await renderRouter("./src/app", { initialUrl });
-
-  expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+  expect(screen).toHavePathname("/");
 });
 
-test("scores a ball from the control pad", async () => {
-  await renderRouter("./src/app", { initialUrl: "/scoring" });
-
-  await fireEvent.press(screen.getAllByText("4").at(-1)!);
-
-  expect(useScoringStore.getState().innings1.totalRuns).toBe(4);
-});
-
-test("asks for a new bowler when the over ends", async () => {
-  await renderRouter("./src/app", { initialUrl: "/scoring" });
-
-  for (let ball = 0; ball < 6; ball++) {
-    await fireEvent.press(screen.getAllByText("2").at(-1)!);
-  }
-
-  expect(screen).toHavePathname("/new-bowler");
+test("the printed scorecard escapes names", async () => {
+  await startScoring();
+  await press("Wicket");
+  await press("Record Wicket");
+  await type("New batter name", "<b>Al & Co</b>");
+  await press("Send In");
+  const html = scorecardHtml(current().state);
+  expect(html).toContain("&lt;b&gt;Al &amp; Co&lt;/b&gt;");
+  expect(html).not.toContain("<b>Al");
+  expect(html).toContain("b Bo");
+  expect(html).not.toMatch(/undefined|null|NaN/);
 });

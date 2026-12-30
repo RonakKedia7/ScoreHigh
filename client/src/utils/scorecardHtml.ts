@@ -1,0 +1,447 @@
+import {
+  ballLabel,
+  inningsScorecard,
+  resultText,
+  tossText,
+  type Innings,
+  type MatchState,
+  type ScoredDelivery,
+} from "@/domain";
+
+/** Names are typed by people, so they can't be trusted as HTML. */
+const escape = (text: string) =>
+  text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const rate = (value: number | null) => value?.toFixed(1) ?? "-";
+const centred = (values: (string | number)[]) =>
+  values.map((value) => `<td class="text-center">${value}</td>`).join("");
+const headings = (first: string, rest: string[]) =>
+  `<thead><tr><th>${first}</th>${rest
+    .map((name) => `<th class="text-center">${name}</th>`)
+    .join("")}</tr></thead>`;
+
+const ballClass = ({ delivery, wicket }: ScoredDelivery) => {
+  if (wicket) return "ball-wicket";
+  const { kind, runs } = delivery;
+  if (
+    kind !== "fair" ||
+    ("runsFrom" in delivery && delivery.runsFrom !== "bat")
+  ) {
+    return "ball-extra";
+  }
+  return runs && runs.ran === 0 && runs.boundary > 0 ? "ball-boundary" : "";
+};
+
+const inningsHtml = (state: MatchState, innings: Innings) => {
+  const card = inningsScorecard(state, innings);
+  const { extras } = card;
+  const extrasText = [
+    `${extras.wides} wides`,
+    `${extras.noBalls} no balls`,
+    `${extras.byes} byes`,
+    `${extras.legByes} leg byes`,
+    `${extras.penalties} penalties`,
+  ].join(", ");
+
+  const batting = card.batting
+    .map(
+      (batter) => `<tr>
+        <td><span class="batsman-name">${escape(batter.player.name)}</span>
+          <div class="dismissal-text">${escape(batter.statusText)}</div></td>
+        ${centred([batter.runs, batter.balls, batter.fours, batter.sixes, rate(batter.strikeRate)])}
+      </tr>`,
+    )
+    .join("");
+  const bowling = card.bowling
+    .map(
+      (bowler) => `<tr>
+        <td><span class="bowler-name">${escape(bowler.player.name)}</span></td>
+        ${centred([bowler.overs, bowler.maidens, bowler.runs, bowler.wickets, rate(bowler.economy)])}
+      </tr>`,
+    )
+    .join("");
+  const wickets = card.fallOfWickets
+    .map(
+      (fall) =>
+        `<span class="fow-badge">${fall.wicket}-${fall.runs} (${escape(fall.batter.name)}, ${fall.overs})</span>`,
+    )
+    .join("");
+  const overs = innings.overs
+    .map(
+      (over, index) => `<div class="over-group">
+        <div class="over-header">Over ${index + 1}</div>
+        <div class="ball-bubbles">${over.deliveries
+          .map(
+            (ball) =>
+              `<span class="ball ${ballClass(ball)}">${ballLabel(ball)}</span>`,
+          )
+          .join("")}</div>
+      </div>`,
+    )
+    .join("");
+  const didNotBat = card.didNotBat.map(({ name }) => escape(name)).join(", ");
+
+  return `<div class="innings-card">
+    <div class="innings-title">
+      <span>${card.round > 0 ? "SUPER OVER: " : ""}${escape(card.battingTeamName)}</span>
+      <span class="innings-score">${card.runs}/${card.wickets} (${card.overs} ov)</span>
+    </div>
+    <table class="score-table">
+      ${headings("BATTER", ["R", "B", "4s", "6s", "SR"])}
+      <tbody>${batting}
+        <tr class="extra-row"><td colspan="5"><strong>Extras</strong> (${extrasText})</td><td class="text-center">${extras.total}</td></tr>
+        <tr class="total-row"><td colspan="5">TOTAL (${card.wickets} wkts, ${card.overs} ov)</td><td class="text-center">${card.runs}</td></tr>
+      </tbody>
+    </table>
+    ${didNotBat ? `<p class="did-not-bat">Did not bat: ${didNotBat}</p>` : ""}
+    <table class="score-table">
+      ${headings("BOWLER", ["O", "M", "R", "W", "Econ"])}
+      <tbody>${bowling}</tbody>
+    </table>
+    ${wickets ? `<div class="stats-grid"><div class="fow-box"><div class="fow-title">Fall of wickets</div><div class="fow-items">${wickets}</div></div></div>` : ""}
+    <div class="timeline-card"><div class="timeline-title">Ball by ball</div>${overs}</div>
+  </div>`;
+};
+
+/** The whole match as a printable page. */
+export const scorecardHtml = (state: MatchState): string => {
+  const { teams, createdAt } = state.match;
+  const title = `${escape(teams.teamA.name)} vs ${escape(teams.teamB.name)}`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title} | Scorecard</title>
+  <style>${CSS}</style>
+</head>
+<body>
+<div class="scorecard-container">
+  <div class="match-header">
+    <div class="match-title">${title}</div>
+    <div class="match-detail">${escape(tossText(state.match))}</div>
+    <div class="match-detail">${new Date(createdAt).toLocaleDateString()} | ${state.oversPerInnings} overs per side</div>
+    <div class="match-detail"><strong>${escape(resultText(state) ?? "In progress")}</strong></div>
+  </div>
+  ${state.innings.map((innings) => inningsHtml(state, innings)).join("")}
+  <div class="footer">Generated by ScoreHigh</div>
+</div>
+</body>
+</html>`;
+};
+
+const CSS = `
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #eef2f0;
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  padding: 24px 16px;
+  color: #1a2c1e;
+}
+
+.scorecard-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 32px;
+  box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  padding: 24px 24px 32px;
+  transition: all 0.2s;
+}
+
+/* Header */
+.match-header {
+  text-align: center;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 3px solid #e9f0e6;
+}
+.match-title {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #0f3d0a, #2c6e1f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 6px;
+}
+.match-detail {
+  color: #4b5e47;
+  font-size: 15px;
+  margin-top: 6px;
+}
+.match-detail strong {
+  color: #1c4d0e;
+}
+
+/* Innings heading */
+.innings-card {
+  background: #fefef7;
+  border-radius: 28px;
+  margin-top: 28px;
+  margin-bottom: 28px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+.innings-title {
+  background: #eaf4e5;
+  padding: 16px 20px;
+  border-radius: 28px 28px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #1c3d13;
+  border-left: 8px solid #2e7d32;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.innings-score {
+  font-family: monospace;
+  font-size: 18px;
+  background: #ffffffaa;
+  padding: 4px 12px;
+  border-radius: 40px;
+}
+
+/* Tables */
+.score-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  margin-top: 0;
+}
+.score-table th {
+  background: #f4f8f2;
+  padding: 14px 10px;
+  text-align: left;
+  font-weight: 700;
+  color: #2b4b1e;
+  border-bottom: 2px solid #ddebd8;
+}
+.score-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #eef3ea;
+  vertical-align: middle;
+}
+.text-center {
+  text-align: center;
+}
+.text-right {
+  text-align: right;
+}
+.font-mono {
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+}
+.batsman-name {
+  font-weight: 800;
+  color: #1a3b12;
+}
+.dismissal-text {
+  font-size: 12px;
+  color: #7b8a72;
+  margin-top: 3px;
+  letter-spacing: -0.2px;
+}
+.extra-row {
+  background: #fefce8;
+  font-weight: 500;
+  border-top: 1px solid #e9f0e2;
+}
+.total-row {
+  background: #eef3e9;
+  font-weight: 800;
+  border-top: 2px solid #cbdcc3;
+}
+.bowler-name {
+  font-weight: 700;
+  color: #2b5e1a;
+}
+
+/* Extras & fall of wkts */
+.stats-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 24px;
+  padding: 8px 6px;
+}
+.extras-box, .fow-box {
+  flex: 1;
+  background: #f9fbf7;
+  border-radius: 24px;
+  padding: 16px 20px;
+  border: 1px solid #e2ecd9;
+}
+.extras-title, .fow-title {
+  font-weight: 800;
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: #2f6b23;
+  border-left: 4px solid #2e7d32;
+  padding-left: 12px;
+}
+.extras-detail {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.fow-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.fow-badge {
+  background: white;
+  border-radius: 40px;
+  padding: 5px 14px;
+  font-size: 13px;
+  border: 1px solid #cfe2c7;
+  color: #2c5a1c;
+}
+
+/* Ball timeline */
+.timeline-card {
+  margin-top: 36px;
+  background: #ffffff;
+  border-radius: 28px;
+  border: 1px solid #e2ecd9;
+  padding: 20px;
+}
+.timeline-title {
+  font-weight: 800;
+  font-size: 18px;
+  margin-bottom: 20px;
+  color: #1a4d10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.over-group {
+  margin-bottom: 24px;
+  border-bottom: 1px dashed #e2ecd9;
+  padding-bottom: 16px;
+}
+.over-header {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 12px;
+  color: #2d5a24;
+  background: #f3f8ef;
+  display: inline-block;
+  padding: 4px 16px;
+  border-radius: 40px;
+}
+.ball-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ball {
+  width: 44px;
+  height: 44px;
+  border-radius: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 17px;
+  background: #f1f4ef;
+  color: #1b3f12;
+  border: 1px solid #cfdec7;
+  transition: transform 0.1s ease;
+}
+.ball-wicket {
+  background: #d32f2f;
+  color: white;
+  border: none;
+  box-shadow: 0 2px 6px rgba(211,47,47,0.3);
+}
+.ball-boundary {
+  background: #2e7d32;
+  color: white;
+  border: none;
+  box-shadow: 0 2px 6px rgba(46,125,50,0.3);
+}
+.ball-extra {
+  background: #f57c00;
+  color: white;
+  border: none;
+}
+.ball-retired {
+  background: #6c757d;
+  color: white;
+}
+
+.footer {
+  text-align: center;
+  font-size: 11px;
+  color: #8aa07e;
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid #e4ede0;
+}
+
+@media (max-width: 680px) {
+  .scorecard-container {
+    padding: 16px;
+  }
+  .ball {
+    width: 38px;
+    height: 38px;
+    font-size: 14px;
+  }
+  .score-table th, .score-table td {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+  .innings-title {
+    font-size: 16px;
+  }
+  .match-title {
+    font-size: 24px;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+    padding: 0;
+  }
+  .scorecard-container {
+    box-shadow: none;
+    padding: 8px;
+  }
+  .ball {
+    border: 1px solid #aaa;
+    background: #f9f9f9;
+    color: black;
+  }
+  .ball-wicket, .ball-boundary, .ball-extra {
+    background: #eee;
+    color: black;
+    border: 1px solid #aaa;
+  }
+}
+
+.score-table th.text-center {
+  text-align: center;
+}
+.did-not-bat {
+  padding: 12px 10px;
+  font-size: 13px;
+  color: #4b5e47;
+}
+`;

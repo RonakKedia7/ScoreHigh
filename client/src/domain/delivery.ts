@@ -43,17 +43,40 @@ export const whyDeliveryInvalid = (
     return "No-balls are switched off for this match.";
   }
   const how = delivery.wicket?.how;
-  const allowedOnFreeHit =
-    !how ||
-    how === "runOut" ||
-    how === "obstructingField" ||
-    how === "hitBallTwice";
-  if (freeHit && !allowedOnFreeHit) {
+  if (freeHit && how && !possibleWickets(delivery.kind, true).includes(how)) {
     return "A batter can't be out that way on a free hit.";
   }
   return delivery.runs
     ? whyRunsInvalid(delivery.runs, delivery.wicket !== null)
     : null;
+};
+
+export type WicketChoice = Exclude<Delivery["wicket"], null>["how"];
+
+/** Ways of being out off this kind of ball (Laws 21.17 and 22.9). */
+export const possibleWickets = (
+  kind: Delivery["kind"],
+  freeHit: boolean,
+): WicketChoice[] => {
+  if (kind === "noBall" || freeHit) {
+    // On a free hit called wide, a batter can't hit the ball twice.
+    return kind === "wide"
+      ? ["runOut", "obstructingField"]
+      : ["runOut", "obstructingField", "hitBallTwice"];
+  }
+  return kind === "wide"
+    ? ["stumped", "runOut", "hitWicket", "obstructingField"]
+    : [
+        "bowled",
+        "caught",
+        "lbw",
+        "runOut",
+        "stumped",
+        "hitWicket",
+        "obstructingField",
+        "obstructedCatch",
+        "hitBallTwice",
+      ];
 };
 
 const RUNS_TO = { bat: "batter", bye: "byes", legBye: "legByes" } as const;

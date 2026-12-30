@@ -1,27 +1,30 @@
-import { MatchScorecard } from "@/types/scorecard";
-import { View, Text } from "react-native";
+import { resultText, tossText, type MatchState } from "@/domain";
+import { Text, View } from "react-native";
+import CardFrame from "./CardFrame";
 
-const MatchSummary = ({ match }: { match: MatchScorecard }) => {
-  const tossWinner = match.tossWonBy === "teamA" ? match.teamA : match.teamB;
-  const action = match.optedTo === "bat" ? "bat first" : "bowl first";
-
+const MatchSummary = ({ state }: { state: MatchState }) => {
+  const { teamA, teamB } = state.match.teams;
+  const result = resultText(state);
   return (
-    <View className="mx-4 mt-4 bg-surface rounded-card border border-border-light overflow-hidden">
+    <CardFrame>
       <View className="p-5">
-        <Text className="text-text-primary text-3xl font-black">
-          {match.teamA}{" "}
-          <Text className="text-text-secondary text-2xl font-bold">vs</Text>{" "}
-          {match.teamB}
+        <Text className="text-3xl font-black text-text-primary">
+          {teamA.name}{" "}
+          <Text className="text-2xl font-bold text-text-secondary">vs</Text>{" "}
+          {teamB.name}
         </Text>
-
-        <View className="mt-4 pt-3 border-t border-border-light">
-          <Text className="text-text-secondary text-sm">
-            <Text className="text-primary-500 font-semibold">{tossWinner}</Text>{" "}
-            won the toss & chose to {action}
+        <View className="mt-4 border-t border-border-light pt-3">
+          {result ? (
+            <Text className="mb-1 text-base font-bold text-primary-500">
+              {result}
+            </Text>
+          ) : null}
+          <Text className="text-sm text-text-secondary">
+            {tossText(state.match)}
           </Text>
         </View>
       </View>
-    </View>
+    </CardFrame>
   );
 };
 

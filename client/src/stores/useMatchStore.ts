@@ -9,11 +9,14 @@ import {
   type RecordedEvent,
 } from "@/domain";
 import { getMatchRepository } from "@/storage";
-import uuid from "react-native-uuid";
+import { newId } from "@/utils/newId";
 import { create } from "zustand";
 
 /** `reason` is written for the scorer. */
-export type ActionResult = { ok: true } | { ok: false; reason: string };
+export type ActionResult =
+  | { ok: true }
+  /** `ignored` marks a double tap, which isn't worth showing. */
+  | { ok: false; reason: string; ignored?: boolean };
 
 type OpenMatch = { events: RecordedEvent[]; state: MatchState };
 
@@ -33,7 +36,11 @@ const DOUBLE_TAP_MS = 300;
 const OK: ActionResult = { ok: true };
 const fail = (reason: string): ActionResult => ({ ok: false, reason });
 const NO_MATCH = fail("Open a match first.");
-const DOUBLE_TAP = fail("Ignored a double tap.");
+const DOUBLE_TAP: ActionResult = {
+  ok: false,
+  reason: "Ignored a double tap.",
+  ignored: true,
+};
 
 const failedTo = (action: string, error: unknown): ActionResult => {
   if (error instanceof ScoringError) return fail(error.message);
@@ -42,7 +49,6 @@ const failedTo = (action: string, error: unknown): ActionResult => {
   return fail(`Couldn't ${action}.${detail}`);
 };
 
-const newId = () => uuid.v4().toString();
 const eventsOf = (events: RecordedEvent[]) => events.map(({ event }) => event);
 
 export const useMatchStore = create<MatchStore>((set, get) => {
