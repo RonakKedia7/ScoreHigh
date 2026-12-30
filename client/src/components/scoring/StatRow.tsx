@@ -5,19 +5,30 @@ import { View } from "react-native";
 /** Large text settings still apply, up to what fits the columns. */
 export const MAX_FONT_SCALE = 1.3;
 
-type StatHeaderProps = { title: string; columns: string[] };
+type StatHeaderProps = {
+  title: string;
+  columns: string[];
+  /** The band behind it, if it has one. */
+  className?: string;
+};
 
-export const StatHeader = ({ title, columns }: StatHeaderProps) => (
-  <View className="flex-row items-center justify-between border-b border-rule bg-cream px-5 py-3">
+/** Rates need more room than counts. */
+const widthOf = (index: number, columns: number) =>
+  index === columns - 1 ? "w-[52px]" : index === 0 ? "w-9" : "w-7";
+
+export const StatHeader = ({
+  title,
+  columns,
+  className = "",
+}: StatHeaderProps) => (
+  <View className={`flex-row items-center justify-between ${className}`}>
     <Text className="text-xs font-semibold text-muted">{title}</Text>
     <View className="shrink-0 flex-row">
       {columns.map((column, index) => (
         <Text
           key={column}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
-          className={`text-center text-xs text-muted ${
-            index === columns.length - 1 ? "w-12" : "w-8"
-          }`}
+          className={`text-right text-xs text-muted ${widthOf(index, columns.length)}`}
         >
           {column}
         </Text>
@@ -34,9 +45,7 @@ export const StatValues = ({ values }: { values: (string | number)[] }) => (
         key={index}
         numberOfLines={1}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
-        className={`text-center text-sm ${
-          index === values.length - 1 ? "w-12" : "w-8"
-        } ${index === 0 ? "font-semibold text-ink" : "text-muted"}`}
+        className={`text-right text-sm ${widthOf(index, values.length)} ${index === 0 ? "font-semibold text-ink" : "text-muted"}`}
       >
         {value}
       </Text>

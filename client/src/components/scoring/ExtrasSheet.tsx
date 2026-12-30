@@ -56,7 +56,7 @@ const ExtrasSheet = ({ kind, penalty, onPick, onClose }: ExtrasSheetProps) => {
       {kind === "noBall" ? (
         <View className="mb-4">
           <Choices
-            fill
+            columns={3}
             options={[
               { value: "bat", label: "Bat" },
               { value: "bye", label: "Byes" },

@@ -1,11 +1,15 @@
 import Header from "@/components/ui/Header";
 import IconButton from "@/components/ui/IconButton";
 import { useRouter } from "expo-router";
+import type { ReactNode } from "react";
 
-const ScoringHeader = () => {
+type ScoringHeaderProps = { title: string; children?: ReactNode };
+
+const ScoringHeader = ({ title, children }: ScoringHeaderProps) => {
   const router = useRouter();
   return (
     <Header
+      title={title}
       back={{ label: "Back to matches", onPress: () => router.dismissTo("/") }}
       actions={
         <>
@@ -21,7 +25,9 @@ const ScoringHeader = () => {
           />
         </>
       }
-    />
+    >
+      {children}
+    </Header>
   );
 };
 

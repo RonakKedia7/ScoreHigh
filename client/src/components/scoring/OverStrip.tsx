@@ -1,0 +1,68 @@
+import Badge from "@/components/ui/Badge";
+import BallMarker from "@/components/ui/BallMarker";
+import Text from "@/components/ui/Text";
+import type { Innings } from "@/domain";
+import { useShortScreen } from "@/hooks/useShortScreen";
+import { overRuns, overText } from "@/utils/inningsText";
+import { useRef } from "react";
+import { ScrollView, View, type ScrollViewInstance } from "react-native";
+
+const BALLS_IN_OVER = 6;
+
+/** The latest over ball by ball, with a gap for each ball still to come. */
+const OverStrip = ({ innings }: { innings: Innings }) => {
+  const short = useShortScreen();
+  const scroller = useRef<ScrollViewInstance>(null);
+  const over = innings.overs.at(-1)!;
+  // Short phones have no room for these beside the balls already bowled.
+  const toCome = short ? 0 : Math.max(0, BALLS_IN_OVER - over.balls);
+  const earlier = innings.overs.slice(0, -1).slice(-3).map(overRuns);
+
+  const freeHit = innings.freeHit ? <Badge label="Free hit" /> : null;
+
+  return (
+    <View
+      className={`border-y border-rule bg-cream ${short ? "py-1.5" : "py-2.5"}`}
+    >
+      {short ? null : (
+        <View className="mb-2 min-h-[24px] flex-row items-center justify-between px-5">
+          <Text className="text-sm font-semibold text-ink">
+            {overText(innings)}
+          </Text>
+          {freeHit ??
+            (earlier.length > 0 ? (
+              <Text className="text-sm text-muted">
+                Before: {earlier.join(", ")}
+              </Text>
+            ) : null)}
+        </View>
+      )}
+      <View className="flex-row items-center">
+        <ScrollView
+          ref={scroller}
+          horizontal
+          accessibilityLabel={overText(innings)}
+          showsHorizontalScrollIndicator={false}
+          // A long over keeps its latest ball in view.
+          onContentSizeChange={() =>
+            scroller.current?.scrollToEnd({ animated: false })
+          }
+          contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}
+        >
+          {over.deliveries.map((ball, index) => (
+            <BallMarker key={index} ball={ball} />
+          ))}
+          {Array.from({ length: toCome }, (_, index) => (
+            <View
+              key={`to-come-${index}`}
+              className="size-9 rounded-full border border-dashed border-brass"
+            />
+          ))}
+        </ScrollView>
+        {short && freeHit ? <View className="px-3">{freeHit}</View> : null}
+      </View>
+    </View>
+  );
+};
+
+export default OverStrip;

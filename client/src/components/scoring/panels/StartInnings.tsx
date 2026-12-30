@@ -1,7 +1,9 @@
+import InningsSummary from "@/components/scoring/InningsSummary";
 import Button from "@/components/ui/Button";
 import Section from "@/components/ui/Section";
 import PlayerField from "@/components/ui/PlayerField";
 import {
+  count,
   whyCannotBat,
   whyCannotBowl,
   type MatchState,
@@ -37,8 +39,6 @@ const StartInnings = ({ state, step, scorer }: StartInningsProps) => {
   );
 
   const first = state.innings.find((innings) => innings.round === round);
-  const heading =
-    round > 0 ? "Super Over" : first ? "Innings Break" : "Openers";
 
   const handleStart = () => {
     const first = resolvePlayer(batting, striker);
@@ -53,18 +53,17 @@ const StartInnings = ({ state, step, scorer }: StartInningsProps) => {
   };
 
   return (
-    <View className="px-4 pt-4">
-      <View className="mb-4">
-        <Text serif className="text-xl text-ink">
-          {heading}
-        </Text>
-        <Text className="mt-1 text-base text-muted">
+    <View>
+      <View className="mb-6">
+        <Text className="text-lg font-semibold text-forest">
           {first
-            ? `${teams[battingTeam].name} need ${first.runs + 1} to win from ${
-                round > 0 ? 1 : state.oversPerInnings
-              } ${round > 0 || state.oversPerInnings === 1 ? "over" : "overs"}`
+            ? `${teams[battingTeam].name} need ${first.runs + 1} to win from ${count(
+                round > 0 ? 1 : state.oversPerInnings,
+                "over",
+              )}`
             : `${teams[battingTeam].name} to bat`}
         </Text>
+        {first ? <InningsSummary state={state} innings={first} /> : null}
       </View>
       <Section title="Striker">
         <PlayerField

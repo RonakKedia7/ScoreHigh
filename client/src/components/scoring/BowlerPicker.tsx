@@ -1,4 +1,5 @@
 import Button from "@/components/ui/Button";
+import ListRow from "@/components/ui/ListRow";
 import Section from "@/components/ui/Section";
 import Field from "@/components/ui/Field";
 import {
@@ -10,10 +11,10 @@ import {
 } from "@/domain";
 import { NO_CHOICE, resolvePlayer } from "@/utils/players";
 import { useState } from "react";
-import Text from "@/components/ui/Text";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 type BowlerPickerProps = {
+  title: string;
   state: MatchState;
   innings: Innings;
   /** The over they would bowl in, counting from 0. */
@@ -24,6 +25,7 @@ type BowlerPickerProps = {
 
 /** Tap someone who can bowl now, or add a new name. */
 const BowlerPicker = ({
+  title,
   state,
   innings,
   overIndex,
@@ -41,33 +43,31 @@ const BowlerPicker = ({
   const figuresOf = (id: string) => {
     const bowler = bowlers.find(({ player }) => player.id === id);
     return bowler
-      ? `${formatOvers(bowler.balls)}-${bowler.maidens}-${bowler.runs}-${bowler.wickets}`
+      ? `${formatOvers(bowler.balls)}–${bowler.maidens}–${bowler.runs}–${bowler.wickets}`
       : "";
   };
 
+  const canAdd = team.length < state.match.rules.playersPerSide;
+
   return (
     <View>
-      {available.map((player) => (
-        <Pressable
-          key={player.id}
-          accessibilityRole="button"
-          accessibilityLabel={`Bowl ${player.name}`}
-          onPress={() => onPick(player)}
-          className="active:opacity-85 mb-3 flex-row items-center justify-between rounded-control border border-rule bg-paper px-4 py-4"
-        >
-          <Text
-            numberOfLines={1}
-            className="flex-1 text-base font-bold text-ink"
-          >
-            {player.name}
-          </Text>
-          <Text className="ml-3 text-sm text-muted">
-            {figuresOf(player.id)} ›
-          </Text>
-        </Pressable>
-      ))}
-      {team.length < state.match.rules.playersPerSide ? (
-        <Section>
+      {available.length > 0 ? (
+        <Section title={title}>
+          <View className="-mt-3">
+            {available.map((player) => (
+              <ListRow
+                key={player.id}
+                label={player.name}
+                name={`Bowl ${player.name}`}
+                value={figuresOf(player.id)}
+                onPress={() => onPick(player)}
+              />
+            ))}
+          </View>
+        </Section>
+      ) : null}
+      {canAdd ? (
+        <Section title={available.length > 0 ? "Someone Else" : title}>
           <View className="gap-3">
             <Field
               value={newBowler.name}

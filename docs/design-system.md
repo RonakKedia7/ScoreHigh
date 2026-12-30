@@ -33,8 +33,17 @@ corners. A class outside the system, such as `bg-red-500`, does nothing.
 - **Questions:** call `confirm()`. Use `ui/Sheet` for quick choices.
 - **Errors:** put `ErrorBanner` where it can't be scrolled out of view.
 
+## Live scoring screen
+
+- The score sits on the green header, then the players, the over and the keys.
+- The keys are fixed at the bottom. They shrink to 48px before the player
+  figures start to scroll.
+- Under 720px tall, the score is smaller and the over takes one line.
+- While a name is being entered, the header is one line, to leave room for the
+  keyboard.
+
 ## Components
 
 `Header`, `Screen`, `Section`, `Text`, `Button`, `Key`, `IconButton`, `Choices`,
-`Field`, `PlayerField`, `SwitchRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
+`Field`, `PlayerField`, `SwitchRow`, `ListRow`, `Sheet`, `DialogHost`, `ErrorBanner`,
 `EmptyState`, `Badge`, `BallMarker`, `Turf` (the mown stripes).

@@ -32,7 +32,15 @@ export default function RetireBatterScreen() {
   };
 
   return (
-    <Screen title="Retire">
+    <Screen
+      title="Retire"
+      footer={
+        <>
+          <ErrorBanner message={scorer.error} />
+          <Button label="Retire Batter" onPress={handleRetire} />
+        </>
+      }
+    >
       <Section title="Who Is Retiring">
         <Choices
           options={atCrease.map(({ value, id }) => ({
@@ -45,7 +53,7 @@ export default function RetireBatterScreen() {
       </Section>
       <Section title="Reason">
         <Choices
-          fill
+          columns={2}
           options={[
             { value: "hurt", label: "Hurt or ill" },
             { value: "out", label: "Other" },
@@ -59,8 +67,6 @@ export default function RetireBatterScreen() {
             : "Retired out. This counts as a wicket."}
         </Text>
       </Section>
-      <ErrorBanner message={scorer.error} />
-      <Button label="Retire Batter" onPress={handleRetire} />
     </Screen>
   );
 }

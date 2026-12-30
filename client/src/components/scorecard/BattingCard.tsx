@@ -12,7 +12,11 @@ import CardFrame from "./CardFrame";
 
 const BattingCard = ({ card }: { card: InningsScorecard }) => (
   <CardFrame>
-    <StatHeader title="Batting" columns={BATTING_COLUMNS} />
+    <StatHeader
+      title="Batting"
+      columns={BATTING_COLUMNS}
+      className="border-b border-rule bg-cream px-5 py-3"
+    />
     {card.batting.map((batter) => {
       const isOut = batter.status === "out" || batter.status === "retiredOut";
       return (

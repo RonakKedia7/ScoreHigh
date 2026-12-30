@@ -1,19 +1,20 @@
 import { SANS, SERIF } from "@/constants/fonts";
 import { Text as NativeText, type TextProps } from "react-native";
 
-type AppTextProps = TextProps & {
+type AppTextProps = Omit<TextProps, "style"> & {
   /** For titles and team names. Everything else is sans. */
   serif?: boolean;
 };
 
 /** Every piece of text. Digits share one width, so figures line up. */
-const Text = ({ serif = false, style, ...props }: AppTextProps) => (
+const Text = ({ serif = false, ...props }: AppTextProps) => (
   <NativeText
     {...props}
-    style={[
-      { fontFamily: serif ? SERIF : SANS, fontVariant: ["tabular-nums"] },
-      style,
-    ]}
+    // Not a list: NativeWind would add to it in place and keep old classes.
+    style={{
+      fontFamily: serif ? SERIF : SANS,
+      fontVariant: ["tabular-nums"],
+    }}
   />
 );
 

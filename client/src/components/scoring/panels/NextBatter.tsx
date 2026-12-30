@@ -2,12 +2,14 @@ import Button from "@/components/ui/Button";
 import Section from "@/components/ui/Section";
 import PlayerField from "@/components/ui/PlayerField";
 import {
+  batterStatusText,
   canSendBatter,
   whyCannotBat,
   type Innings,
   type MatchState,
 } from "@/domain";
 import type { Scorer } from "@/hooks/useScorer";
+import { useMatchStore } from "@/stores/useMatchStore";
 import { confirm } from "@/utils/confirm";
 import { NO_CHOICE, resolvePlayer } from "@/utils/players";
 import { useState } from "react";
@@ -26,6 +28,15 @@ const NextBatter = ({ state, innings, scorer }: NextBatterProps) => {
   );
   const someoneLeft = canSendBatter(state, innings);
   const stillIn = innings.strikerId !== null || innings.nonStrikerId !== null;
+
+  // After a wicket, show who is out. Someone who retired hurt isn't.
+  const lastEvent = useMatchStore((s) => s.current?.events.at(-1)?.event);
+  const retiredHurt =
+    lastEvent?.type === "batterRetired" && lastEvent.reason === "hurt";
+  const lastOutId = innings.fallOfWickets.at(-1)?.batter.id;
+  const lastOut = retiredHurt
+    ? undefined
+    : batters.find(({ player }) => player.id === lastOutId);
 
   const noteFor = ({ id }: { id: string }) => {
     const status = batters.find(({ player }) => player.id === id)?.status;
@@ -62,7 +73,28 @@ const NextBatter = ({ state, innings, scorer }: NextBatterProps) => {
     );
 
   return (
-    <View className="px-4 pt-4">
+    <View>
+      {lastOut ? (
+        <View
+          accessible
+          className="mb-6 flex-row items-center justify-between gap-3"
+        >
+          <View className="flex-1">
+            <Text className="text-base font-semibold text-ink">
+              {lastOut.player.name}
+            </Text>
+            <Text className="text-sm text-ball">
+              {batterStatusText(lastOut)}
+            </Text>
+          </View>
+          <Text className="text-lg font-semibold text-ink">
+            {lastOut.runs}{" "}
+            <Text className="text-base font-normal text-muted">
+              ({lastOut.balls})
+            </Text>
+          </Text>
+        </View>
+      ) : null}
       {someoneLeft ? (
         <>
           <Section title="Next Batter">
@@ -96,14 +128,14 @@ const NextBatter = ({ state, innings, scorer }: NextBatterProps) => {
         {someoneLeft ? (
           <Button
             label="Timed Out"
-            variant="plain"
+            variant="quiet"
             className="flex-1"
             onPress={confirmTimedOut}
           />
         ) : null}
         <Button
           label="No Batter Left"
-          variant="plain"
+          variant="quiet"
           className="flex-1"
           onPress={confirmNobody}
         />

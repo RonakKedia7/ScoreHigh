@@ -1,13 +1,21 @@
-import { Pressable } from "react-native";
+import { Colors } from "@/constants/colors";
 import { tapFeedback } from "@/utils/haptics";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable } from "react-native";
 import Text from "./Text";
 
 const STYLES = {
-  run: { box: "border-ruleDark bg-paper", text: "text-xl text-ink" },
-  boundary: { box: "border-pavilion bg-forest", text: "text-xl text-ivory" },
-  wicket: { box: "border-ballDark bg-ball", text: "text-base text-ivory" },
-  extra: { box: "border-ruleDark bg-cream", text: "text-base text-brassDark" },
-  tool: { box: "border-rule bg-ivory", text: "text-xs text-ink" },
+  run: { box: "border-ruleDark bg-paper", text: "text-key text-ink" },
+  boundary: { box: "border-pavilion bg-forest", text: "text-key text-ivory" },
+  wicket: {
+    box: "border-ballDark bg-ball",
+    text: "text-sm min-[340px]:text-base text-ivory",
+  },
+  extra: {
+    box: "border-ruleDark bg-cream",
+    text: "text-sm min-[340px]:text-base text-brassDark",
+  },
+  tool: { box: "border-transparent", text: "text-xs text-ink" },
 };
 
 type KeyProps = {
@@ -16,6 +24,8 @@ type KeyProps = {
   name: string;
   onPress: () => void;
   variant?: keyof typeof STYLES;
+  /** Shown above the label. */
+  icon?: keyof typeof Ionicons.glyphMap;
   /** Its size, such as h-16 flex-1. */
   className?: string;
 };
@@ -26,6 +36,7 @@ const Key = ({
   name,
   onPress,
   variant = "run",
+  icon,
   className = "",
 }: KeyProps) => (
   // The border shrinks by as much as the key moves, so nothing else shifts.
@@ -34,11 +45,14 @@ const Key = ({
     accessibilityLabel={name}
     onPressIn={tapFeedback}
     onPress={onPress}
-    className={`border-b-[3px] active:translate-y-[2px] active:border-b active:opacity-80 items-center justify-center rounded-control border ${STYLES[variant].box} ${className}`}
+    className={`items-center justify-center rounded-control border border-b-[3px] px-0.5 active:translate-y-[2px] active:border-b active:opacity-80 ${STYLES[variant].box} ${className}`}
   >
+    {icon ? <Ionicons name={icon} size={20} color={Colors.ink} /> : null}
     <Text
       maxFontSizeMultiplier={1.1}
       numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.8}
       className={`font-semibold ${STYLES[variant].text}`}
     >
       {label}

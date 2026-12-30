@@ -20,7 +20,7 @@ export default function ReplaceBowlerScreen() {
     <Screen title="Change Bowler">
       <Section title="Why">
         <Choices
-          fill
+          columns={2}
           options={[
             { value: "injured", label: "Injured" },
             { value: "suspended", label: "Suspended" },
@@ -35,6 +35,7 @@ export default function ReplaceBowlerScreen() {
       </Section>
       <ErrorBanner message={scorer.error} />
       <BowlerPicker
+        title="New Bowler"
         state={open.state}
         innings={open.innings}
         overIndex={open.innings.overs.length - 1}

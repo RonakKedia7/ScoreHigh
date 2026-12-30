@@ -21,6 +21,8 @@ module.exports = {
       lg: ["18px", "24px"],
       xl: ["22px", "28px"],
       "2xl": ["32px", "38px"],
+      key: ["26px", "32px"],
+      "score-sm": ["48px", "54px"],
       score: ["64px", "70px"],
     },
     fontWeight: { normal: "400", semibold: "600", bold: "700" },

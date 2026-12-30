@@ -76,7 +76,7 @@ export default function NewMatchScreen() {
 
       <Section title="Toss Winner">
         <Choices
-          fill
+          columns={2}
           options={[
             { value: "teamA", label: form.teamA.trim() || "Team A" },
             { value: "teamB", label: form.teamB.trim() || "Team B" },
@@ -88,7 +88,7 @@ export default function NewMatchScreen() {
 
       <Section title="Decision">
         <Choices
-          fill
+          columns={2}
           options={[
             { value: "bat", label: "Bat" },
             { value: "bowl", label: "Bowl" },

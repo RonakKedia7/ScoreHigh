@@ -2,12 +2,14 @@ import Button from "@/components/ui/Button";
 import Section from "@/components/ui/Section";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import Field from "@/components/ui/Field";
+import ListRow from "@/components/ui/ListRow";
 import Screen from "@/components/ui/Screen";
 import {
   canDeclare,
   canReduceOvers,
   currentInnings,
   nextStep,
+  otherTeam,
   type MatchEvent,
   type TeamId,
 } from "@/domain";
@@ -29,6 +31,7 @@ export default function MatchOptionsScreen() {
   const scorer = useScorer();
   const [overs, setOvers] = useState("");
   const [note, setNote] = useState("");
+  const [ending, setEnding] = useState(false);
   if (!state) return <Redirect href="/" />;
 
   const { teams } = state.match;
@@ -46,26 +49,17 @@ export default function MatchOptionsScreen() {
       footer={scorer.error ? <ErrorBanner message={scorer.error} /> : undefined}
     >
       {betweenBalls && innings ? (
-        <Section title="This Ball">
-          <View className="gap-3">
-            <Button
-              label="Detailed Ball"
-              variant="plain"
-              onPress={() => router.push("/detailed-ball")}
-            />
-            <Text className="text-xs text-muted">
-              Overthrows, short runs, an all-run 4, or a ball to be bowled
-              again.
-            </Text>
-            <Button
+        <Section title="Bowler">
+          <View className="-mt-3">
+            <ListRow
               label="Change Bowler Mid-over"
-              variant="plain"
+              hint="For an injury or a suspension"
               onPress={() => router.push("/replace-bowler")}
             />
             {innings.nonStrikerId ? (
-              <Button
+              <ListRow
                 label="Non-striker Run Out by Bowler"
-                variant="plain"
+                hint="Before the ball is bowled"
                 onPress={() =>
                   confirm(
                     "Run out before the ball?",
@@ -86,12 +80,11 @@ export default function MatchOptionsScreen() {
 
       {!state.endedEarly ? (
         <Section title="5 Penalty Runs">
-          <View className="gap-3">
+          <View className="-mt-3">
             {TEAMS.map((to) => (
-              <Button
+              <ListRow
                 key={to}
                 label={`To ${teams[to].name}`}
-                variant="plain"
                 onPress={() =>
                   confirm(
                     "Award 5 penalty runs?",
@@ -112,15 +105,17 @@ export default function MatchOptionsScreen() {
             Rain or a late start. Both teams get the new number, down from{" "}
             {state.oversPerInnings}.
           </Text>
-          <View className="gap-3">
-            <Field
-              accessibilityLabel="New number of overs"
-              value={overs}
-              onChangeText={setOvers}
-              placeholder="New number of overs"
-              keyboardType="number-pad"
-              maxLength={2}
-            />
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <Field
+                accessibilityLabel="New number of overs"
+                value={overs}
+                onChangeText={setOvers}
+                placeholder="New number of overs"
+                keyboardType="number-pad"
+                maxLength={2}
+              />
+            </View>
             <Button
               label="Reduce Overs"
               variant="plain"
@@ -135,91 +130,107 @@ export default function MatchOptionsScreen() {
         </Section>
       ) : null}
 
-      {canDeclare(state) && innings ? (
-        <Section title="Declaration">
-          <Button
-            label="Declare Innings"
-            variant="plain"
-            onPress={() =>
-              confirm(
-                "Declare?",
-                `${teams[innings.battingTeam].name} stop batting at ${innings.runs}/${innings.wickets}.`,
-                "Declare",
-                () =>
-                  recordAndLeave({ type: "inningsClosed", reason: "declared" }),
-              )
-            }
-          />
+      {step !== "finished" ? (
+        <Section title="End of Play">
+          <View className="-mt-3">
+            {canDeclare(state) && innings ? (
+              <ListRow
+                label="Declare Innings"
+                hint={`${teams[innings.battingTeam].name} stop batting`}
+                onPress={() =>
+                  confirm(
+                    "Declare?",
+                    `${teams[innings.battingTeam].name} stop batting at ${innings.runs}/${innings.wickets}.`,
+                    "Declare",
+                    () =>
+                      recordAndLeave({
+                        type: "inningsClosed",
+                        reason: "declared",
+                      }),
+                  )
+                }
+              />
+            ) : null}
+            {!ending ? (
+              <ListRow
+                danger
+                label="End Match Early"
+                hint="Rain, a side giving up, or an award"
+                onPress={() => setEnding(true)}
+              />
+            ) : null}
+          </View>
         </Section>
       ) : null}
 
-      {step !== "finished" ? (
+      {ending && step !== "finished" ? (
         <Section title="End Match Early">
-          <View className="gap-3">
-            <Field
-              value={note}
-              onChangeText={setNote}
-              placeholder="Reason, such as rain"
-              maxLength={80}
-            />
-            <Button
-              label="No Result"
-              variant="plain"
+          <Field
+            value={note}
+            onChangeText={setNote}
+            placeholder="Reason, such as rain"
+            maxLength={80}
+          />
+          <ListRow
+            danger
+            label="No Result"
+            hint="Play can't go on"
+            onPress={() =>
+              confirm(
+                "End with no result?",
+                "Use this when play can't go on.",
+                "End match",
+                () =>
+                  recordAndLeave({
+                    type: "matchEndedEarly",
+                    how: "noResult",
+                    note: note.trim(),
+                  }),
+              )
+            }
+          />
+          {TEAMS.map((by) => (
+            <ListRow
+              key={by}
+              danger
+              label={`${teams[by].name} Give Up`}
+              hint={`${teams[otherTeam(by)].name} win`}
               onPress={() =>
                 confirm(
-                  "End with no result?",
-                  "Use this when play can't go on.",
-                  "End match",
+                  "Concede the match?",
+                  `${teams[by].name} lose, whatever the score.`,
+                  "Concede",
                   () =>
                     recordAndLeave({
                       type: "matchEndedEarly",
-                      how: "noResult",
-                      note: note.trim(),
+                      how: "conceded",
+                      by,
                     }),
                 )
               }
             />
-            {TEAMS.map((by) => (
-              <Button
-                key={by}
-                label={`${teams[by].name} Give Up`}
-                variant="plain"
-                onPress={() =>
-                  confirm(
-                    "Concede the match?",
-                    `${teams[by].name} lose, whatever the score.`,
-                    "Concede",
-                    () =>
-                      recordAndLeave({
-                        type: "matchEndedEarly",
-                        how: "conceded",
-                        by,
-                      }),
-                  )
-                }
-              />
-            ))}
-            {TEAMS.map((to) => (
-              <Button
-                key={to}
-                label={`Award to ${teams[to].name}`}
-                variant="plain"
-                onPress={() =>
-                  confirm(
-                    "Award the match?",
-                    `The umpires award it to ${teams[to].name}, whatever the score.`,
-                    "Award",
-                    () =>
-                      recordAndLeave({
-                        type: "matchEndedEarly",
-                        how: "awarded",
-                        to,
-                      }),
-                  )
-                }
-              />
-            ))}
-          </View>
+          ))}
+          {TEAMS.map((to) => (
+            <ListRow
+              key={to}
+              danger
+              label={`Award to ${teams[to].name}`}
+              hint="The umpires' decision"
+              onPress={() =>
+                confirm(
+                  "Award the match?",
+                  `The umpires award it to ${teams[to].name}, whatever the score.`,
+                  "Award",
+                  () =>
+                    recordAndLeave({
+                      type: "matchEndedEarly",
+                      how: "awarded",
+                      to,
+                    }),
+                )
+              }
+            />
+          ))}
         </Section>
       ) : null}
     </Screen>

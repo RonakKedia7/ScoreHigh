@@ -12,7 +12,11 @@ import CardFrame from "./CardFrame";
 
 const BowlingCard = ({ card }: { card: InningsScorecard }) => (
   <CardFrame>
-    <StatHeader title="Bowling" columns={BOWLING_COLUMNS} />
+    <StatHeader
+      title="Bowling"
+      columns={BOWLING_COLUMNS}
+      className="border-b border-rule bg-cream px-5 py-3"
+    />
     {card.bowling.map((bowler) => (
       <View
         key={bowler.player.id}

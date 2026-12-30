@@ -61,7 +61,7 @@ export default function DetailedBallScreen() {
     >
       <Section title="Ball">
         <Choices
-          fill
+          columns={3}
           options={[
             { value: "fair", label: "Normal" },
             { value: "wide", label: "Wide" },
@@ -74,6 +74,7 @@ export default function DetailedBallScreen() {
       {kind !== "wide" ? (
         <Section title="Runs From">
           <Choices
+            columns={3}
             options={[
               { value: "bat", label: "Bat" },
               { value: "bye", label: "Byes" },
@@ -85,13 +86,19 @@ export default function DetailedBallScreen() {
         </Section>
       ) : null}
       <Section title="Runs The Batters Ran">
-        <Choices options={numbers(7)} value={ran} onChange={setRan} />
+        <Choices
+          columns={4}
+          options={numbers(7)}
+          value={ran}
+          onChange={setRan}
+        />
         {ran > 0 ? (
           <View className="mt-4">
             <Text className="mb-3 text-sm text-muted">
               How many were called short?
             </Text>
             <Choices
+              columns={4}
               options={numbers(ran + 1)}
               value={runs.short}
               onChange={setShort}
@@ -101,7 +108,7 @@ export default function DetailedBallScreen() {
       </Section>
       <Section title="Boundary">
         <Choices
-          fill
+          columns={canBeSix ? 3 : 2}
           options={[
             { value: 0, label: "None" },
             { value: 4, label: ran > 0 ? "Overthrow 4" : "4" },

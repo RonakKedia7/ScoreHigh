@@ -1,6 +1,8 @@
 import Button from "@/components/ui/Button";
+import Screen from "@/components/ui/Screen";
 import Section from "@/components/ui/Section";
 import Choices from "@/components/ui/Choices";
+import ErrorBanner from "@/components/ui/ErrorBanner";
 import PlayerField from "@/components/ui/PlayerField";
 import SwitchRow from "@/components/ui/SwitchRow";
 import {
@@ -33,11 +35,22 @@ const LABELS: Record<WicketChoice, string> = {
   hitBallTwice: "Hit the ball twice",
 };
 
+const COMMON: WicketChoice[] = [
+  "bowled",
+  "caught",
+  "lbw",
+  "runOut",
+  "stumped",
+  "hitWicket",
+];
+
 const KINDS: { value: BallKind; label: string }[] = [
   { value: "fair", label: "Normal" },
   { value: "wide", label: "Wide" },
   { value: "noBall", label: "No ball" },
 ];
+
+const toOption = (value: WicketChoice) => ({ value, label: LABELS[value] });
 
 type FielderChoice = PlayerChoice & { substitute: boolean };
 const NO_FIELDER: FielderChoice = { ...NO_CHOICE, substitute: false };
@@ -78,11 +91,18 @@ const FielderCard = ({
 type WicketFormProps = {
   state: MatchState;
   innings: Innings;
+  error: string | null;
   onSubmit: (delivery: Delivery) => void;
   onError: (reason: string | null) => void;
 };
 
-const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
+const WicketForm = ({
+  state,
+  innings,
+  error,
+  onSubmit,
+  onError,
+}: WicketFormProps) => {
   const { wide, noBall } = state.match.rules;
   const team = state.players[innings.bowlingTeam];
   const bowlerId = innings.overs.at(-1)!.bowlerIds.at(-1)!;
@@ -91,6 +111,7 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
   const [how, setHow] = useState<WicketChoice>(
     possibleWickets("fair", innings.freeHit)[0],
   );
+  const [showRare, setShowRare] = useState(false);
   const [fielder, setFielder] = useState(NO_FIELDER);
   const [helper, setHelper] = useState(NO_FIELDER);
   const [out, setOut] = useState<OutBatter>("striker");
@@ -100,6 +121,13 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
   const [newBatterFaces, setNewBatterFaces] = useState(true);
 
   const wickets = possibleWickets(kind, innings.freeHit);
+  const isCommon = (value: WicketChoice) => COMMON.includes(value);
+  const common = wickets.filter(isCommon);
+  const rare = wickets.filter((value) => !isCommon(value));
+  const kinds = KINDS.filter(
+    ({ value }) =>
+      value === "fair" || (value === "wide" ? wide.enabled : noBall.enabled),
+  );
   const running = how === "runOut" || how === "obstructingField";
   const needsFielder = how === "caught" || how === "stumped";
 
@@ -166,7 +194,19 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
   const nonStriker = batterName(innings, innings.nonStrikerId);
 
   return (
-    <View>
+    <Screen
+      title="Wicket"
+      footer={
+        <>
+          <ErrorBanner message={error} />
+          <Button
+            label="Record Wicket"
+            variant="danger"
+            onPress={handleSubmit}
+          />
+        </>
+      }
+    >
       {innings.freeHit ? (
         <Text className="mb-4 text-sm font-bold text-brassDark">
           Free hit: only the ways of being out off a no-ball count.
@@ -175,21 +215,34 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
 
       <Section title="How Out">
         <Choices
-          options={wickets.map((value) => ({ value, label: LABELS[value] }))}
+          columns={3}
+          options={common.map(toOption)}
           value={how}
           onChange={setHow}
         />
+        {showRare || !isCommon(how) ? (
+          <View className="mt-2">
+            <Choices
+              options={rare.map(toOption)}
+              value={how}
+              onChange={setHow}
+            />
+          </View>
+        ) : rare.length > 0 ? (
+          <Button
+            label="More Ways Out"
+            variant="quiet"
+            className="-mb-4 mt-1"
+            onPress={() => setShowRare(true)}
+          />
+        ) : null}
       </Section>
 
-      {wide.enabled || noBall.enabled ? (
+      {kinds.length > 1 ? (
         <Section title="Ball">
           <Choices
-            fill
-            options={KINDS.filter(
-              ({ value }) =>
-                value === "fair" ||
-                (value === "wide" ? wide.enabled : noBall.enabled),
-            )}
+            columns={kinds.length}
+            options={kinds}
             value={kind}
             onChange={changeKind}
           />
@@ -212,6 +265,7 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
           </Section>
           <Section title="Completed Runs">
             <Choices
+              columns={4}
               options={[0, 1, 2, 3].map((value) => ({
                 value,
                 label: String(value),
@@ -222,8 +276,9 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
             {kind !== "wide" && ran > 0 ? (
               <View className="mt-4">
                 <Choices
+                  columns={3}
                   options={[
-                    { value: "bat", label: "Off the bat" },
+                    { value: "bat", label: "Bat" },
                     { value: "bye", label: "Byes" },
                     { value: "legBye", label: "Leg byes" },
                   ]}
@@ -285,9 +340,7 @@ const WicketForm = ({ state, innings, onSubmit, onError }: WicketFormProps) => {
           />
         </Section>
       ) : null}
-
-      <Button label="Record Wicket" variant="danger" onPress={handleSubmit} />
-    </View>
+    </Screen>
   );
 };
 

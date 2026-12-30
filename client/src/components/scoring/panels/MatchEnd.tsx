@@ -1,15 +1,24 @@
+import InningsSummary from "@/components/scoring/InningsSummary";
 import Button from "@/components/ui/Button";
 import Section from "@/components/ui/Section";
-import { matchResult, resultText, type MatchState } from "@/domain";
+import Text from "@/components/ui/Text";
+import { matchResult, type MatchState } from "@/domain";
 import type { Scorer } from "@/hooks/useScorer";
 import { useRouter } from "expo-router";
-import Text from "@/components/ui/Text";
 import { View } from "react-native";
 
-export const TieDecision = ({ scorer }: { scorer: Scorer }) => (
-  <View className="px-4 pt-4">
-    <Section title="Scores Level">
-      <Text className="text-base text-muted">
+const AllInnings = ({ state }: { state: MatchState }) =>
+  state.innings.map((innings, index) => (
+    <InningsSummary key={index} state={state} innings={innings} />
+  ));
+
+type TieDecisionProps = { state: MatchState; scorer: Scorer };
+
+export const TieDecision = ({ state, scorer }: TieDecisionProps) => (
+  <View>
+    <Section>
+      <AllInnings state={state} />
+      <Text className="mt-4 text-base text-ink">
         Play a Super Over, or leave the match as a tie?
       </Text>
     </Section>
@@ -36,16 +45,13 @@ export const MatchResult = ({ state }: { state: MatchState }) => {
   const result = matchResult(state);
   const note = result?.type === "noResult" ? result.note : "";
   return (
-    <View className="px-4 pt-4">
-      <Section>
-        <Text className="text-center text-xs font-bold text-muted">Result</Text>
-        <Text serif className="mt-2 text-center text-xl text-forest">
-          {resultText(state)}
-        </Text>
-        {note ? (
-          <Text className="mt-2 text-center text-sm text-muted">{note}</Text>
-        ) : null}
-      </Section>
+    <View>
+      {note ? (
+        <Text className="mb-3 text-center text-base text-muted">{note}</Text>
+      ) : null}
+      <View className="mb-7">
+        <AllInnings state={state} />
+      </View>
       <View className="gap-3">
         <Button
           label="View Scorecard"

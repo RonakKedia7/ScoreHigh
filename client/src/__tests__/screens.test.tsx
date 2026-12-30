@@ -257,7 +257,6 @@ test("more options during an innings", async () => {
   await press("Reduce Overs");
   expect(current().state.oversPerInnings).toBe(3);
 
-  await press("More options");
   await press("Detailed Ball");
   // The first 4 is runs ran, and the second is the boundary.
   await fireEvent.press(screen.getAllByRole("button", { name: "4" })[0]);
@@ -308,6 +307,8 @@ test("a tie, a Super Over and ending early", async () => {
   await press("Start Innings");
   await press("2 runs");
   await press("More options");
+  expect(screen.queryByText("No Result")).toBeNull();
+  await press("End Match Early");
   await type("Reason, such as rain", "Bad light");
   await press("No Result");
   see("No result");
@@ -433,4 +434,51 @@ test("scoring keys vibrate unless that is switched off, which is remembered", as
   await pressIn();
   expect(mockTap).toHaveBeenCalledTimes(1);
   usePreferences.getState().setVibration(true);
+});
+
+test("the live screen shows the over, the partnership and the chase", async () => {
+  await startScoring({ oversPerInnings: 2 });
+  await press("4 runs");
+  await press("Wide");
+  await press("Wide 0");
+  await press("1 run");
+  see("1st over: 6 runs");
+  see("Partnership 6 (2 balls)");
+  await pressTimes(4, "0 runs");
+  await type("New bowler name", "Cy");
+  await press("Add & Start Over");
+  see("2nd over: 0 runs");
+  see("Before: 6");
+  await pressTimes(6, "0 runs");
+
+  see("Sam");
+  see("5* (8)");
+  see("Cy");
+  see("0/0 (1.0)");
+  await openers("Bo", "Bea", "Noor");
+  await press("2 runs");
+  see("2nd innings");
+  see("Need 5 from 11 balls");
+  see("Target 7");
+});
+
+test("a wicket shows who is out, and rare dismissals are one tap away", async () => {
+  await startScoring();
+  await press("4 runs");
+  await press("Wicket");
+  expect(
+    screen.queryByRole("button", { name: "Hit the ball twice" }),
+  ).toBeNull();
+  await press("More Ways Out");
+  await press("Hit the ball twice");
+  await press("Record Wicket");
+  see("hit the ball twice");
+  await type("New batter name", "Xi");
+  await press("Send In");
+
+  await press("Retire");
+  await press("Xi");
+  await press("Retire Batter");
+  see("Next Batter");
+  expect(screen.queryByText("hit the ball twice")).toBeNull();
 });

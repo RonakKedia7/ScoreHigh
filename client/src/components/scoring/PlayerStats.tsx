@@ -1,27 +1,37 @@
-import { formatOvers, runRate, strikeRate, type Innings } from "@/domain";
 import Text from "@/components/ui/Text";
+import { Colors } from "@/constants/colors";
+import {
+  count,
+  formatOvers,
+  runRate,
+  strikeRate,
+  type Innings,
+} from "@/domain";
+import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
 import {
   batterLabel,
   BATTING_COLUMNS,
   bowlerLabel,
-  BOWLING_COLUMNS,
+  MAX_FONT_SCALE,
   rateText,
   StatHeader,
   StatValues,
 } from "./StatRow";
 
-/** The batters at the crease and the current bowler. */
+/** The batters at the crease, their partnership and the current bowler. */
 const PlayerStats = ({ innings }: { innings: Innings }) => {
-  const { strikerId, nonStrikerId, batters, bowlers, overs } = innings;
+  const { strikerId, nonStrikerId, batters, bowlers, overs, partnership } =
+    innings;
   const atCrease = [strikerId, nonStrikerId].flatMap(
     (id) => batters.find(({ player }) => player.id === id) ?? [],
   );
   const bowlerId = overs.at(-1)!.bowlerIds.at(-1);
   const bowler = bowlers.find(({ player }) => player.id === bowlerId)!;
+  const figures = `${formatOvers(bowler.balls)}–${bowler.maidens}–${bowler.runs}–${bowler.wickets}`;
 
   return (
-    <View className="mx-4 mt-4 overflow-hidden rounded-card border border-rule bg-paper">
+    <View className="px-5 pt-2">
       <StatHeader title="Batters" columns={BATTING_COLUMNS} />
       {atCrease.map((batter) => {
         const { player, runs, balls, fours, sixes } = batter;
@@ -34,15 +44,18 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
               batter,
               onStrike ? "on strike" : "not on strike",
             )}
-            className="min-h-[52px] flex-row items-center border-b border-rule px-5"
+            className="min-h-[34px] flex-row items-center"
           >
-            <Text className="mr-2 w-4 shrink-0 text-base font-semibold text-muted">
-              {onStrike ? "*" : ""}
-            </Text>
+            <View className="w-5">
+              {onStrike ? (
+                <Ionicons name="caret-forward" size={14} color={Colors.brass} />
+              ) : null}
+            </View>
             <Text
               numberOfLines={1}
-              className={`min-w-0 flex-1 pr-2 text-sm font-bold ${
-                onStrike ? "text-ink" : "text-muted"
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              className={`flex-1 pr-1 text-base text-ink ${
+                onStrike ? "font-semibold" : ""
               }`}
             >
               {player.name}
@@ -59,28 +72,39 @@ const PlayerStats = ({ innings }: { innings: Innings }) => {
           </View>
         );
       })}
+      <Text
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
+        className="pb-2 pl-5 text-sm text-muted"
+      >
+        Partnership{" "}
+        <Text className="font-semibold text-ink">{partnership.runs}</Text> (
+        {count(partnership.balls, "ball")})
+      </Text>
 
-      <StatHeader title="Bowler" columns={BOWLING_COLUMNS} />
       <View
         accessible
         accessibilityLabel={bowlerLabel(bowler, formatOvers(bowler.balls))}
-        className="min-h-[52px] flex-row items-center px-5"
+        className="min-h-[40px] flex-row items-center border-t border-rule"
       >
         <Text
           numberOfLines={1}
-          className="min-w-0 flex-1 pr-2 text-sm font-bold text-ink"
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          className="flex-1 pr-2 text-base font-semibold text-ink"
         >
           {bowler.player.name}
         </Text>
-        <StatValues
-          values={[
-            formatOvers(bowler.balls),
-            bowler.maidens,
-            bowler.runs,
-            bowler.wickets,
-            rateText(runRate(bowler.runs, bowler.balls)),
-          ]}
-        />
+        <Text
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          className="text-base text-ink"
+        >
+          {figures}
+        </Text>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          className="ml-3 text-sm text-muted"
+        >
+          Econ {rateText(runRate(bowler.runs, bowler.balls))}
+        </Text>
       </View>
     </View>
   );
